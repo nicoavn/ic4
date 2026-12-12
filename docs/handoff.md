@@ -33,14 +33,17 @@ Without backend: `npm run dev` uses **local-demo** scoring (no answer keys in th
 
 ## Cloud deploy status
 
-**Blocked.** Account `732643068527` (`AWS_PROFILE=ic4`) is a Sign up for AWS **(new)** project account. Org SCP `p-yszzww9v` explicitly denies `amplifygen3:*`. Latest retry request ID: `c6884d77-5b07-47b0-a270-e44a943f8fb6`.
+**Preview live** (2026-12-12, America/Santo Domingo):
 
-**Unblock (pick one):**
+| | |
+| --- | --- |
+| URL | https://preview-vtqy--system-design-assessment.amplify.app |
+| App | `system-design-assessment` |
+| Account | `732643068527` (`AWS_PROFILE=ic4`) |
+| Seeds | curriculum + 210-question bank applied on preview |
+| Auth origin | preview URL added to `trustedOrigins` |
 
-1. [settings.aws.com](https://settings.aws.com) → upgrade if needed → Projects → **Explore advanced features** → then edit SCPs to allow Amplify Gen 3; or  
-2. Create a classic **Sign up for AWS (advanced)** account, configure a new CLI profile, deploy there.
-
-Exact steps: [deployment.md](./deployment.md), [known-issues.md](./known-issues.md).
+SCP `AdvancedModeRegionRestrictionSecurityControlPolicy` was edited to allow Amplify Gen 3. Production not deployed yet — use preview until acceptance walkthrough passes.
 
 ## After cloud is allowed
 

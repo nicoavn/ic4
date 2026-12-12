@@ -6,8 +6,9 @@ Last updated **2026-12-12** (America/Santo Domingo) — Stage 7 handoff.
 
 | Issue | Status |
 | --- | --- |
-| Amplify Gen 3 deploy denied by org SCP | **Open** — After advanced features, deny is from `AdvancedModeRegionRestrictionSecurityControlPolicy` (`p-e2req12x`). Do **not** delete it (AccessDenied / AWS keeps it). **Edit** from the **management account** (`479814203886`): add `amplifygen3:*` to the `UsEast1Partitional` / related `NotAction` allowlists, or detach from the org root. Wrong account (project / Identity Delegated Admin) cannot save/delete. |
-| `organizations:LeaveOrganization` explicit deny | Open — project accounts cannot leave the managed org. |
+| Amplify Gen 3 SCP (historical) | **Resolved for preview** — SCP edited; preview deployed at https://preview-vtqy--system-design-assessment.amplify.app |
+| `organizations:LeaveOrganization` explicit deny | Open — project accounts cannot leave the managed org (not needed for preview). |
+| Production not deployed | Open — deploy with `aws amplifygen3 deploy --env production` only after preview acceptance. |
 
 ## Product / test gaps
 

@@ -28,12 +28,13 @@ Use before calling the MVP “deployed” or “complete.”
 
 ## Cloud (Stage 7)
 
-- [ ] Preview deploy succeeds (`aws amplifygen3 deploy` with correct profile)
-- [ ] Preview URL in `trustedOrigins`; auth works on hosted URL
-- [ ] Seeds applied on preview backend
+- [x] Preview deploy succeeds — https://preview-vtqy--system-design-assessment.amplify.app
+- [x] Preview URL in `trustedOrigins`; redeployed
+- [x] Seeds applied on preview backend (curriculum + question bank)
+- [ ] Manual walkthrough on preview (sign in → Quick assessment → results/study)
 - [ ] Production deploy only after preview walkthrough (`--env production`)
 - [ ] Cost note: Amplify Basic, no unexpected paid plans
 
-## Current blocker
+## Preview test user (CLI)
 
-- [x] Cloud preview **not** created — SCP deny on `amplifygen3` (see [known-issues.md](./known-issues.md))
+`preview-tester@example.com` created on preview (password set at create time; rotate if shared).
