@@ -65,12 +65,22 @@ From [Pricing and spend limits](https://docs.aws.amazon.com/amplify/latest/userg
 5. **Other AWS services** outside Amplify Basic (manual Cognito, Aurora, S3 integrations you create yourself) can charge independently — avoid unless approved.
 6. **Org Basic plan limits** — AWS may limit abusive/fraudulent Basic use; orgs have a finite number of Basic plans.
 
-## Credential status (this worker)
+## AWS CLI profile (required)
 
-- `aws sts get-caller-identity` returned **InvalidClientTokenId** at verification time.
-- Therefore **no cloud create/deploy was attempted**. Local init only.
+Use the **`ic4`** named profile for every AWS / Amplify Gen 3 cloud command in this repo:
 
-## Go / no-go for Stage 2 provisioning
+```bash
+export AWS_PROFILE=ic4
+# or: aws --profile ic4 …
+aws sts get-caller-identity
+aws amplifygen3 deploy
+```
 
-- **Go for local development** with Docker + `local run` once migrations exist.
-- **Hold cloud deploy** until: valid AWS credentials/permissions, confirm account is on Amplify **Basic**, and product owner accepts first backend provisioning under free allowances.
+Default credentials without `ic4` may be invalid or point at the wrong account.
+
+Verified **2026-12-12** (America/Santo Domingo): `aws --profile ic4 sts get-caller-identity` → account `732643068527`, user `nicoavn`.
+
+## Go / no-go for cloud provisioning
+
+- **Go for local development** with Docker + `local run` (no AWS profile required).
+- **Cloud deploy** only with `AWS_PROFILE=ic4`, Amplify **Basic** confirmed, and explicit approval for first backend provisioning.

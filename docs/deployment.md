@@ -17,7 +17,8 @@ Gen 2 `amplify.yml` is **not** the primary config for this project.
 ## Preview (default)
 
 ```bash
-aws login   # or aws sso login
+export AWS_PROFILE=ic4   # required for this project
+aws sts get-caller-identity
 aws amplifygen3 deploy
 # equivalent: aws amplifygen3 deploy --env preview
 ```
@@ -27,6 +28,7 @@ First deploy creates the app + backend in AWS and applies pending migrations. Ou
 ## Production
 
 ```bash
+export AWS_PROFILE=ic4
 aws amplifygen3 deploy --env production
 ```
 
