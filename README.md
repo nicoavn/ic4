@@ -4,7 +4,7 @@ Adaptive System Design self-assessment MVP: React/Vite front end with **AWS Ampl
 
 ## Status
 
-**Stage 5 (this branch):** Product UI — landing, setup, assessment run, results, study guide, history, auth, privacy. Stacked on Stage 4 bank. Local demo scoring when Amplify env is absent; server scoring when `local run` / deploy injects backend keys. No cloud deploy in this PR.
+**Stage 6 (this branch):** Testing & hardening — expanded Playwright flows, CI workflow, known-issues/deploy blockers documented. Stacked on Stage 5. Cloud Amplify Gen 3 deploy still blocked by AWS new-experience SCPs (see `docs/known-issues.md`).
 
 ## Quick start (frontend)
 
