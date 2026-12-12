@@ -4,7 +4,7 @@ Adaptive System Design self-assessment MVP: React/Vite front end with **AWS Ampl
 
 ## Status
 
-**Stage 0–1 complete:** toolchain verified, Vite/React/TS scaffold, Amplify Gen 3 `amplify.jsonc` fullstack init, docs stubs. No cloud deploy, no schema, no question bank yet.
+**Stage 0–2 complete (local):** Amplify Gen 3 scaffold, email auth config, schema/RLS/RPCs, curriculum seed (14×3). No cloud deploy. Adaptive engine (Stage 3) and 210-question bank (Stage 4) not started.
 
 ## Quick start (frontend)
 
@@ -20,9 +20,11 @@ Requires Docker and AWS CLI ≥ 2.43 (`aws amplifygen3 help`).
 
 ```bash
 aws amplifygen3 local run
+# in another terminal after first boot:
+aws amplifygen3 local backend seed
 ```
 
-See [docs/local-development.md](docs/local-development.md) and [docs/cost-and-cli.md](docs/cost-and-cli.md).
+See [docs/local-development.md](docs/local-development.md), [docs/database.md](docs/database.md), and [docs/cost-and-cli.md](docs/cost-and-cli.md).
 
 ## Scripts
 

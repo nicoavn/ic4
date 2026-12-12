@@ -16,5 +16,24 @@
   // rewrite, which can drop this key. Do not use a "/*" rewrite for assets.
   // Docs: https://docs.aws.amazon.com/amplify/latest/userguide/redirects.html
   "spa_fallback": "/index.html",
-  "backend": {}
+  "backend": {
+    // Email/password auth — https://docs.aws.amazon.com/amplify/latest/userguide/backend-auth-password.html
+    // Auth config — https://docs.aws.amazon.com/amplify/latest/userguide/backend-auth-config.html
+    "auth": {
+      "appName": "System Design Assessment",
+      "emailAndPassword": {
+        "enabled": true,
+        "minPasswordLength": 8,
+        "maxPasswordLength": 128,
+        "autoSignIn": true,
+        "disableSignUp": false,
+        "requireEmailVerification": false,
+        "resetPasswordTokenExpiresIn": 3600
+      },
+      "trustedOrigins": [
+        "http://localhost:5173",
+        "http://127.0.0.1:5173"
+      ]
+    }
+  }
 }

@@ -8,6 +8,6 @@ Stage 3 implements deterministic, testable logic under `backend/assessment/`:
 - Persistence of progression state; completion summary
 - Study recommendations derived from results + concept metadata (**no AI**)
 
-Stage 0–1 only exports scaffold types/version constants and a Zod `PublicQuestion` schema for public content shape. No scoring or selection yet.
+Stage 2 adds session contracts/API wrappers and SQL RPCs for create/list/get/resume/save-state/record-answer. Scoring still returns `engineVersion: 0.0.0-scaffold` only — no adaptive selection or mastery yet.
 
 Question bank authoring is Stage 4 (Hello Interview may be used as research reference only; content must be original).

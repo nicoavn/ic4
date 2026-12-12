@@ -62,5 +62,7 @@ Docs: [Secure your data (RLS)](https://docs.aws.amazon.com/amplify/latest/usergu
 
 ## Stage status
 
-- Stage 0–1: scaffold + docs only. No schema, engine, or question bank yet.
+- Stage 0–1: scaffold + docs.
+- Stage 2: schema/RLS/RPCs + auth config + curriculum seed (local only). See [database.md](./database.md).
+- Stage 3: adaptive engine (not started). Stage 4: 210-question bank (not started).
 - Do **not** run `aws amplifygen3 deploy` / `create` until AWS credentials are valid and free-tier provisioning is approved (see [cost-and-cli.md](./cost-and-cli.md)).

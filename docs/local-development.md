@@ -48,15 +48,25 @@ Other useful commands:
 ```bash
 aws amplifygen3 local status
 aws amplifygen3 local migration create --description "describe change"
-aws amplifygen3 local reset    # drop local data, replay migrations
-aws amplifygen3 local destroy  # stop and delete local data
+aws amplifygen3 local migration apply
+aws amplifygen3 local backend seed          # load seed.sql curriculum shell
+aws amplifygen3 local db lint --schema public,private --level error
+aws amplifygen3 local reset --yes --seed    # wipe local DB, remigrate, reseed
+aws amplifygen3 local destroy               # stop and delete local data
+```
+
+Create a local test user (password on stdin):
+
+```bash
+printf %s 'YourPassword1' | aws amplifygen3 local backend user create --email you@example.com
 ```
 
 ## Tests
 
 ```bash
-npm test           # Vitest unit
-npm run test:e2e   # Playwright (starts Vite webServer)
+npm run validate:migrations   # offline SQL/RLS structure checks
+npm test                      # Vitest unit
+npm run test:e2e              # Playwright (starts Vite webServer)
 ```
 
 ## Notes

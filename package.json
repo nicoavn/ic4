@@ -15,6 +15,7 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
+    "validate:migrations": "tsx scripts/validate-migrations.ts",
     "amplify:local": "aws amplifygen3 local run",
     "amplify:stop": "aws amplifygen3 local stop"
   },
@@ -47,6 +48,7 @@
     "jsdom": "^31.2.0",
     "oxlint": "^1.94.0",
     "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.15",
     "typescript": "~7.0.2",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"
