@@ -6,7 +6,7 @@ Last updated **2026-12-12** (America/Santo Domingo) — Stage 7 handoff.
 
 | Issue | Status |
 | --- | --- |
-| Amplify Gen 3 deploy denied by org SCP (`amplifygen3:GetApp`) | **Open** — Sign up for AWS **(new)** project account `732643068527`. SCP `p-yszzww9v` (org `o-etk2lwf1b2`). Retried Stage 7: request ID `c6884d77-5b07-47b0-a270-e44a943f8fb6`. Unblock via advanced features in [settings.aws.com](https://settings.aws.com) or a classic AWS account. |
+| Amplify Gen 3 deploy denied by org SCP | **Open** — After advanced features, deny is from `AdvancedModeRegionRestrictionSecurityControlPolicy` (`p-e2req12x`). Do **not** delete it (AccessDenied / AWS keeps it). **Edit** from the **management account** (`479814203886`): add `amplifygen3:*` to the `UsEast1Partitional` / related `NotAction` allowlists, or detach from the org root. Wrong account (project / Identity Delegated Admin) cannot save/delete. |
 | `organizations:LeaveOrganization` explicit deny | Open — project accounts cannot leave the managed org. |
 
 ## Product / test gaps
