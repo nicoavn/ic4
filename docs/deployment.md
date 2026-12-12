@@ -17,7 +17,18 @@ aws amplifygen3 deploy --yes --logs
 - Region attempted: `us-east-1`
 - Request ID: `a631a581-4cf0-4ffa-b3e4-caed9c1fbf5f`
 
-**Unblock:** an org admin must allow Amplify Gen 3 (`amplifygen3:*` or equivalent) for this account/user, or deploy from an account/role not covered by that SCP. Until then, use local fullstack testing only (`aws amplifygen3 local run`).
+**Unblock:** org admin work happens in the **management account**, not in `ic4`.
+
+| | |
+| --- | --- |
+| Member (this profile) | `732643068527` (`AWS_PROFILE=ic4`) |
+| Organization | `o-etk2lwf1b2` |
+| Management account | `479814203886` |
+| Management email | `sa.csoler@gmail.com` |
+
+Your IAM user already has `AdministratorAccess` + `AdministratorAccess-Amplify`; SCPs still win. IAM simulation also shows `organizations:LeaveOrganization` is **explicitly denied**, so this member account cannot leave the org by itself.
+
+**Practical options:** (1) sign into management account `479814203886` and edit/detach SCP `p-yszzww9v` (also review `p-a942hati`), or (2) create a **standalone** AWS account that is not in this org and deploy there. Until then: `aws amplifygen3 local run` only.
 
 ## Config source of truth
 
