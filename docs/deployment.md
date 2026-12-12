@@ -1,6 +1,23 @@
-# Deployment (stub)
+# Deployment
 
-**Do not deploy from Stage 0–1** until AWS credentials are valid and free-tier provisioning is explicitly approved. See [cost-and-cli.md](./cost-and-cli.md).
+Use profile **`ic4`** for all cloud Amplify Gen 3 commands. See [cost-and-cli.md](./cost-and-cli.md).
+
+## Blocker (2026-12-12, America/Santo Domingo)
+
+First preview deploy was attempted from `bot/stage-5-frontend-ebe5` with `AWS_PROFILE=ic4`:
+
+```text
+aws amplifygen3 deploy --yes --logs
+```
+
+**Result:** no deployment created. IAM user `nicoavn` (`732643068527`) is denied Amplify Gen 3 by an **Organizations SCP**:
+
+- Policy: `arn:aws:organizations::479814203886:policy/o-etk2lwf1b2/service_control_policy/p-yszzww9v`
+- Denied actions observed: `amplifygen3:GetApp`, `amplifygen3:ListApps`
+- Region attempted: `us-east-1`
+- Request ID: `a631a581-4cf0-4ffa-b3e4-caed9c1fbf5f`
+
+**Unblock:** an org admin must allow Amplify Gen 3 (`amplifygen3:*` or equivalent) for this account/user, or deploy from an account/role not covered by that SCP. Until then, use local fullstack testing only (`aws amplifygen3 local run`).
 
 ## Config source of truth
 
