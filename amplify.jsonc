@@ -30,9 +30,11 @@
         "requireEmailVerification": false,
         "resetPasswordTokenExpiresIn": 3600
       },
+      // After first successful cloud deploy, append the Visit: HTTPS origin(s) here and redeploy.
       "trustedOrigins": [
         "http://localhost:5173",
-        "http://127.0.0.1:5173"
+        "http://127.0.0.1:5173",
+        "https://preview-vtqy--system-design-assessment.amplify.app"
       ]
     }
   }

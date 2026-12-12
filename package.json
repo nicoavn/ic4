@@ -19,7 +19,9 @@
     "validate:questions": "tsx scripts/validate-question-bank.ts",
     "generate:questions": "node content/question-bank/generate.mjs",
     "amplify:local": "aws amplifygen3 local run",
-    "amplify:stop": "aws amplifygen3 local stop"
+    "amplify:stop": "aws amplifygen3 local stop",
+    "deploy:preview": "bash scripts/deploy-preview.sh",
+    "deploy:notes": "bash scripts/post-deploy-notes.sh"
   },
   "dependencies": {
     "@aws-amplifygen3/auth-js": "^1.0.0",
