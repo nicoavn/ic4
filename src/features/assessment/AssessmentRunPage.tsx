@@ -5,8 +5,8 @@ import { conceptTitle } from '@/data/concepts'
 import { getPublicQuestion } from '@/data/publicQuestions'
 import { Button } from '@/components/ui/button'
 import { QuestionPanel } from './QuestionPanel'
-import { abandonAttempt, submitCurrentAnswer } from './orchestrate'
-import { loadActiveAttempt, type ActiveAttempt } from './sessionStore'
+import { submitCurrentAnswer } from './orchestrate'
+import { loadActiveAttempt, saveActiveAttempt, type ActiveAttempt } from './sessionStore'
 
 export function AssessmentRunPage() {
   const navigate = useNavigate()
@@ -61,15 +61,26 @@ export function AssessmentRunPage() {
               : 'Assessment'}
           </h1>
         </div>
-        <Button
-          variant="outline"
-          onClick={() => {
-            abandonAttempt()
-            navigate('/assessment')
-          }}
-        >
-          Exit
-        </Button>
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            onClick={() => {
+              if (attempt) saveActiveAttempt(attempt)
+              navigate('/assessment')
+            }}
+          >
+            Exit
+          </Button>
+          <Button
+            variant="ghost"
+            onClick={() => {
+              saveActiveAttempt(null)
+              navigate('/assessment')
+            }}
+          >
+            Discard
+          </Button>
+        </div>
       </div>
 
       <div
