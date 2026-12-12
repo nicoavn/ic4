@@ -1,6 +1,11 @@
 # Deployment
 
-Use profile **`ic4`** for all cloud Amplify Gen 3 commands. See [cost-and-cli.md](./cost-and-cli.md).
+Use profile **`ic4`** (or your classic-account profile) for all cloud Amplify Gen 3 commands. See [cost-and-cli.md](./cost-and-cli.md) and [handoff.md](./handoff.md).
+
+```bash
+npm run deploy:preview    # AWS_PROFILE=ic4 aws amplifygen3 deploy --yes --logs
+npm run deploy:notes      # post-deploy reminder checklist
+```
 
 ## Blocker (2026-12-12, America/Santo Domingo)
 

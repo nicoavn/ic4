@@ -4,7 +4,7 @@ Adaptive System Design self-assessment MVP: React/Vite front end with **AWS Ampl
 
 ## Status
 
-**Stage 6 (this branch):** Testing & hardening — expanded Playwright flows, CI workflow, known-issues/deploy blockers documented. Stacked on Stage 5. Cloud Amplify Gen 3 deploy still blocked by AWS new-experience SCPs (see `docs/known-issues.md`).
+**Stage 7 (this branch):** Deploy handoff — runbook, acceptance checklist, deploy scripts. Preview deploy still **blocked** by org SCP on Amplify Gen 3 (see `docs/handoff.md`, `docs/known-issues.md`). Local fullstack works.
 
 ## Quick start (frontend)
 
