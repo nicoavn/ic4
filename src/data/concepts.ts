@@ -1,0 +1,68 @@
+import type { ConceptMeta } from '@backend/assessment/engine'
+
+/** Curriculum metadata aligned with seed.sql — safe for the browser. */
+export const CONCEPTS: ConceptMeta[] = [
+  { id: 'networking', parentId: null, kind: 'group', title: 'Networking', studyPriority: 40, dependencies: [] },
+  { id: 'storage', parentId: null, kind: 'group', title: 'Storage', studyPriority: 45, dependencies: ['networking'] },
+  { id: 'caching', parentId: null, kind: 'group', title: 'Caching', studyPriority: 35, dependencies: ['storage'] },
+  { id: 'databases', parentId: null, kind: 'group', title: 'Databases', studyPriority: 30, dependencies: ['storage'] },
+  { id: 'load-balancing', parentId: null, kind: 'group', title: 'Load Balancing', studyPriority: 40, dependencies: ['networking'] },
+  { id: 'scalability', parentId: null, kind: 'group', title: 'Scalability', studyPriority: 25, dependencies: ['load-balancing', 'caching'] },
+  { id: 'reliability', parentId: null, kind: 'group', title: 'Reliability', studyPriority: 20, dependencies: ['scalability'] },
+  { id: 'consistency', parentId: null, kind: 'group', title: 'Consistency', studyPriority: 30, dependencies: ['databases'] },
+  { id: 'messaging', parentId: null, kind: 'group', title: 'Messaging', studyPriority: 35, dependencies: ['reliability'] },
+  { id: 'apis', parentId: null, kind: 'group', title: 'APIs & Contracts', studyPriority: 40, dependencies: ['networking'] },
+  { id: 'security', parentId: null, kind: 'group', title: 'Security', studyPriority: 15, dependencies: ['apis'] },
+  { id: 'observability', parentId: null, kind: 'group', title: 'Observability', studyPriority: 35, dependencies: ['reliability'] },
+  { id: 'cdn-edge', parentId: null, kind: 'group', title: 'CDN & Edge', studyPriority: 45, dependencies: ['caching', 'networking'] },
+  { id: 'cost-capacity', parentId: null, kind: 'group', title: 'Cost & Capacity', studyPriority: 50, dependencies: ['scalability'] },
+
+  { id: 'networking.latency-throughput', parentId: 'networking', kind: 'subconcept', title: 'Latency vs throughput', studyPriority: 40, dependencies: [] },
+  { id: 'networking.protocols', parentId: 'networking', kind: 'subconcept', title: 'Transport protocols', studyPriority: 45, dependencies: [] },
+  { id: 'networking.connection-management', parentId: 'networking', kind: 'subconcept', title: 'Connection management', studyPriority: 50, dependencies: [] },
+  { id: 'storage.durability', parentId: 'storage', kind: 'subconcept', title: 'Durability', studyPriority: 40, dependencies: [] },
+  { id: 'storage.access-patterns', parentId: 'storage', kind: 'subconcept', title: 'Access patterns', studyPriority: 45, dependencies: [] },
+  { id: 'storage.replication', parentId: 'storage', kind: 'subconcept', title: 'Replication strategies', studyPriority: 35, dependencies: [] },
+  { id: 'caching.placement', parentId: 'caching', kind: 'subconcept', title: 'Cache placement', studyPriority: 35, dependencies: [] },
+  { id: 'caching.invalidation', parentId: 'caching', kind: 'subconcept', title: 'Invalidation', studyPriority: 30, dependencies: [] },
+  { id: 'caching.stampede', parentId: 'caching', kind: 'subconcept', title: 'Stampede & thundering herd', studyPriority: 40, dependencies: [] },
+  { id: 'databases.indexing', parentId: 'databases', kind: 'subconcept', title: 'Indexing', studyPriority: 30, dependencies: [] },
+  { id: 'databases.transactions', parentId: 'databases', kind: 'subconcept', title: 'Transactions', studyPriority: 25, dependencies: [] },
+  { id: 'databases.sharding', parentId: 'databases', kind: 'subconcept', title: 'Sharding', studyPriority: 35, dependencies: [] },
+  { id: 'load-balancing.algorithms', parentId: 'load-balancing', kind: 'subconcept', title: 'Balancing algorithms', studyPriority: 40, dependencies: [] },
+  { id: 'load-balancing.l4-l7', parentId: 'load-balancing', kind: 'subconcept', title: 'L4 vs L7', studyPriority: 35, dependencies: [] },
+  { id: 'load-balancing.health-checks', parentId: 'load-balancing', kind: 'subconcept', title: 'Health checks', studyPriority: 40, dependencies: [] },
+  { id: 'scalability.horizontal', parentId: 'scalability', kind: 'subconcept', title: 'Horizontal scaling', studyPriority: 25, dependencies: [] },
+  { id: 'scalability.bottlenecks', parentId: 'scalability', kind: 'subconcept', title: 'Bottleneck analysis', studyPriority: 25, dependencies: [] },
+  { id: 'scalability.backpressure', parentId: 'scalability', kind: 'subconcept', title: 'Backpressure', studyPriority: 30, dependencies: [] },
+  { id: 'reliability.redundancy', parentId: 'reliability', kind: 'subconcept', title: 'Redundancy', studyPriority: 20, dependencies: [] },
+  { id: 'reliability.retry-timeout', parentId: 'reliability', kind: 'subconcept', title: 'Retries & timeouts', studyPriority: 20, dependencies: [] },
+  { id: 'reliability.disaster-recovery', parentId: 'reliability', kind: 'subconcept', title: 'Disaster recovery', studyPriority: 15, dependencies: [] },
+  { id: 'consistency.models', parentId: 'consistency', kind: 'subconcept', title: 'Consistency models', studyPriority: 30, dependencies: [] },
+  { id: 'consistency.consensus', parentId: 'consistency', kind: 'subconcept', title: 'Consensus', studyPriority: 25, dependencies: [] },
+  { id: 'consistency.conflicts', parentId: 'consistency', kind: 'subconcept', title: 'Conflict resolution', studyPriority: 30, dependencies: [] },
+  { id: 'messaging.queues', parentId: 'messaging', kind: 'subconcept', title: 'Queues', studyPriority: 35, dependencies: [] },
+  { id: 'messaging.pubsub', parentId: 'messaging', kind: 'subconcept', title: 'Pub/sub', studyPriority: 35, dependencies: [] },
+  { id: 'messaging.ordering', parentId: 'messaging', kind: 'subconcept', title: 'Ordering guarantees', studyPriority: 30, dependencies: [] },
+  { id: 'apis.design', parentId: 'apis', kind: 'subconcept', title: 'API design', studyPriority: 40, dependencies: [] },
+  { id: 'apis.versioning', parentId: 'apis', kind: 'subconcept', title: 'Versioning', studyPriority: 40, dependencies: [] },
+  { id: 'apis.pagination', parentId: 'apis', kind: 'subconcept', title: 'Pagination & filtering', studyPriority: 45, dependencies: [] },
+  { id: 'security.authn', parentId: 'security', kind: 'subconcept', title: 'Authentication', studyPriority: 15, dependencies: [] },
+  { id: 'security.authz', parentId: 'security', kind: 'subconcept', title: 'Authorization', studyPriority: 15, dependencies: [] },
+  { id: 'security.threats', parentId: 'security', kind: 'subconcept', title: 'Threat modeling', studyPriority: 10, dependencies: [] },
+  { id: 'observability.metrics', parentId: 'observability', kind: 'subconcept', title: 'Metrics', studyPriority: 35, dependencies: [] },
+  { id: 'observability.logging', parentId: 'observability', kind: 'subconcept', title: 'Logging', studyPriority: 35, dependencies: [] },
+  { id: 'observability.tracing', parentId: 'observability', kind: 'subconcept', title: 'Tracing', studyPriority: 30, dependencies: [] },
+  { id: 'cdn-edge.caching', parentId: 'cdn-edge', kind: 'subconcept', title: 'Edge caching', studyPriority: 45, dependencies: [] },
+  { id: 'cdn-edge.geo', parentId: 'cdn-edge', kind: 'subconcept', title: 'Geo distribution', studyPriority: 45, dependencies: [] },
+  { id: 'cdn-edge.dynamic', parentId: 'cdn-edge', kind: 'subconcept', title: 'Dynamic edge', studyPriority: 50, dependencies: [] },
+  { id: 'cost-capacity.unit-economics', parentId: 'cost-capacity', kind: 'subconcept', title: 'Unit economics', studyPriority: 50, dependencies: [] },
+  { id: 'cost-capacity.quotas', parentId: 'cost-capacity', kind: 'subconcept', title: 'Quotas & limits', studyPriority: 45, dependencies: [] },
+  { id: 'cost-capacity.rightsizing', parentId: 'cost-capacity', kind: 'subconcept', title: 'Rightsizing', studyPriority: 50, dependencies: [] },
+]
+
+export const CONCEPT_GROUPS = CONCEPTS.filter((c) => c.kind === 'group')
+
+export function conceptTitle(id: string): string {
+  return CONCEPTS.find((c) => c.id === id)?.title ?? id
+}

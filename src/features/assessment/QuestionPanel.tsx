@@ -1,0 +1,127 @@
+import { useState } from 'react'
+import type { AnswerResponse } from '@backend/assessment/engine'
+import type { PublicQuestion } from '@backend/assessment/types'
+import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
+
+type Props = {
+  question: PublicQuestion
+  onSubmit: (response: AnswerResponse) => void
+  disabled?: boolean
+}
+
+export function QuestionPanel({ question, onSubmit, disabled }: Props) {
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [selectedIds, setSelectedIds] = useState<string[]>([])
+  const [ranking, setRanking] = useState<string[]>(() => question.options.map((o) => o.id))
+
+  const isMulti = question.type === 'multi_select'
+  const isRank = question.type === 'ranking'
+  const isSingleLike =
+    question.type === 'single' ||
+    question.type === 'incorrect_assumption' ||
+    question.type === 'trade_off' ||
+    question.type === 'consequence'
+
+  function moveRank(id: string, dir: -1 | 1) {
+    setRanking((prev) => {
+      const i = prev.indexOf(id)
+      const j = i + dir
+      if (i < 0 || j < 0 || j >= prev.length) return prev
+      const next = [...prev]
+      const tmp = next[i]!
+      next[i] = next[j]!
+      next[j] = tmp
+      return next
+    })
+  }
+
+  function submit() {
+    if (isRank) onSubmit({ ranking })
+    else if (isMulti) onSubmit({ selectedIds })
+    else if (selectedId) onSubmit({ selectedId })
+  }
+
+  const canSubmit = isRank || (isMulti ? selectedIds.length > 0 : Boolean(selectedId))
+
+  return (
+    <div className="space-y-6">
+      {question.scenario ? (
+        <p className="rounded-md border border-[var(--border)]/80 bg-white/50 px-4 py-3 text-sm text-[var(--muted)]">
+          {question.scenario}
+        </p>
+      ) : null}
+      <h2 className="text-xl font-semibold tracking-tight md:text-2xl">{question.prompt}</h2>
+      <p className="text-xs uppercase tracking-[0.16em] text-[var(--muted)]">
+        {question.type.replaceAll('_', ' ')} · L{question.level}
+      </p>
+
+      {isRank ? (
+        <ol className="space-y-2">
+          {ranking.map((id, index) => {
+            const opt = question.options.find((o) => o.id === id)
+            if (!opt) return null
+            return (
+              <li
+                key={id}
+                className="flex items-center gap-3 rounded-md border border-[var(--border)] bg-white/70 px-3 py-2"
+              >
+                <span className="w-6 text-sm font-semibold text-[var(--accent)]">{index + 1}</span>
+                <span className="flex-1 text-sm">{opt.label}</span>
+                <div className="flex gap-1">
+                  <Button size="sm" variant="outline" onClick={() => moveRank(id, -1)} disabled={disabled || index === 0}>
+                    Up
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => moveRank(id, 1)}
+                    disabled={disabled || index === ranking.length - 1}
+                  >
+                    Down
+                  </Button>
+                </div>
+              </li>
+            )
+          })}
+        </ol>
+      ) : (
+        <ul className="space-y-2">
+          {question.options.map((opt) => {
+            const active = isMulti ? selectedIds.includes(opt.id) : selectedId === opt.id
+            return (
+              <li key={opt.id}>
+                <button
+                  type="button"
+                  disabled={disabled}
+                  onClick={() => {
+                    if (isMulti) {
+                      setSelectedIds((prev) =>
+                        prev.includes(opt.id) ? prev.filter((x) => x !== opt.id) : [...prev, opt.id],
+                      )
+                    } else if (isSingleLike) {
+                      setSelectedId(opt.id)
+                    }
+                  }}
+                  className={cn(
+                    'w-full rounded-md border px-4 py-3 text-left text-sm transition-colors',
+                    active
+                      ? 'border-[var(--accent)] bg-[var(--accent)]/10'
+                      : 'border-[var(--border)] bg-white/60 hover:bg-white',
+                  )}
+                >
+                  <span className="mr-2 font-semibold text-[var(--accent)]">{opt.id.toUpperCase()}.</span>
+                  {opt.label}
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+
+      <Button onClick={submit} disabled={disabled || !canSubmit}>
+        Submit answer
+      </Button>
+    </div>
+  )
+}

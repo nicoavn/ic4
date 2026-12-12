@@ -157,18 +157,18 @@ export type SubmitAnswerOutput = {
   summary: ResultSummary | null
 }
 
-/**
- * Pure engine step: evaluate → update progression → select next / complete.
- * Callers persist via RPCs; SQL mirrors evaluation for authoritative scoring.
- */
-export function submitAnswer(input: {
+/** Apply a scored result (from server or local evaluate) and advance selection. */
+export function applyScoredAnswer(input: {
   state: ProgressionState
   question: EngineQuestion
-  evaluation: QuestionEvaluation
-  response: AnswerResponse
+  result: EvaluationResult
   bank: EngineQuestion[]
   concepts: ConceptMeta[]
-}): SubmitAnswerOutput {
+}): {
+  state: ProgressionState
+  nextQuestionId: string | null
+  summary: ResultSummary | null
+} {
   if (input.state.completed) {
     throw new Error('attempt already completed')
   }
@@ -176,16 +176,13 @@ export function submitAnswer(input: {
     throw new Error('question already answered')
   }
 
-  const evaluation = evaluateAnswer(input.question, input.evaluation, input.response)
   let state = applyEvaluationToSubconcept(
     input.state,
     input.question,
-    evaluation,
+    input.result,
     input.bank,
   )
 
-  const next = selectNextQuestion(state, input.bank)
-  // Mark exhausted subconcepts done when selection finds nothing for them.
   for (const [subId, progress] of Object.entries(state.subconcepts)) {
     if (progress.done) continue
     if (
@@ -202,6 +199,7 @@ export function submitAnswer(input: {
     }
   }
 
+  const next = selectNextQuestion(state, input.bank)
   state = {
     ...state,
     activeSubconceptId: next.activeSubconceptId,
@@ -210,13 +208,40 @@ export function submitAnswer(input: {
   }
 
   const summary = state.completed ? buildResultSummary(state, input.concepts) : null
-
   return {
     state,
-    evaluation,
-    safeResult: toSafeResult(evaluation),
     nextQuestionId: next.question?.id ?? null,
     summary,
+  }
+}
+
+/**
+ * Pure engine step: evaluate → update progression → select next / complete.
+ * Callers persist via RPCs; SQL mirrors evaluation for authoritative scoring.
+ */
+export function submitAnswer(input: {
+  state: ProgressionState
+  question: EngineQuestion
+  evaluation: QuestionEvaluation
+  response: AnswerResponse
+  bank: EngineQuestion[]
+  concepts: ConceptMeta[]
+}): SubmitAnswerOutput {
+  const evaluation = evaluateAnswer(input.question, input.evaluation, input.response)
+  const advanced = applyScoredAnswer({
+    state: input.state,
+    question: input.question,
+    result: evaluation,
+    bank: input.bank,
+    concepts: input.concepts,
+  })
+
+  return {
+    state: advanced.state,
+    evaluation,
+    safeResult: toSafeResult(evaluation),
+    nextQuestionId: advanced.nextQuestionId,
+    summary: advanced.summary,
   }
 }
 
