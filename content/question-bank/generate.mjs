@@ -547,9 +547,23 @@ on conflict (question_id) do update set
   updated_at = now();
 `
 
+const publicQuestions = questions.map(({ evaluation: _e, ...pub }) => pub)
+
 mkdirSync(join(root, 'seeds'), { recursive: true })
 writeFileSync(join(root, 'content/question-bank/bank.json'), JSON.stringify({ bankVersion: BANK_VERSION, questions }, null, 2))
+writeFileSync(
+  join(root, 'content/question-bank/public-bank.json'),
+  JSON.stringify({ bankVersion: BANK_VERSION, questions: publicQuestions }, null, 2),
+)
+mkdirSync(join(root, 'src/data'), { recursive: true })
+writeFileSync(
+  join(root, 'src/data/public-bank.json'),
+  JSON.stringify({ bankVersion: BANK_VERSION, questions: publicQuestions }, null, 2),
+)
 writeFileSync(join(root, 'seeds/question-bank.sql'), seedFinal)
-writeFileSync(join(root, 'content/question-bank/index.ts'), `import bankJson from './bank.json'\nimport { BankQuestionSchema, EXPECTED_QUESTION_COUNT } from './types'\n\nexport const bankQuestions = bankJson.questions.map((q) => BankQuestionSchema.parse(q))\n\nif (bankQuestions.length !== EXPECTED_QUESTION_COUNT) {\n  throw new Error(\`bank size \${bankQuestions.length} != \${EXPECTED_QUESTION_COUNT}\`)\n}\n\nexport const bankVersion = bankJson.bankVersion\n`)
+writeFileSync(
+  join(root, 'content/question-bank/index.ts'),
+  `import { readFileSync } from 'node:fs'\nimport path from 'node:path'\nimport { fileURLToPath } from 'node:url'\nimport { BankQuestionSchema, EXPECTED_QUESTION_COUNT, type BankQuestion } from './types'\n\nconst dir = path.dirname(fileURLToPath(import.meta.url))\nconst raw = JSON.parse(readFileSync(path.join(dir, 'bank.json'), 'utf8')) as {\n  bankVersion: string\n  questions: unknown[]\n}\n\nexport const bankVersion = raw.bankVersion\nexport const bankQuestions: BankQuestion[] = raw.questions.map((q) => BankQuestionSchema.parse(q))\n\nif (bankQuestions.length !== EXPECTED_QUESTION_COUNT) {\n  throw new Error(\`bank size \${bankQuestions.length} != \${EXPECTED_QUESTION_COUNT}\`)\n}\n`,
+)
 
 console.log(`wrote ${questions.length} questions; types=${[...types].sort().join(',')}`)

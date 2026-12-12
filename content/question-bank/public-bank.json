@@ -1,0 +1,5885 @@
+{
+  "bankVersion": "1.0.0",
+  "questions": [
+    {
+      "conceptGroupId": "networking",
+      "subconceptId": "networking.latency-throughput",
+      "bankVersion": "1.0.0",
+      "id": "q-networking-latency-throughput-l1-a",
+      "level": 1,
+      "type": "single",
+      "prompt": "Regarding latency vs throughput, which statement is most accurate?",
+      "scenario": "A team is reviewing delay versus capacity while designing a production path that must stay correct under load.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Office thermostat readings"
+        },
+        {
+          "id": "b",
+          "label": "Latency is per-request delay; throughput is completed work per time."
+        },
+        {
+          "id": "c",
+          "label": "CSS bundle gzip level only"
+        },
+        {
+          "id": "d",
+          "label": "Raising bandwidth always removes latency on every path."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "networking",
+      "subconceptId": "networking.latency-throughput",
+      "bankVersion": "1.0.0",
+      "id": "q-networking-latency-throughput-l1-b",
+      "level": 1,
+      "type": "incorrect_assumption",
+      "prompt": "Which assumption about latency vs throughput is incorrect?",
+      "scenario": "During a design review, someone states several claims about delay versus capacity. Identify the flawed assumption.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Raising bandwidth always removes latency on every path."
+        },
+        {
+          "id": "b",
+          "label": "Latency is per-request delay; throughput is completed work per time."
+        },
+        {
+          "id": "c",
+          "label": "Operationally, teams should watch signals such as: Percentile latency (p95/p99)."
+        },
+        {
+          "id": "d",
+          "label": "A practical next step often includes: Confirm load and success rate are stable."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "networking",
+      "subconceptId": "networking.latency-throughput",
+      "bankVersion": "1.0.0",
+      "id": "q-networking-latency-throughput-l2-a",
+      "level": 2,
+      "type": "multi_select",
+      "prompt": "Which signals or practices are relevant when assessing latency vs throughput?",
+      "scenario": "You are selecting diagnostics for delay versus capacity before changing production configuration.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Percentile latency (p95/p99)"
+        },
+        {
+          "id": "b",
+          "label": "Completed requests per second"
+        },
+        {
+          "id": "c",
+          "label": "Office thermostat readings"
+        },
+        {
+          "id": "d",
+          "label": "Queue and link saturation"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "networking",
+      "subconceptId": "networking.latency-throughput",
+      "bankVersion": "1.0.0",
+      "id": "q-networking-latency-throughput-l2-b",
+      "level": 2,
+      "type": "trade_off",
+      "prompt": "Which choice best balances trade-offs for latency vs throughput in production?",
+      "scenario": "Stakeholders disagree about delay versus capacity. Pick the strongest production-minded option.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Profile queueing and critical-path waits"
+        },
+        {
+          "id": "b",
+          "label": "Scale a contended shared resource carefully"
+        },
+        {
+          "id": "c",
+          "label": "Increase payload size without measuring"
+        },
+        {
+          "id": "d",
+          "label": "Disable timeouts so slow calls never fail"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "networking",
+      "subconceptId": "networking.latency-throughput",
+      "bankVersion": "1.0.0",
+      "id": "q-networking-latency-throughput-l3-a",
+      "level": 3,
+      "type": "ranking",
+      "prompt": "Order the steps to improve latency vs throughput responsibly.",
+      "scenario": "You must sequence work for delay versus capacity without creating avoidable outages.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Confirm load and success rate are stable"
+        },
+        {
+          "id": "b",
+          "label": "Compare latency percentiles with saturation"
+        },
+        {
+          "id": "c",
+          "label": "Isolate the slow stage or lock"
+        },
+        {
+          "id": "d",
+          "label": "Fix the bottleneck and remeasure tails"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "networking",
+      "subconceptId": "networking.protocols",
+      "bankVersion": "1.0.0",
+      "id": "q-networking-protocols-l1-a",
+      "level": 1,
+      "type": "single",
+      "prompt": "Regarding transport protocols, which statement is most accurate?",
+      "scenario": "A team is reviewing TCP UDP and app protocols while designing a production path that must stay correct under load.",
+      "options": [
+        {
+          "id": "a",
+          "label": "IDE theme preference"
+        },
+        {
+          "id": "b",
+          "label": "TCP prioritizes reliable ordered delivery; UDP favors timely best-effort datagrams."
+        },
+        {
+          "id": "c",
+          "label": "Cable jacket color"
+        },
+        {
+          "id": "d",
+          "label": "TCP is always lower latency than UDP on lossy networks."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "networking",
+      "subconceptId": "networking.protocols",
+      "bankVersion": "1.0.0",
+      "id": "q-networking-protocols-l1-b",
+      "level": 1,
+      "type": "incorrect_assumption",
+      "prompt": "Which assumption about transport protocols is incorrect?",
+      "scenario": "During a design review, someone states several claims about TCP UDP and app protocols. Identify the flawed assumption.",
+      "options": [
+        {
+          "id": "a",
+          "label": "TCP is always lower latency than UDP on lossy networks."
+        },
+        {
+          "id": "b",
+          "label": "TCP prioritizes reliable ordered delivery; UDP favors timely best-effort datagrams."
+        },
+        {
+          "id": "c",
+          "label": "Operationally, teams should watch signals such as: Loss tolerance of the workload."
+        },
+        {
+          "id": "d",
+          "label": "A practical next step often includes: Capture latency and reliability constraints."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "networking",
+      "subconceptId": "networking.protocols",
+      "bankVersion": "1.0.0",
+      "id": "q-networking-protocols-l2-a",
+      "level": 2,
+      "type": "multi_select",
+      "prompt": "Which signals or practices are relevant when assessing transport protocols?",
+      "scenario": "You are selecting diagnostics for TCP UDP and app protocols before changing production configuration.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Loss tolerance of the workload"
+        },
+        {
+          "id": "b",
+          "label": "Need for multiplexing"
+        },
+        {
+          "id": "c",
+          "label": "IDE theme preference"
+        },
+        {
+          "id": "d",
+          "label": "Proxy and client ecosystem support"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "networking",
+      "subconceptId": "networking.protocols",
+      "bankVersion": "1.0.0",
+      "id": "q-networking-protocols-l2-b",
+      "level": 2,
+      "type": "consequence",
+      "prompt": "Which consequence should weigh most when changing transport protocols?",
+      "scenario": "Stakeholders disagree about TCP UDP and app protocols. Pick the strongest production-minded option.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Match transport to loss and ordering needs"
+        },
+        {
+          "id": "b",
+          "label": "Terminate TLS at a hardened L7 proxy intentionally"
+        },
+        {
+          "id": "c",
+          "label": "Assume HTTP/1.1 is obsolete for every case"
+        },
+        {
+          "id": "d",
+          "label": "Ignore head-of-line blocking entirely"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "networking",
+      "subconceptId": "networking.protocols",
+      "bankVersion": "1.0.0",
+      "id": "q-networking-protocols-l3-a",
+      "level": 3,
+      "type": "ranking",
+      "prompt": "Order the steps to improve transport protocols responsibly.",
+      "scenario": "You must sequence work for TCP UDP and app protocols without creating avoidable outages.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Capture latency and reliability constraints"
+        },
+        {
+          "id": "b",
+          "label": "Survey library and proxy support"
+        },
+        {
+          "id": "c",
+          "label": "Prototype serialization cost"
+        },
+        {
+          "id": "d",
+          "label": "Standardize with documented exceptions"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "networking",
+      "subconceptId": "networking.connection-management",
+      "bankVersion": "1.0.0",
+      "id": "q-networking-connection-management-l1-a",
+      "level": 1,
+      "type": "single",
+      "prompt": "Regarding connection management, which statement is most accurate?",
+      "scenario": "A team is reviewing pooling keep-alives lifecycle while designing a production path that must stay correct under load.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Mouse DPI setting"
+        },
+        {
+          "id": "b",
+          "label": "Reusing pooled connections amortizes TCP/TLS setup under load."
+        },
+        {
+          "id": "c",
+          "label": "Slide deck font"
+        },
+        {
+          "id": "d",
+          "label": "Unbounded connection pools cannot harm file descriptors or dependencies."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "networking",
+      "subconceptId": "networking.connection-management",
+      "bankVersion": "1.0.0",
+      "id": "q-networking-connection-management-l1-b",
+      "level": 1,
+      "type": "incorrect_assumption",
+      "prompt": "Which assumption about connection management is incorrect?",
+      "scenario": "During a design review, someone states several claims about pooling keep-alives lifecycle. Identify the flawed assumption.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Unbounded connection pools cannot harm file descriptors or dependencies."
+        },
+        {
+          "id": "b",
+          "label": "Reusing pooled connections amortizes TCP/TLS setup under load."
+        },
+        {
+          "id": "c",
+          "label": "Operationally, teams should watch signals such as: Connect vs wait time in pools."
+        },
+        {
+          "id": "d",
+          "label": "A practical next step often includes: Measure connect, wait, and active connections."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "networking",
+      "subconceptId": "networking.connection-management",
+      "bankVersion": "1.0.0",
+      "id": "q-networking-connection-management-l2-a",
+      "level": 2,
+      "type": "multi_select",
+      "prompt": "Which signals or practices are relevant when assessing connection management?",
+      "scenario": "You are selecting diagnostics for pooling keep-alives lifecycle before changing production configuration.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Connect vs wait time in pools"
+        },
+        {
+          "id": "b",
+          "label": "Active connection counts"
+        },
+        {
+          "id": "c",
+          "label": "Mouse DPI setting"
+        },
+        {
+          "id": "d",
+          "label": "Idle and connect timeouts"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "networking",
+      "subconceptId": "networking.connection-management",
+      "bankVersion": "1.0.0",
+      "id": "q-networking-connection-management-l2-b",
+      "level": 2,
+      "type": "trade_off",
+      "prompt": "Which choice best balances trade-offs for connection management in production?",
+      "scenario": "Stakeholders disagree about pooling keep-alives lifecycle. Pick the strongest production-minded option.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Bound pools and set explicit timeouts"
+        },
+        {
+          "id": "b",
+          "label": "Prefer keep-alive reuse where safe"
+        },
+        {
+          "id": "c",
+          "label": "Open a fresh TLS session per call"
+        },
+        {
+          "id": "d",
+          "label": "Never recycle sockets after errors"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "networking",
+      "subconceptId": "networking.connection-management",
+      "bankVersion": "1.0.0",
+      "id": "q-networking-connection-management-l3-a",
+      "level": 3,
+      "type": "ranking",
+      "prompt": "Order the steps to improve connection management responsibly.",
+      "scenario": "You must sequence work for pooling keep-alives lifecycle without creating avoidable outages.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Measure connect, wait, and active connections"
+        },
+        {
+          "id": "b",
+          "label": "Cap pools from dependency capacity"
+        },
+        {
+          "id": "c",
+          "label": "Add timeouts and breakers"
+        },
+        {
+          "id": "d",
+          "label": "Burst-test and watch dependency errors"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "storage",
+      "subconceptId": "storage.durability",
+      "bankVersion": "1.0.0",
+      "id": "q-storage-durability-l1-a",
+      "level": 1,
+      "type": "single",
+      "prompt": "Regarding durability, which statement is most accurate?",
+      "scenario": "A team is reviewing replication failure domains while designing a production path that must stay correct under load.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Single laptop SSD as sole copy"
+        },
+        {
+          "id": "b",
+          "label": "Durability requires redundant persistence across failure domains before acknowledging critical writes."
+        },
+        {
+          "id": "c",
+          "label": "UI animation polish"
+        },
+        {
+          "id": "d",
+          "label": "Acknowledging a write in memory alone is durable enough for ledgers."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "storage",
+      "subconceptId": "storage.durability",
+      "bankVersion": "1.0.0",
+      "id": "q-storage-durability-l1-b",
+      "level": 1,
+      "type": "incorrect_assumption",
+      "prompt": "Which assumption about durability is incorrect?",
+      "scenario": "During a design review, someone states several claims about replication failure domains. Identify the flawed assumption.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Acknowledging a write in memory alone is durable enough for ledgers."
+        },
+        {
+          "id": "b",
+          "label": "Durability requires redundant persistence across failure domains before acknowledging critical writes."
+        },
+        {
+          "id": "c",
+          "label": "Operationally, teams should watch signals such as: Replication/erasure coding across AZs."
+        },
+        {
+          "id": "d",
+          "label": "A practical next step often includes: Define failure domains and loss targets."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "storage",
+      "subconceptId": "storage.durability",
+      "bankVersion": "1.0.0",
+      "id": "q-storage-durability-l2-a",
+      "level": 2,
+      "type": "multi_select",
+      "prompt": "Which signals or practices are relevant when assessing durability?",
+      "scenario": "You are selecting diagnostics for replication failure domains before changing production configuration.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Replication/erasure coding across AZs"
+        },
+        {
+          "id": "b",
+          "label": "Checksum verification"
+        },
+        {
+          "id": "c",
+          "label": "Single laptop SSD as sole copy"
+        },
+        {
+          "id": "d",
+          "label": "Immutable versioning"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "storage",
+      "subconceptId": "storage.durability",
+      "bankVersion": "1.0.0",
+      "id": "q-storage-durability-l2-b",
+      "level": 2,
+      "type": "consequence",
+      "prompt": "Which consequence should weigh most when changing durability?",
+      "scenario": "Stakeholders disagree about replication failure domains. Pick the strongest production-minded option.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Multi-AZ durable replication before ack"
+        },
+        {
+          "id": "b",
+          "label": "Regular restore drills"
+        },
+        {
+          "id": "c",
+          "label": "Single-disk RAID myths without domain diversity"
+        },
+        {
+          "id": "d",
+          "label": "Ack on volatile cache only"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "storage",
+      "subconceptId": "storage.durability",
+      "bankVersion": "1.0.0",
+      "id": "q-storage-durability-l3-a",
+      "level": 3,
+      "type": "ranking",
+      "prompt": "Order the steps to improve durability responsibly.",
+      "scenario": "You must sequence work for replication failure domains without creating avoidable outages.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Define failure domains and loss targets"
+        },
+        {
+          "id": "b",
+          "label": "Map ack semantics to media"
+        },
+        {
+          "id": "c",
+          "label": "Inject failures and recover"
+        },
+        {
+          "id": "d",
+          "label": "Publish RPO evidence"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "storage",
+      "subconceptId": "storage.access-patterns",
+      "bankVersion": "1.0.0",
+      "id": "q-storage-access-patterns-l1-a",
+      "level": 1,
+      "type": "single",
+      "prompt": "Regarding access patterns, which statement is most accurate?",
+      "scenario": "A team is reviewing sequential random object block while designing a production path that must stay correct under load.",
+      "options": [
+        {
+          "id": "a",
+          "label": "CEO favorite color"
+        },
+        {
+          "id": "b",
+          "label": "Sequential large reads favor throughput-oriented layouts; random small I/O needs different optimization."
+        },
+        {
+          "id": "c",
+          "label": "Cafe Wi-Fi name"
+        },
+        {
+          "id": "d",
+          "label": "Object storage is always ideal for frequent tiny partial updates."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "storage",
+      "subconceptId": "storage.access-patterns",
+      "bankVersion": "1.0.0",
+      "id": "q-storage-access-patterns-l1-b",
+      "level": 1,
+      "type": "incorrect_assumption",
+      "prompt": "Which assumption about access patterns is incorrect?",
+      "scenario": "During a design review, someone states several claims about sequential random object block. Identify the flawed assumption.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Object storage is always ideal for frequent tiny partial updates."
+        },
+        {
+          "id": "b",
+          "label": "Sequential large reads favor throughput-oriented layouts; random small I/O needs different optimization."
+        },
+        {
+          "id": "c",
+          "label": "Operationally, teams should watch signals such as: Read/write size distribution."
+        },
+        {
+          "id": "d",
+          "label": "A practical next step often includes: Characterize sizes and locality."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "storage",
+      "subconceptId": "storage.access-patterns",
+      "bankVersion": "1.0.0",
+      "id": "q-storage-access-patterns-l2-a",
+      "level": 2,
+      "type": "multi_select",
+      "prompt": "Which signals or practices are relevant when assessing access patterns?",
+      "scenario": "You are selecting diagnostics for sequential random object block before changing production configuration.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Read/write size distribution"
+        },
+        {
+          "id": "b",
+          "label": "Need for POSIX locking"
+        },
+        {
+          "id": "c",
+          "label": "CEO favorite color"
+        },
+        {
+          "id": "d",
+          "label": "Key/object vs block API"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "storage",
+      "subconceptId": "storage.access-patterns",
+      "bankVersion": "1.0.0",
+      "id": "q-storage-access-patterns-l2-b",
+      "level": 2,
+      "type": "trade_off",
+      "prompt": "Which choice best balances trade-offs for access patterns in production?",
+      "scenario": "Stakeholders disagree about sequential random object block. Pick the strongest production-minded option.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Align layout to sequential vs random access"
+        },
+        {
+          "id": "b",
+          "label": "Use immutable objects when CDN-friendly"
+        },
+        {
+          "id": "c",
+          "label": "Force OLTP indexes on bulk video bytes"
+        },
+        {
+          "id": "d",
+          "label": "Rewrite entire objects on every tiny append without need"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "storage",
+      "subconceptId": "storage.access-patterns",
+      "bankVersion": "1.0.0",
+      "id": "q-storage-access-patterns-l3-a",
+      "level": 3,
+      "type": "ranking",
+      "prompt": "Order the steps to improve access patterns responsibly.",
+      "scenario": "You must sequence work for sequential random object block without creating avoidable outages.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Characterize sizes and locality"
+        },
+        {
+          "id": "b",
+          "label": "Map consistency needs"
+        },
+        {
+          "id": "c",
+          "label": "Choose storage class"
+        },
+        {
+          "id": "d",
+          "label": "Benchmark with realistic traces"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "storage",
+      "subconceptId": "storage.replication",
+      "bankVersion": "1.0.0",
+      "id": "q-storage-replication-l1-a",
+      "level": 1,
+      "type": "single",
+      "prompt": "Regarding replication strategies, which statement is most accurate?",
+      "scenario": "A team is reviewing sync async failover while designing a production path that must stay correct under load.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Bastion wallpaper"
+        },
+        {
+          "id": "b",
+          "label": "Synchronous replication strengthens ack durability at higher write latency cost."
+        },
+        {
+          "id": "c",
+          "label": "Coffee roast level"
+        },
+        {
+          "id": "d",
+          "label": "Async replicas never risk losing recent data on failover."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "storage",
+      "subconceptId": "storage.replication",
+      "bankVersion": "1.0.0",
+      "id": "q-storage-replication-l1-b",
+      "level": 1,
+      "type": "incorrect_assumption",
+      "prompt": "Which assumption about replication strategies is incorrect?",
+      "scenario": "During a design review, someone states several claims about sync async failover. Identify the flawed assumption.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Async replicas never risk losing recent data on failover."
+        },
+        {
+          "id": "b",
+          "label": "Synchronous replication strengthens ack durability at higher write latency cost."
+        },
+        {
+          "id": "c",
+          "label": "Operationally, teams should watch signals such as: Sync vs async mode."
+        },
+        {
+          "id": "d",
+          "label": "A practical next step often includes: Drain or pause primary writes."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "storage",
+      "subconceptId": "storage.replication",
+      "bankVersion": "1.0.0",
+      "id": "q-storage-replication-l2-a",
+      "level": 2,
+      "type": "multi_select",
+      "prompt": "Which signals or practices are relevant when assessing replication strategies?",
+      "scenario": "You are selecting diagnostics for sync async failover before changing production configuration.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Sync vs async mode"
+        },
+        {
+          "id": "b",
+          "label": "Lag thresholds"
+        },
+        {
+          "id": "c",
+          "label": "Bastion wallpaper"
+        },
+        {
+          "id": "d",
+          "label": "Encryption in transit"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "storage",
+      "subconceptId": "storage.replication",
+      "bankVersion": "1.0.0",
+      "id": "q-storage-replication-l2-b",
+      "level": 2,
+      "type": "consequence",
+      "prompt": "Which consequence should weigh most when changing replication strategies?",
+      "scenario": "Stakeholders disagree about sync async failover. Pick the strongest production-minded option.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Treat lag as data-loss risk on async failover"
+        },
+        {
+          "id": "b",
+          "label": "Monitor replication delay continuously"
+        },
+        {
+          "id": "c",
+          "label": "Fail over without checking lag"
+        },
+        {
+          "id": "d",
+          "label": "Assume async equals zero RPO"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "storage",
+      "subconceptId": "storage.replication",
+      "bankVersion": "1.0.0",
+      "id": "q-storage-replication-l3-a",
+      "level": 3,
+      "type": "ranking",
+      "prompt": "Order the steps to improve replication strategies responsibly.",
+      "scenario": "You must sequence work for sync async failover without creating avoidable outages.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Drain or pause primary writes"
+        },
+        {
+          "id": "b",
+          "label": "Confirm replica catch-up"
+        },
+        {
+          "id": "c",
+          "label": "Promote and redirect clients"
+        },
+        {
+          "id": "d",
+          "label": "Validate data and monitor"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "caching",
+      "subconceptId": "caching.placement",
+      "bankVersion": "1.0.0",
+      "id": "q-caching-placement-l1-a",
+      "level": 1,
+      "type": "single",
+      "prompt": "Regarding cache placement, which statement is most accurate?",
+      "scenario": "A team is reviewing client CDN app datastore layers while designing a production path that must stay correct under load.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Random cache keys per request"
+        },
+        {
+          "id": "b",
+          "label": "Cache layers should sit where hit ratio and invalidation complexity justify the complexity."
+        },
+        {
+          "id": "c",
+          "label": "Caching authorization decisions forever without review"
+        },
+        {
+          "id": "d",
+          "label": "Caching every layer with the same key design always improves correctness."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "caching",
+      "subconceptId": "caching.placement",
+      "bankVersion": "1.0.0",
+      "id": "q-caching-placement-l1-b",
+      "level": 1,
+      "type": "incorrect_assumption",
+      "prompt": "Which assumption about cache placement is incorrect?",
+      "scenario": "During a design review, someone states several claims about client CDN app datastore layers. Identify the flawed assumption.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Caching every layer with the same key design always improves correctness."
+        },
+        {
+          "id": "b",
+          "label": "Cache layers should sit where hit ratio and invalidation complexity justify the complexity."
+        },
+        {
+          "id": "c",
+          "label": "Operationally, teams should watch signals such as: Hit ratio by layer."
+        },
+        {
+          "id": "d",
+          "label": "A practical next step often includes: Identify expensive recomputation."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "caching",
+      "subconceptId": "caching.placement",
+      "bankVersion": "1.0.0",
+      "id": "q-caching-placement-l2-a",
+      "level": 2,
+      "type": "multi_select",
+      "prompt": "Which signals or practices are relevant when assessing cache placement?",
+      "scenario": "You are selecting diagnostics for client CDN app datastore layers before changing production configuration.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Hit ratio by layer"
+        },
+        {
+          "id": "b",
+          "label": "Invalidation path clarity"
+        },
+        {
+          "id": "c",
+          "label": "Random cache keys per request"
+        },
+        {
+          "id": "d",
+          "label": "TTL suitability"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "caching",
+      "subconceptId": "caching.placement",
+      "bankVersion": "1.0.0",
+      "id": "q-caching-placement-l2-b",
+      "level": 2,
+      "type": "trade_off",
+      "prompt": "Which choice best balances trade-offs for cache placement in production?",
+      "scenario": "Stakeholders disagree about client CDN app datastore layers. Pick the strongest production-minded option.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Cache stable, expensive read results near callers"
+        },
+        {
+          "id": "b",
+          "label": "Use CDN for public static assets"
+        },
+        {
+          "id": "c",
+          "label": "Cache highly personalized private data at shared edges casually"
+        },
+        {
+          "id": "d",
+          "label": "Skip invalidation design entirely"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "caching",
+      "subconceptId": "caching.placement",
+      "bankVersion": "1.0.0",
+      "id": "q-caching-placement-l3-a",
+      "level": 3,
+      "type": "ranking",
+      "prompt": "Order the steps to improve cache placement responsibly.",
+      "scenario": "You must sequence work for client CDN app datastore layers without creating avoidable outages.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Identify expensive recomputation"
+        },
+        {
+          "id": "b",
+          "label": "Pick the narrowest useful layer"
+        },
+        {
+          "id": "c",
+          "label": "Design keys and TTLs"
+        },
+        {
+          "id": "d",
+          "label": "Measure hit ratio and correctness"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "caching",
+      "subconceptId": "caching.invalidation",
+      "bankVersion": "1.0.0",
+      "id": "q-caching-invalidation-l1-a",
+      "level": 1,
+      "type": "single",
+      "prompt": "Regarding invalidation, which statement is most accurate?",
+      "scenario": "A team is reviewing TTL purge write policies while designing a production path that must stay correct under load.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Deleting unrelated logs"
+        },
+        {
+          "id": "b",
+          "label": "Invalidation strategy must match freshness requirements and write paths."
+        },
+        {
+          "id": "c",
+          "label": "Restarting laptops daily"
+        },
+        {
+          "id": "d",
+          "label": "Infinite TTL with no purge path is fine if the UI looks fast."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "caching",
+      "subconceptId": "caching.invalidation",
+      "bankVersion": "1.0.0",
+      "id": "q-caching-invalidation-l1-b",
+      "level": 1,
+      "type": "incorrect_assumption",
+      "prompt": "Which assumption about invalidation is incorrect?",
+      "scenario": "During a design review, someone states several claims about TTL purge write policies. Identify the flawed assumption.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Infinite TTL with no purge path is fine if the UI looks fast."
+        },
+        {
+          "id": "b",
+          "label": "Invalidation strategy must match freshness requirements and write paths."
+        },
+        {
+          "id": "c",
+          "label": "Operationally, teams should watch signals such as: TTL vs explicit purge."
+        },
+        {
+          "id": "d",
+          "label": "A practical next step often includes: State freshness requirements."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "caching",
+      "subconceptId": "caching.invalidation",
+      "bankVersion": "1.0.0",
+      "id": "q-caching-invalidation-l2-a",
+      "level": 2,
+      "type": "multi_select",
+      "prompt": "Which signals or practices are relevant when assessing invalidation?",
+      "scenario": "You are selecting diagnostics for TTL purge write policies before changing production configuration.",
+      "options": [
+        {
+          "id": "a",
+          "label": "TTL vs explicit purge"
+        },
+        {
+          "id": "b",
+          "label": "Write-through vs write-back"
+        },
+        {
+          "id": "c",
+          "label": "Deleting unrelated logs"
+        },
+        {
+          "id": "d",
+          "label": "Versioned keys"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "caching",
+      "subconceptId": "caching.invalidation",
+      "bankVersion": "1.0.0",
+      "id": "q-caching-invalidation-l2-b",
+      "level": 2,
+      "type": "consequence",
+      "prompt": "Which consequence should weigh most when changing invalidation?",
+      "scenario": "Stakeholders disagree about TTL purge write policies. Pick the strongest production-minded option.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Pair TTLs with explicit invalidation for mutable data"
+        },
+        {
+          "id": "b",
+          "label": "Version keys on breaking content changes"
+        },
+        {
+          "id": "c",
+          "label": "Rely only on hope"
+        },
+        {
+          "id": "d",
+          "label": "Serve forever-stale sensitive prices"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "caching",
+      "subconceptId": "caching.invalidation",
+      "bankVersion": "1.0.0",
+      "id": "q-caching-invalidation-l3-a",
+      "level": 3,
+      "type": "ranking",
+      "prompt": "Order the steps to improve invalidation responsibly.",
+      "scenario": "You must sequence work for TTL purge write policies without creating avoidable outages.",
+      "options": [
+        {
+          "id": "a",
+          "label": "State freshness requirements"
+        },
+        {
+          "id": "b",
+          "label": "Choose TTL and/or explicit invalidation"
+        },
+        {
+          "id": "c",
+          "label": "Instrument stale-read incidents"
+        },
+        {
+          "id": "d",
+          "label": "Tune after measuring"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "caching",
+      "subconceptId": "caching.stampede",
+      "bankVersion": "1.0.0",
+      "id": "q-caching-stampede-l1-a",
+      "level": 1,
+      "type": "single",
+      "prompt": "Regarding stampede & thundering herd, which statement is most accurate?",
+      "scenario": "A team is reviewing miss bursts origin protection while designing a production path that must stay correct under load.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Disabling the cache under load"
+        },
+        {
+          "id": "b",
+          "label": "Stampede control limits concurrent origin recomputation on a miss."
+        },
+        {
+          "id": "c",
+          "label": "Infinite retries without jitter"
+        },
+        {
+          "id": "d",
+          "label": "More concurrent cache fillers always make misses faster and safer."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "caching",
+      "subconceptId": "caching.stampede",
+      "bankVersion": "1.0.0",
+      "id": "q-caching-stampede-l1-b",
+      "level": 1,
+      "type": "incorrect_assumption",
+      "prompt": "Which assumption about stampede & thundering herd is incorrect?",
+      "scenario": "During a design review, someone states several claims about miss bursts origin protection. Identify the flawed assumption.",
+      "options": [
+        {
+          "id": "a",
+          "label": "More concurrent cache fillers always make misses faster and safer."
+        },
+        {
+          "id": "b",
+          "label": "Stampede control limits concurrent origin recomputation on a miss."
+        },
+        {
+          "id": "c",
+          "label": "Operationally, teams should watch signals such as: Singleflight/locking on miss."
+        },
+        {
+          "id": "d",
+          "label": "A practical next step often includes: Detect synchronized expiry patterns."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "caching",
+      "subconceptId": "caching.stampede",
+      "bankVersion": "1.0.0",
+      "id": "q-caching-stampede-l2-a",
+      "level": 2,
+      "type": "multi_select",
+      "prompt": "Which signals or practices are relevant when assessing stampede & thundering herd?",
+      "scenario": "You are selecting diagnostics for miss bursts origin protection before changing production configuration.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Singleflight/locking on miss"
+        },
+        {
+          "id": "b",
+          "label": "Soft TTL refresh"
+        },
+        {
+          "id": "c",
+          "label": "Disabling the cache under load"
+        },
+        {
+          "id": "d",
+          "label": "Origin concurrency caps"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "caching",
+      "subconceptId": "caching.stampede",
+      "bankVersion": "1.0.0",
+      "id": "q-caching-stampede-l2-b",
+      "level": 2,
+      "type": "trade_off",
+      "prompt": "Which choice best balances trade-offs for stampede & thundering herd in production?",
+      "scenario": "Stakeholders disagree about miss bursts origin protection. Pick the strongest production-minded option.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Coalesce concurrent misses for one key"
+        },
+        {
+          "id": "b",
+          "label": "Jitter expirations"
+        },
+        {
+          "id": "c",
+          "label": "Let every instance hit origin at once"
+        },
+        {
+          "id": "d",
+          "label": "Synchronize TTLs to the same instant"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "caching",
+      "subconceptId": "caching.stampede",
+      "bankVersion": "1.0.0",
+      "id": "q-caching-stampede-l3-a",
+      "level": 3,
+      "type": "ranking",
+      "prompt": "Order the steps to improve stampede & thundering herd responsibly.",
+      "scenario": "You must sequence work for miss bursts origin protection without creating avoidable outages.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Detect synchronized expiry patterns"
+        },
+        {
+          "id": "b",
+          "label": "Add request coalescing"
+        },
+        {
+          "id": "c",
+          "label": "Add jittered TTLs"
+        },
+        {
+          "id": "d",
+          "label": "Load test miss storms"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "databases",
+      "subconceptId": "databases.indexing",
+      "bankVersion": "1.0.0",
+      "id": "q-databases-indexing-l1-a",
+      "level": 1,
+      "type": "single",
+      "prompt": "Regarding indexing, which statement is most accurate?",
+      "scenario": "A team is reviewing primary secondary query plans while designing a production path that must stay correct under load.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Index on a column never filtered"
+        },
+        {
+          "id": "b",
+          "label": "Indexes speed targeted lookups at write and storage cost."
+        },
+        {
+          "id": "c",
+          "label": "Duplicate indexes with same leading columns"
+        },
+        {
+          "id": "d",
+          "label": "Adding every possible secondary index only helps and never hurts writes."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "databases",
+      "subconceptId": "databases.indexing",
+      "bankVersion": "1.0.0",
+      "id": "q-databases-indexing-l1-b",
+      "level": 1,
+      "type": "incorrect_assumption",
+      "prompt": "Which assumption about indexing is incorrect?",
+      "scenario": "During a design review, someone states several claims about primary secondary query plans. Identify the flawed assumption.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Adding every possible secondary index only helps and never hurts writes."
+        },
+        {
+          "id": "b",
+          "label": "Indexes speed targeted lookups at write and storage cost."
+        },
+        {
+          "id": "c",
+          "label": "Operationally, teams should watch signals such as: Query predicates and selectivity."
+        },
+        {
+          "id": "d",
+          "label": "A practical next step often includes: Capture slow queries."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "databases",
+      "subconceptId": "databases.indexing",
+      "bankVersion": "1.0.0",
+      "id": "q-databases-indexing-l2-a",
+      "level": 2,
+      "type": "multi_select",
+      "prompt": "Which signals or practices are relevant when assessing indexing?",
+      "scenario": "You are selecting diagnostics for primary secondary query plans before changing production configuration.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Query predicates and selectivity"
+        },
+        {
+          "id": "b",
+          "label": "Write amplification"
+        },
+        {
+          "id": "c",
+          "label": "Index on a column never filtered"
+        },
+        {
+          "id": "d",
+          "label": "Explain plans"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "databases",
+      "subconceptId": "databases.indexing",
+      "bankVersion": "1.0.0",
+      "id": "q-databases-indexing-l2-b",
+      "level": 2,
+      "type": "consequence",
+      "prompt": "Which consequence should weigh most when changing indexing?",
+      "scenario": "Stakeholders disagree about primary secondary query plans. Pick the strongest production-minded option.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Index high-selectivity filters used in hot queries"
+        },
+        {
+          "id": "b",
+          "label": "Cover frequent projections when justified"
+        },
+        {
+          "id": "c",
+          "label": "Index low-selectivity boolean flags blindly"
+        },
+        {
+          "id": "d",
+          "label": "Never review unused indexes"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "databases",
+      "subconceptId": "databases.indexing",
+      "bankVersion": "1.0.0",
+      "id": "q-databases-indexing-l3-a",
+      "level": 3,
+      "type": "ranking",
+      "prompt": "Order the steps to improve indexing responsibly.",
+      "scenario": "You must sequence work for primary secondary query plans without creating avoidable outages.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Capture slow queries"
+        },
+        {
+          "id": "b",
+          "label": "Inspect plans and selectivity"
+        },
+        {
+          "id": "c",
+          "label": "Add or adjust indexes"
+        },
+        {
+          "id": "d",
+          "label": "Measure read gain vs write cost"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "databases",
+      "subconceptId": "databases.transactions",
+      "bankVersion": "1.0.0",
+      "id": "q-databases-transactions-l1-a",
+      "level": 1,
+      "type": "single",
+      "prompt": "Regarding transactions, which statement is most accurate?",
+      "scenario": "A team is reviewing ACID isolation boundaries while designing a production path that must stay correct under load.",
+      "options": [
+        {
+          "id": "a",
+          "label": "UI spinner color"
+        },
+        {
+          "id": "b",
+          "label": "Transaction boundaries should match the business atomic unit without holding locks too long."
+        },
+        {
+          "id": "c",
+          "label": "ORM logo"
+        },
+        {
+          "id": "d",
+          "label": "Serializing the entire user session in one DB transaction is always best."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "databases",
+      "subconceptId": "databases.transactions",
+      "bankVersion": "1.0.0",
+      "id": "q-databases-transactions-l1-b",
+      "level": 1,
+      "type": "incorrect_assumption",
+      "prompt": "Which assumption about transactions is incorrect?",
+      "scenario": "During a design review, someone states several claims about ACID isolation boundaries. Identify the flawed assumption.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Serializing the entire user session in one DB transaction is always best."
+        },
+        {
+          "id": "b",
+          "label": "Transaction boundaries should match the business atomic unit without holding locks too long."
+        },
+        {
+          "id": "c",
+          "label": "Operationally, teams should watch signals such as: Isolation level needs."
+        },
+        {
+          "id": "d",
+          "label": "A practical next step often includes: Define atomic business invariants."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "databases",
+      "subconceptId": "databases.transactions",
+      "bankVersion": "1.0.0",
+      "id": "q-databases-transactions-l2-a",
+      "level": 2,
+      "type": "multi_select",
+      "prompt": "Which signals or practices are relevant when assessing transactions?",
+      "scenario": "You are selecting diagnostics for ACID isolation boundaries before changing production configuration.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Isolation level needs"
+        },
+        {
+          "id": "b",
+          "label": "Lock duration"
+        },
+        {
+          "id": "c",
+          "label": "UI spinner color"
+        },
+        {
+          "id": "d",
+          "label": "Idempotent retries"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "databases",
+      "subconceptId": "databases.transactions",
+      "bankVersion": "1.0.0",
+      "id": "q-databases-transactions-l2-b",
+      "level": 2,
+      "type": "trade_off",
+      "prompt": "Which choice best balances trade-offs for transactions in production?",
+      "scenario": "Stakeholders disagree about ACID isolation boundaries. Pick the strongest production-minded option.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Keep transactions short around invariants"
+        },
+        {
+          "id": "b",
+          "label": "Use idempotency keys for retries"
+        },
+        {
+          "id": "c",
+          "label": "Hold locks while calling remote HTTP"
+        },
+        {
+          "id": "d",
+          "label": "Ignore isolation anomalies in money flows"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "databases",
+      "subconceptId": "databases.transactions",
+      "bankVersion": "1.0.0",
+      "id": "q-databases-transactions-l3-a",
+      "level": 3,
+      "type": "ranking",
+      "prompt": "Order the steps to improve transactions responsibly.",
+      "scenario": "You must sequence work for ACID isolation boundaries without creating avoidable outages.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Define atomic business invariants"
+        },
+        {
+          "id": "b",
+          "label": "Keep transactions short"
+        },
+        {
+          "id": "c",
+          "label": "Choose isolation deliberately"
+        },
+        {
+          "id": "d",
+          "label": "Test concurrent interleavings"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "databases",
+      "subconceptId": "databases.sharding",
+      "bankVersion": "1.0.0",
+      "id": "q-databases-sharding-l1-a",
+      "level": 1,
+      "type": "single",
+      "prompt": "Regarding sharding, which statement is most accurate?",
+      "scenario": "A team is reviewing partition keys hotspots while designing a production path that must stay correct under load.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Sharding only because it sounds cool"
+        },
+        {
+          "id": "b",
+          "label": "Shard keys should spread load while keeping related queries local."
+        },
+        {
+          "id": "c",
+          "label": "Ignoring rebalancing cost"
+        },
+        {
+          "id": "d",
+          "label": "Any random UUID shard key automatically fixes hot partitions and cross-shard joins."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "databases",
+      "subconceptId": "databases.sharding",
+      "bankVersion": "1.0.0",
+      "id": "q-databases-sharding-l1-b",
+      "level": 1,
+      "type": "incorrect_assumption",
+      "prompt": "Which assumption about sharding is incorrect?",
+      "scenario": "During a design review, someone states several claims about partition keys hotspots. Identify the flawed assumption.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Any random UUID shard key automatically fixes hot partitions and cross-shard joins."
+        },
+        {
+          "id": "b",
+          "label": "Shard keys should spread load while keeping related queries local."
+        },
+        {
+          "id": "c",
+          "label": "Operationally, teams should watch signals such as: Partition key cardinality."
+        },
+        {
+          "id": "d",
+          "label": "A practical next step often includes: Measure skew and growth."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "databases",
+      "subconceptId": "databases.sharding",
+      "bankVersion": "1.0.0",
+      "id": "q-databases-sharding-l2-a",
+      "level": 2,
+      "type": "multi_select",
+      "prompt": "Which signals or practices are relevant when assessing sharding?",
+      "scenario": "You are selecting diagnostics for partition keys hotspots before changing production configuration.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Partition key cardinality"
+        },
+        {
+          "id": "b",
+          "label": "Hot key detection"
+        },
+        {
+          "id": "c",
+          "label": "Sharding only because it sounds cool"
+        },
+        {
+          "id": "d",
+          "label": "Cross-shard query rate"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "databases",
+      "subconceptId": "databases.sharding",
+      "bankVersion": "1.0.0",
+      "id": "q-databases-sharding-l2-b",
+      "level": 2,
+      "type": "consequence",
+      "prompt": "Which consequence should weigh most when changing sharding?",
+      "scenario": "Stakeholders disagree about partition keys hotspots. Pick the strongest production-minded option.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Pick keys that balance load and locality"
+        },
+        {
+          "id": "b",
+          "label": "Monitor hot partitions"
+        },
+        {
+          "id": "c",
+          "label": "Shard prematurely without evidence"
+        },
+        {
+          "id": "d",
+          "label": "Assume cross-shard joins are free"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "databases",
+      "subconceptId": "databases.sharding",
+      "bankVersion": "1.0.0",
+      "id": "q-databases-sharding-l3-a",
+      "level": 3,
+      "type": "ranking",
+      "prompt": "Order the steps to improve sharding responsibly.",
+      "scenario": "You must sequence work for partition keys hotspots without creating avoidable outages.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Measure skew and growth"
+        },
+        {
+          "id": "b",
+          "label": "Choose a key with balanced access"
+        },
+        {
+          "id": "c",
+          "label": "Plan resharding"
+        },
+        {
+          "id": "d",
+          "label": "Limit cross-shard transactions"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "load-balancing",
+      "subconceptId": "load-balancing.algorithms",
+      "bankVersion": "1.0.0",
+      "id": "q-load-balancing-algorithms-l1-a",
+      "level": 1,
+      "type": "single",
+      "prompt": "Regarding balancing algorithms, which statement is most accurate?",
+      "scenario": "A team is reviewing round-robin least-conn hashing while designing a production path that must stay correct under load.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Picking algorithms by logo"
+        },
+        {
+          "id": "b",
+          "label": "Algorithm choice should reflect connection cost, session needs, and backend variance."
+        },
+        {
+          "id": "c",
+          "label": "Ignoring slow backends"
+        },
+        {
+          "id": "d",
+          "label": "Round-robin is always optimal regardless of request cost variance."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "load-balancing",
+      "subconceptId": "load-balancing.algorithms",
+      "bankVersion": "1.0.0",
+      "id": "q-load-balancing-algorithms-l1-b",
+      "level": 1,
+      "type": "incorrect_assumption",
+      "prompt": "Which assumption about balancing algorithms is incorrect?",
+      "scenario": "During a design review, someone states several claims about round-robin least-conn hashing. Identify the flawed assumption.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Round-robin is always optimal regardless of request cost variance."
+        },
+        {
+          "id": "b",
+          "label": "Algorithm choice should reflect connection cost, session needs, and backend variance."
+        },
+        {
+          "id": "c",
+          "label": "Operationally, teams should watch signals such as: Request cost variance."
+        },
+        {
+          "id": "d",
+          "label": "A practical next step often includes: Profile request cost distribution."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "load-balancing",
+      "subconceptId": "load-balancing.algorithms",
+      "bankVersion": "1.0.0",
+      "id": "q-load-balancing-algorithms-l2-a",
+      "level": 2,
+      "type": "multi_select",
+      "prompt": "Which signals or practices are relevant when assessing balancing algorithms?",
+      "scenario": "You are selecting diagnostics for round-robin least-conn hashing before changing production configuration.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Request cost variance"
+        },
+        {
+          "id": "b",
+          "label": "Session stickiness needs"
+        },
+        {
+          "id": "c",
+          "label": "Picking algorithms by logo"
+        },
+        {
+          "id": "d",
+          "label": "Consistent hashing for caches"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "load-balancing",
+      "subconceptId": "load-balancing.algorithms",
+      "bankVersion": "1.0.0",
+      "id": "q-load-balancing-algorithms-l2-b",
+      "level": 2,
+      "type": "trade_off",
+      "prompt": "Which choice best balances trade-offs for balancing algorithms in production?",
+      "scenario": "Stakeholders disagree about round-robin least-conn hashing. Pick the strongest production-minded option.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Use least-conn when request costs vary widely"
+        },
+        {
+          "id": "b",
+          "label": "Use consistent hashing for cache-friendly affinity"
+        },
+        {
+          "id": "c",
+          "label": "Force stickiness without need"
+        },
+        {
+          "id": "d",
+          "label": "Send traffic to known-sick nodes"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "load-balancing",
+      "subconceptId": "load-balancing.algorithms",
+      "bankVersion": "1.0.0",
+      "id": "q-load-balancing-algorithms-l3-a",
+      "level": 3,
+      "type": "ranking",
+      "prompt": "Order the steps to improve balancing algorithms responsibly.",
+      "scenario": "You must sequence work for round-robin least-conn hashing without creating avoidable outages.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Profile request cost distribution"
+        },
+        {
+          "id": "b",
+          "label": "Choose RR/least-conn/hashing accordingly"
+        },
+        {
+          "id": "c",
+          "label": "Add health-aware removal"
+        },
+        {
+          "id": "d",
+          "label": "Verify under uneven backends"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "load-balancing",
+      "subconceptId": "load-balancing.l4-l7",
+      "bankVersion": "1.0.0",
+      "id": "q-load-balancing-l4-l7-l1-a",
+      "level": 1,
+      "type": "single",
+      "prompt": "Regarding l4 vs l7, which statement is most accurate?",
+      "scenario": "A team is reviewing packet vs request routing TLS while designing a production path that must stay correct under load.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Balancer chassis color"
+        },
+        {
+          "id": "b",
+          "label": "L4 routes connections; L7 can route on HTTP attributes and terminate TLS."
+        },
+        {
+          "id": "c",
+          "label": "Rack sticker fonts"
+        },
+        {
+          "id": "d",
+          "label": "L4 balancers can always read HTTP paths without TLS termination somewhere."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "load-balancing",
+      "subconceptId": "load-balancing.l4-l7",
+      "bankVersion": "1.0.0",
+      "id": "q-load-balancing-l4-l7-l1-b",
+      "level": 1,
+      "type": "incorrect_assumption",
+      "prompt": "Which assumption about l4 vs l7 is incorrect?",
+      "scenario": "During a design review, someone states several claims about packet vs request routing TLS. Identify the flawed assumption.",
+      "options": [
+        {
+          "id": "a",
+          "label": "L4 balancers can always read HTTP paths without TLS termination somewhere."
+        },
+        {
+          "id": "b",
+          "label": "L4 routes connections; L7 can route on HTTP attributes and terminate TLS."
+        },
+        {
+          "id": "c",
+          "label": "Operationally, teams should watch signals such as: Need for path-based routing."
+        },
+        {
+          "id": "d",
+          "label": "A practical next step often includes: List routing attributes required."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "load-balancing",
+      "subconceptId": "load-balancing.l4-l7",
+      "bankVersion": "1.0.0",
+      "id": "q-load-balancing-l4-l7-l2-a",
+      "level": 2,
+      "type": "multi_select",
+      "prompt": "Which signals or practices are relevant when assessing l4 vs l7?",
+      "scenario": "You are selecting diagnostics for packet vs request routing TLS before changing production configuration.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Need for path-based routing"
+        },
+        {
+          "id": "b",
+          "label": "TLS termination placement"
+        },
+        {
+          "id": "c",
+          "label": "Balancer chassis color"
+        },
+        {
+          "id": "d",
+          "label": "Protocol beyond HTTP"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "load-balancing",
+      "subconceptId": "load-balancing.l4-l7",
+      "bankVersion": "1.0.0",
+      "id": "q-load-balancing-l4-l7-l2-b",
+      "level": 2,
+      "type": "consequence",
+      "prompt": "Which consequence should weigh most when changing l4 vs l7?",
+      "scenario": "Stakeholders disagree about packet vs request routing TLS. Pick the strongest production-minded option.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Use L7 when routing needs HTTP metadata"
+        },
+        {
+          "id": "b",
+          "label": "Use L4 for simple TCP scale-out"
+        },
+        {
+          "id": "c",
+          "label": "Terminate TLS on every app instance without reason"
+        },
+        {
+          "id": "d",
+          "label": "Expose raw backends without health checks"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "load-balancing",
+      "subconceptId": "load-balancing.l4-l7",
+      "bankVersion": "1.0.0",
+      "id": "q-load-balancing-l4-l7-l3-a",
+      "level": 3,
+      "type": "ranking",
+      "prompt": "Order the steps to improve l4 vs l7 responsibly.",
+      "scenario": "You must sequence work for packet vs request routing TLS without creating avoidable outages.",
+      "options": [
+        {
+          "id": "a",
+          "label": "List routing attributes required"
+        },
+        {
+          "id": "b",
+          "label": "Decide TLS termination point"
+        },
+        {
+          "id": "c",
+          "label": "Choose L4 vs L7"
+        },
+        {
+          "id": "d",
+          "label": "Test failure and drain behavior"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "load-balancing",
+      "subconceptId": "load-balancing.health-checks",
+      "bankVersion": "1.0.0",
+      "id": "q-load-balancing-health-checks-l1-a",
+      "level": 1,
+      "type": "single",
+      "prompt": "Regarding health checks, which statement is most accurate?",
+      "scenario": "A team is reviewing active passive drain while designing a production path that must stay correct under load.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Checking only disk free on a laptop"
+        },
+        {
+          "id": "b",
+          "label": "Health checks should reflect dependency readiness, not only process liveness."
+        },
+        {
+          "id": "c",
+          "label": "Health endpoints that always return 200"
+        },
+        {
+          "id": "d",
+          "label": "A process that accepts TCP is always safe to receive full production traffic."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "load-balancing",
+      "subconceptId": "load-balancing.health-checks",
+      "bankVersion": "1.0.0",
+      "id": "q-load-balancing-health-checks-l1-b",
+      "level": 1,
+      "type": "incorrect_assumption",
+      "prompt": "Which assumption about health checks is incorrect?",
+      "scenario": "During a design review, someone states several claims about active passive drain. Identify the flawed assumption.",
+      "options": [
+        {
+          "id": "a",
+          "label": "A process that accepts TCP is always safe to receive full production traffic."
+        },
+        {
+          "id": "b",
+          "label": "Health checks should reflect dependency readiness, not only process liveness."
+        },
+        {
+          "id": "c",
+          "label": "Operationally, teams should watch signals such as: Shallow vs deep checks."
+        },
+        {
+          "id": "d",
+          "label": "A practical next step often includes: Define readiness vs liveness."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "load-balancing",
+      "subconceptId": "load-balancing.health-checks",
+      "bankVersion": "1.0.0",
+      "id": "q-load-balancing-health-checks-l2-a",
+      "level": 2,
+      "type": "multi_select",
+      "prompt": "Which signals or practices are relevant when assessing health checks?",
+      "scenario": "You are selecting diagnostics for active passive drain before changing production configuration.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Shallow vs deep checks"
+        },
+        {
+          "id": "b",
+          "label": "Graceful drain"
+        },
+        {
+          "id": "c",
+          "label": "Checking only disk free on a laptop"
+        },
+        {
+          "id": "d",
+          "label": "Fail-open vs fail-closed policy"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "load-balancing",
+      "subconceptId": "load-balancing.health-checks",
+      "bankVersion": "1.0.0",
+      "id": "q-load-balancing-health-checks-l2-b",
+      "level": 2,
+      "type": "trade_off",
+      "prompt": "Which choice best balances trade-offs for health checks in production?",
+      "scenario": "Stakeholders disagree about active passive drain. Pick the strongest production-minded option.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Separate liveness from readiness"
+        },
+        {
+          "id": "b",
+          "label": "Drain connections before shutdown"
+        },
+        {
+          "id": "c",
+          "label": "Always-200 health stubs"
+        },
+        {
+          "id": "d",
+          "label": "Hard-kill all connections mid-request routinely"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "load-balancing",
+      "subconceptId": "load-balancing.health-checks",
+      "bankVersion": "1.0.0",
+      "id": "q-load-balancing-health-checks-l3-a",
+      "level": 3,
+      "type": "ranking",
+      "prompt": "Order the steps to improve health checks responsibly.",
+      "scenario": "You must sequence work for active passive drain without creating avoidable outages.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Define readiness vs liveness"
+        },
+        {
+          "id": "b",
+          "label": "Implement accurate health signals"
+        },
+        {
+          "id": "c",
+          "label": "Configure graceful drain"
+        },
+        {
+          "id": "d",
+          "label": "Test deploy and failure cases"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "scalability",
+      "subconceptId": "scalability.horizontal",
+      "bankVersion": "1.0.0",
+      "id": "q-scalability-horizontal-l1-a",
+      "level": 1,
+      "type": "single",
+      "prompt": "Regarding horizontal scaling, which statement is most accurate?",
+      "scenario": "A team is reviewing stateless shared-nothing while designing a production path that must stay correct under load.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Vertical-only forever without measuring"
+        },
+        {
+          "id": "b",
+          "label": "Horizontal scale works best when instances are interchangeable and state is externalized."
+        },
+        {
+          "id": "c",
+          "label": "Hidden local disk state"
+        },
+        {
+          "id": "d",
+          "label": "Sticky in-memory session state on one box scales horizontally without shared stores."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "scalability",
+      "subconceptId": "scalability.horizontal",
+      "bankVersion": "1.0.0",
+      "id": "q-scalability-horizontal-l1-b",
+      "level": 1,
+      "type": "incorrect_assumption",
+      "prompt": "Which assumption about horizontal scaling is incorrect?",
+      "scenario": "During a design review, someone states several claims about stateless shared-nothing. Identify the flawed assumption.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Sticky in-memory session state on one box scales horizontally without shared stores."
+        },
+        {
+          "id": "b",
+          "label": "Horizontal scale works best when instances are interchangeable and state is externalized."
+        },
+        {
+          "id": "c",
+          "label": "Operationally, teams should watch signals such as: Stateless app tier."
+        },
+        {
+          "id": "d",
+          "label": "A practical next step often includes: Remove instance-local critical state."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "scalability",
+      "subconceptId": "scalability.horizontal",
+      "bankVersion": "1.0.0",
+      "id": "q-scalability-horizontal-l2-a",
+      "level": 2,
+      "type": "multi_select",
+      "prompt": "Which signals or practices are relevant when assessing horizontal scaling?",
+      "scenario": "You are selecting diagnostics for stateless shared-nothing before changing production configuration.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Stateless app tier"
+        },
+        {
+          "id": "b",
+          "label": "Externalized session/data stores"
+        },
+        {
+          "id": "c",
+          "label": "Vertical-only forever without measuring"
+        },
+        {
+          "id": "d",
+          "label": "Autoscaling signals"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "scalability",
+      "subconceptId": "scalability.horizontal",
+      "bankVersion": "1.0.0",
+      "id": "q-scalability-horizontal-l2-b",
+      "level": 2,
+      "type": "consequence",
+      "prompt": "Which consequence should weigh most when changing horizontal scaling?",
+      "scenario": "Stakeholders disagree about stateless shared-nothing. Pick the strongest production-minded option.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Keep app nodes disposable and stateless"
+        },
+        {
+          "id": "b",
+          "label": "Scale out on CPU/RPS/lag signals"
+        },
+        {
+          "id": "c",
+          "label": "Pin users to one VM permanently"
+        },
+        {
+          "id": "d",
+          "label": "Store durable state only in container ephemeral disk"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "scalability",
+      "subconceptId": "scalability.horizontal",
+      "bankVersion": "1.0.0",
+      "id": "q-scalability-horizontal-l3-a",
+      "level": 3,
+      "type": "ranking",
+      "prompt": "Order the steps to improve horizontal scaling responsibly.",
+      "scenario": "You must sequence work for stateless shared-nothing without creating avoidable outages.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Remove instance-local critical state"
+        },
+        {
+          "id": "b",
+          "label": "Externalize sessions and files"
+        },
+        {
+          "id": "c",
+          "label": "Autoscale on proven signals"
+        },
+        {
+          "id": "d",
+          "label": "Chaos-test instance loss"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "scalability",
+      "subconceptId": "scalability.bottlenecks",
+      "bankVersion": "1.0.0",
+      "id": "q-scalability-bottlenecks-l1-a",
+      "level": 1,
+      "type": "single",
+      "prompt": "Regarding bottleneck analysis, which statement is most accurate?",
+      "scenario": "A team is reviewing limiting resource under load while designing a production path that must stay correct under load.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Random micro-optimizations"
+        },
+        {
+          "id": "b",
+          "label": "The bottleneck is the resource that saturates first and limits end-to-end progress."
+        },
+        {
+          "id": "c",
+          "label": "Premature caching of tiny constants"
+        },
+        {
+          "id": "d",
+          "label": "Optimizing a non-critical stage always improves system throughput."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "scalability",
+      "subconceptId": "scalability.bottlenecks",
+      "bankVersion": "1.0.0",
+      "id": "q-scalability-bottlenecks-l1-b",
+      "level": 1,
+      "type": "incorrect_assumption",
+      "prompt": "Which assumption about bottleneck analysis is incorrect?",
+      "scenario": "During a design review, someone states several claims about limiting resource under load. Identify the flawed assumption.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Optimizing a non-critical stage always improves system throughput."
+        },
+        {
+          "id": "b",
+          "label": "The bottleneck is the resource that saturates first and limits end-to-end progress."
+        },
+        {
+          "id": "c",
+          "label": "Operationally, teams should watch signals such as: Saturation metrics."
+        },
+        {
+          "id": "d",
+          "label": "A practical next step often includes: Measure end-to-end and per-stage time."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "scalability",
+      "subconceptId": "scalability.bottlenecks",
+      "bankVersion": "1.0.0",
+      "id": "q-scalability-bottlenecks-l2-a",
+      "level": 2,
+      "type": "multi_select",
+      "prompt": "Which signals or practices are relevant when assessing bottleneck analysis?",
+      "scenario": "You are selecting diagnostics for limiting resource under load before changing production configuration.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Saturation metrics"
+        },
+        {
+          "id": "b",
+          "label": "Queue growth"
+        },
+        {
+          "id": "c",
+          "label": "Random micro-optimizations"
+        },
+        {
+          "id": "d",
+          "label": "Stage timing breakdown"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "scalability",
+      "subconceptId": "scalability.bottlenecks",
+      "bankVersion": "1.0.0",
+      "id": "q-scalability-bottlenecks-l2-b",
+      "level": 2,
+      "type": "trade_off",
+      "prompt": "Which choice best balances trade-offs for bottleneck analysis in production?",
+      "scenario": "Stakeholders disagree about limiting resource under load. Pick the strongest production-minded option.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Fix the saturated limiting stage first"
+        },
+        {
+          "id": "b",
+          "label": "Use traces to locate waits"
+        },
+        {
+          "id": "c",
+          "label": "Tune idle components"
+        },
+        {
+          "id": "d",
+          "label": "Guess without data"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "scalability",
+      "subconceptId": "scalability.bottlenecks",
+      "bankVersion": "1.0.0",
+      "id": "q-scalability-bottlenecks-l3-a",
+      "level": 3,
+      "type": "ranking",
+      "prompt": "Order the steps to improve bottleneck analysis responsibly.",
+      "scenario": "You must sequence work for limiting resource under load without creating avoidable outages.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Measure end-to-end and per-stage time"
+        },
+        {
+          "id": "b",
+          "label": "Find the saturated resource"
+        },
+        {
+          "id": "c",
+          "label": "Improve or parallelize that stage"
+        },
+        {
+          "id": "d",
+          "label": "Remeasure the whole path"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "scalability",
+      "subconceptId": "scalability.backpressure",
+      "bankVersion": "1.0.0",
+      "id": "q-scalability-backpressure-l1-a",
+      "level": 1,
+      "type": "single",
+      "prompt": "Regarding backpressure, which statement is most accurate?",
+      "scenario": "A team is reviewing shedding queue bounds while designing a production path that must stay correct under load.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Infinite buffers"
+        },
+        {
+          "id": "b",
+          "label": "Backpressure sheds or slows intake when downstream capacity is exceeded."
+        },
+        {
+          "id": "c",
+          "label": "Synchronized client retries"
+        },
+        {
+          "id": "d",
+          "label": "Unbounded queues protect users by never rejecting work."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "scalability",
+      "subconceptId": "scalability.backpressure",
+      "bankVersion": "1.0.0",
+      "id": "q-scalability-backpressure-l1-b",
+      "level": 1,
+      "type": "incorrect_assumption",
+      "prompt": "Which assumption about backpressure is incorrect?",
+      "scenario": "During a design review, someone states several claims about shedding queue bounds. Identify the flawed assumption.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Unbounded queues protect users by never rejecting work."
+        },
+        {
+          "id": "b",
+          "label": "Backpressure sheds or slows intake when downstream capacity is exceeded."
+        },
+        {
+          "id": "c",
+          "label": "Operationally, teams should watch signals such as: Bounded queues."
+        },
+        {
+          "id": "d",
+          "label": "A practical next step often includes: Detect overload signals."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "scalability",
+      "subconceptId": "scalability.backpressure",
+      "bankVersion": "1.0.0",
+      "id": "q-scalability-backpressure-l2-a",
+      "level": 2,
+      "type": "multi_select",
+      "prompt": "Which signals or practices are relevant when assessing backpressure?",
+      "scenario": "You are selecting diagnostics for shedding queue bounds before changing production configuration.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Bounded queues"
+        },
+        {
+          "id": "b",
+          "label": "Load shedding"
+        },
+        {
+          "id": "c",
+          "label": "Infinite buffers"
+        },
+        {
+          "id": "d",
+          "label": "Retry budgets with jitter"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "scalability",
+      "subconceptId": "scalability.backpressure",
+      "bankVersion": "1.0.0",
+      "id": "q-scalability-backpressure-l2-b",
+      "level": 2,
+      "type": "consequence",
+      "prompt": "Which consequence should weigh most when changing backpressure?",
+      "scenario": "Stakeholders disagree about shedding queue bounds. Pick the strongest production-minded option.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Bound queues and shed early"
+        },
+        {
+          "id": "b",
+          "label": "Use retry budgets and jitter"
+        },
+        {
+          "id": "c",
+          "label": "Buffer without limit"
+        },
+        {
+          "id": "d",
+          "label": "Retry storms without backoff"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "scalability",
+      "subconceptId": "scalability.backpressure",
+      "bankVersion": "1.0.0",
+      "id": "q-scalability-backpressure-l3-a",
+      "level": 3,
+      "type": "ranking",
+      "prompt": "Order the steps to improve backpressure responsibly.",
+      "scenario": "You must sequence work for shedding queue bounds without creating avoidable outages.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Detect overload signals"
+        },
+        {
+          "id": "b",
+          "label": "Bound queues and apply shedding"
+        },
+        {
+          "id": "c",
+          "label": "Propagate pressure upstream"
+        },
+        {
+          "id": "d",
+          "label": "Test brownout behavior"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "reliability",
+      "subconceptId": "reliability.redundancy",
+      "bankVersion": "1.0.0",
+      "id": "q-reliability-redundancy-l1-a",
+      "level": 1,
+      "type": "single",
+      "prompt": "Regarding redundancy, which statement is most accurate?",
+      "scenario": "A team is reviewing N+1 multi-AZ blast radius while designing a production path that must stay correct under load.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Duplicate configs on one disk"
+        },
+        {
+          "id": "b",
+          "label": "Redundancy only helps if replicas fail independently and traffic can shift."
+        },
+        {
+          "id": "c",
+          "label": "Single AZ \"HA\""
+        },
+        {
+          "id": "d",
+          "label": "Two copies in the same failure domain provide strong multi-AZ resilience."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "reliability",
+      "subconceptId": "reliability.redundancy",
+      "bankVersion": "1.0.0",
+      "id": "q-reliability-redundancy-l1-b",
+      "level": 1,
+      "type": "incorrect_assumption",
+      "prompt": "Which assumption about redundancy is incorrect?",
+      "scenario": "During a design review, someone states several claims about N+1 multi-AZ blast radius. Identify the flawed assumption.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Two copies in the same failure domain provide strong multi-AZ resilience."
+        },
+        {
+          "id": "b",
+          "label": "Redundancy only helps if replicas fail independently and traffic can shift."
+        },
+        {
+          "id": "c",
+          "label": "Operationally, teams should watch signals such as: Independent failure domains."
+        },
+        {
+          "id": "d",
+          "label": "A practical next step often includes: Map failure domains."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "reliability",
+      "subconceptId": "reliability.redundancy",
+      "bankVersion": "1.0.0",
+      "id": "q-reliability-redundancy-l2-a",
+      "level": 2,
+      "type": "multi_select",
+      "prompt": "Which signals or practices are relevant when assessing redundancy?",
+      "scenario": "You are selecting diagnostics for N+1 multi-AZ blast radius before changing production configuration.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Independent failure domains"
+        },
+        {
+          "id": "b",
+          "label": "Automated failover"
+        },
+        {
+          "id": "c",
+          "label": "Duplicate configs on one disk"
+        },
+        {
+          "id": "d",
+          "label": "Capacity for N+1"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "reliability",
+      "subconceptId": "reliability.redundancy",
+      "bankVersion": "1.0.0",
+      "id": "q-reliability-redundancy-l2-b",
+      "level": 2,
+      "type": "trade_off",
+      "prompt": "Which choice best balances trade-offs for redundancy in production?",
+      "scenario": "Stakeholders disagree about N+1 multi-AZ blast radius. Pick the strongest production-minded option.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Spread redundant capacity across domains"
+        },
+        {
+          "id": "b",
+          "label": "Keep N+1 headroom"
+        },
+        {
+          "id": "c",
+          "label": "Replica in the same rack only"
+        },
+        {
+          "id": "d",
+          "label": "No failover path"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "reliability",
+      "subconceptId": "reliability.redundancy",
+      "bankVersion": "1.0.0",
+      "id": "q-reliability-redundancy-l3-a",
+      "level": 3,
+      "type": "ranking",
+      "prompt": "Order the steps to improve redundancy responsibly.",
+      "scenario": "You must sequence work for N+1 multi-AZ blast radius without creating avoidable outages.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Map failure domains"
+        },
+        {
+          "id": "b",
+          "label": "Place redundant capacity across them"
+        },
+        {
+          "id": "c",
+          "label": "Automate failover"
+        },
+        {
+          "id": "d",
+          "label": "Run game days"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "reliability",
+      "subconceptId": "reliability.retry-timeout",
+      "bankVersion": "1.0.0",
+      "id": "q-reliability-retry-timeout-l1-a",
+      "level": 1,
+      "type": "single",
+      "prompt": "Regarding retries & timeouts, which statement is most accurate?",
+      "scenario": "A team is reviewing idempotency retry storms while designing a production path that must stay correct under load.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Infinite tight loops"
+        },
+        {
+          "id": "b",
+          "label": "Retries need timeouts, idempotency, and budgets to avoid amplifying outages."
+        },
+        {
+          "id": "c",
+          "label": "No deadlines"
+        },
+        {
+          "id": "d",
+          "label": "Immediate unlimited retries improve availability under partial outages."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "reliability",
+      "subconceptId": "reliability.retry-timeout",
+      "bankVersion": "1.0.0",
+      "id": "q-reliability-retry-timeout-l1-b",
+      "level": 1,
+      "type": "incorrect_assumption",
+      "prompt": "Which assumption about retries & timeouts is incorrect?",
+      "scenario": "During a design review, someone states several claims about idempotency retry storms. Identify the flawed assumption.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Immediate unlimited retries improve availability under partial outages."
+        },
+        {
+          "id": "b",
+          "label": "Retries need timeouts, idempotency, and budgets to avoid amplifying outages."
+        },
+        {
+          "id": "c",
+          "label": "Operationally, teams should watch signals such as: Per-attempt timeouts."
+        },
+        {
+          "id": "d",
+          "label": "A practical next step often includes: Classify idempotent operations."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "reliability",
+      "subconceptId": "reliability.retry-timeout",
+      "bankVersion": "1.0.0",
+      "id": "q-reliability-retry-timeout-l2-a",
+      "level": 2,
+      "type": "multi_select",
+      "prompt": "Which signals or practices are relevant when assessing retries & timeouts?",
+      "scenario": "You are selecting diagnostics for idempotency retry storms before changing production configuration.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Per-attempt timeouts"
+        },
+        {
+          "id": "b",
+          "label": "Idempotency keys"
+        },
+        {
+          "id": "c",
+          "label": "Infinite tight loops"
+        },
+        {
+          "id": "d",
+          "label": "Retry budgets/jitter"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "reliability",
+      "subconceptId": "reliability.retry-timeout",
+      "bankVersion": "1.0.0",
+      "id": "q-reliability-retry-timeout-l2-b",
+      "level": 2,
+      "type": "consequence",
+      "prompt": "Which consequence should weigh most when changing retries & timeouts?",
+      "scenario": "Stakeholders disagree about idempotency retry storms. Pick the strongest production-minded option.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Combine timeouts, idempotency, and budgets"
+        },
+        {
+          "id": "b",
+          "label": "Prefer hedging only with care"
+        },
+        {
+          "id": "c",
+          "label": "Retry forever immediately"
+        },
+        {
+          "id": "d",
+          "label": "No timeout on outbound calls"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "reliability",
+      "subconceptId": "reliability.retry-timeout",
+      "bankVersion": "1.0.0",
+      "id": "q-reliability-retry-timeout-l3-a",
+      "level": 3,
+      "type": "ranking",
+      "prompt": "Order the steps to improve retries & timeouts responsibly.",
+      "scenario": "You must sequence work for idempotency retry storms without creating avoidable outages.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Classify idempotent operations"
+        },
+        {
+          "id": "b",
+          "label": "Set timeouts and budgets"
+        },
+        {
+          "id": "c",
+          "label": "Add jittered backoff"
+        },
+        {
+          "id": "d",
+          "label": "Verify under dependency failure"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "reliability",
+      "subconceptId": "reliability.disaster-recovery",
+      "bankVersion": "1.0.0",
+      "id": "q-reliability-disaster-recovery-l1-a",
+      "level": 1,
+      "type": "single",
+      "prompt": "Regarding disaster recovery, which statement is most accurate?",
+      "scenario": "A team is reviewing RPO RTO failover while designing a production path that must stay correct under load.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Backups never restored"
+        },
+        {
+          "id": "b",
+          "label": "RPO/RTO targets drive backup, replication, and failover design."
+        },
+        {
+          "id": "c",
+          "label": "Single-region hope"
+        },
+        {
+          "id": "d",
+          "label": "Untested backups guarantee restorability within any RTO."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "reliability",
+      "subconceptId": "reliability.disaster-recovery",
+      "bankVersion": "1.0.0",
+      "id": "q-reliability-disaster-recovery-l1-b",
+      "level": 1,
+      "type": "incorrect_assumption",
+      "prompt": "Which assumption about disaster recovery is incorrect?",
+      "scenario": "During a design review, someone states several claims about RPO RTO failover. Identify the flawed assumption.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Untested backups guarantee restorability within any RTO."
+        },
+        {
+          "id": "b",
+          "label": "RPO/RTO targets drive backup, replication, and failover design."
+        },
+        {
+          "id": "c",
+          "label": "Operationally, teams should watch signals such as: Documented RPO/RTO."
+        },
+        {
+          "id": "d",
+          "label": "A practical next step often includes: Set RPO/RTO with stakeholders."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "reliability",
+      "subconceptId": "reliability.disaster-recovery",
+      "bankVersion": "1.0.0",
+      "id": "q-reliability-disaster-recovery-l2-a",
+      "level": 2,
+      "type": "multi_select",
+      "prompt": "Which signals or practices are relevant when assessing disaster recovery?",
+      "scenario": "You are selecting diagnostics for RPO RTO failover before changing production configuration.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Documented RPO/RTO"
+        },
+        {
+          "id": "b",
+          "label": "Restore drills"
+        },
+        {
+          "id": "c",
+          "label": "Backups never restored"
+        },
+        {
+          "id": "d",
+          "label": "Runbooks"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "reliability",
+      "subconceptId": "reliability.disaster-recovery",
+      "bankVersion": "1.0.0",
+      "id": "q-reliability-disaster-recovery-l2-b",
+      "level": 2,
+      "type": "trade_off",
+      "prompt": "Which choice best balances trade-offs for disaster recovery in production?",
+      "scenario": "Stakeholders disagree about RPO RTO failover. Pick the strongest production-minded option.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Test restores against stated RTO"
+        },
+        {
+          "id": "b",
+          "label": "Align replication to RPO"
+        },
+        {
+          "id": "c",
+          "label": "Assume backups work untested"
+        },
+        {
+          "id": "d",
+          "label": "No offline recovery path"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "reliability",
+      "subconceptId": "reliability.disaster-recovery",
+      "bankVersion": "1.0.0",
+      "id": "q-reliability-disaster-recovery-l3-a",
+      "level": 3,
+      "type": "ranking",
+      "prompt": "Order the steps to improve disaster recovery responsibly.",
+      "scenario": "You must sequence work for RPO RTO failover without creating avoidable outages.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Set RPO/RTO with stakeholders"
+        },
+        {
+          "id": "b",
+          "label": "Implement matching replication/backups"
+        },
+        {
+          "id": "c",
+          "label": "Rehearse restores"
+        },
+        {
+          "id": "d",
+          "label": "Fix gaps found in drills"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "consistency",
+      "subconceptId": "consistency.models",
+      "bankVersion": "1.0.0",
+      "id": "q-consistency-models-l1-a",
+      "level": 1,
+      "type": "single",
+      "prompt": "Regarding consistency models, which statement is most accurate?",
+      "scenario": "A team is reviewing strong eventual causal while designing a production path that must stay correct under load.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Ignoring stale reads in checkout"
+        },
+        {
+          "id": "b",
+          "label": "Strong consistency simplifies reasoning but can raise latency and availability trade-offs."
+        },
+        {
+          "id": "c",
+          "label": "Forcing strong consistency for static assets"
+        },
+        {
+          "id": "d",
+          "label": "Eventual consistency means clients never observe stale or conflicting values."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "consistency",
+      "subconceptId": "consistency.models",
+      "bankVersion": "1.0.0",
+      "id": "q-consistency-models-l1-b",
+      "level": 1,
+      "type": "incorrect_assumption",
+      "prompt": "Which assumption about consistency models is incorrect?",
+      "scenario": "During a design review, someone states several claims about strong eventual causal. Identify the flawed assumption.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Eventual consistency means clients never observe stale or conflicting values."
+        },
+        {
+          "id": "b",
+          "label": "Strong consistency simplifies reasoning but can raise latency and availability trade-offs."
+        },
+        {
+          "id": "c",
+          "label": "Operationally, teams should watch signals such as: Read-after-write needs."
+        },
+        {
+          "id": "d",
+          "label": "A practical next step often includes: List user-visible invariants."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "consistency",
+      "subconceptId": "consistency.models",
+      "bankVersion": "1.0.0",
+      "id": "q-consistency-models-l2-a",
+      "level": 2,
+      "type": "multi_select",
+      "prompt": "Which signals or practices are relevant when assessing consistency models?",
+      "scenario": "You are selecting diagnostics for strong eventual causal before changing production configuration.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Read-after-write needs"
+        },
+        {
+          "id": "b",
+          "label": "Multi-region latency"
+        },
+        {
+          "id": "c",
+          "label": "Ignoring stale reads in checkout"
+        },
+        {
+          "id": "d",
+          "label": "Conflict likelihood"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "consistency",
+      "subconceptId": "consistency.models",
+      "bankVersion": "1.0.0",
+      "id": "q-consistency-models-l2-b",
+      "level": 2,
+      "type": "consequence",
+      "prompt": "Which consequence should weigh most when changing consistency models?",
+      "scenario": "Stakeholders disagree about strong eventual causal. Pick the strongest production-minded option.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Use strong consistency where invariants demand it"
+        },
+        {
+          "id": "b",
+          "label": "Allow eventual for tolerant read-heavy data"
+        },
+        {
+          "id": "c",
+          "label": "One model for everything blindly"
+        },
+        {
+          "id": "d",
+          "label": "Hide conflict risks from API consumers"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "consistency",
+      "subconceptId": "consistency.models",
+      "bankVersion": "1.0.0",
+      "id": "q-consistency-models-l3-a",
+      "level": 3,
+      "type": "ranking",
+      "prompt": "Order the steps to improve consistency models responsibly.",
+      "scenario": "You must sequence work for strong eventual causal without creating avoidable outages.",
+      "options": [
+        {
+          "id": "a",
+          "label": "List user-visible invariants"
+        },
+        {
+          "id": "b",
+          "label": "Choose model per data class"
+        },
+        {
+          "id": "c",
+          "label": "Document stale-read windows"
+        },
+        {
+          "id": "d",
+          "label": "Test concurrent behaviors"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "consistency",
+      "subconceptId": "consistency.consensus",
+      "bankVersion": "1.0.0",
+      "id": "q-consistency-consensus-l1-a",
+      "level": 1,
+      "type": "single",
+      "prompt": "Regarding consensus, which statement is most accurate?",
+      "scenario": "A team is reviewing leader election quorum while designing a production path that must stay correct under load.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Split-brain denial"
+        },
+        {
+          "id": "b",
+          "label": "Quorum consensus coordinates agreement at the cost of coordination latency."
+        },
+        {
+          "id": "c",
+          "label": "Even cluster sizes without care"
+        },
+        {
+          "id": "d",
+          "label": "A single unsynchronized primary with no fencing is a complete consensus protocol."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "consistency",
+      "subconceptId": "consistency.consensus",
+      "bankVersion": "1.0.0",
+      "id": "q-consistency-consensus-l1-b",
+      "level": 1,
+      "type": "incorrect_assumption",
+      "prompt": "Which assumption about consensus is incorrect?",
+      "scenario": "During a design review, someone states several claims about leader election quorum. Identify the flawed assumption.",
+      "options": [
+        {
+          "id": "a",
+          "label": "A single unsynchronized primary with no fencing is a complete consensus protocol."
+        },
+        {
+          "id": "b",
+          "label": "Quorum consensus coordinates agreement at the cost of coordination latency."
+        },
+        {
+          "id": "c",
+          "label": "Operationally, teams should watch signals such as: Quorum size."
+        },
+        {
+          "id": "d",
+          "label": "A practical next step often includes: Identify data needing agreement."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "consistency",
+      "subconceptId": "consistency.consensus",
+      "bankVersion": "1.0.0",
+      "id": "q-consistency-consensus-l2-a",
+      "level": 2,
+      "type": "multi_select",
+      "prompt": "Which signals or practices are relevant when assessing consensus?",
+      "scenario": "You are selecting diagnostics for leader election quorum before changing production configuration.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Quorum size"
+        },
+        {
+          "id": "b",
+          "label": "Leader leases/fencing"
+        },
+        {
+          "id": "c",
+          "label": "Split-brain denial"
+        },
+        {
+          "id": "d",
+          "label": "Majority ack rules"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "consistency",
+      "subconceptId": "consistency.consensus",
+      "bankVersion": "1.0.0",
+      "id": "q-consistency-consensus-l2-b",
+      "level": 2,
+      "type": "trade_off",
+      "prompt": "Which choice best balances trade-offs for consensus in production?",
+      "scenario": "Stakeholders disagree about leader election quorum. Pick the strongest production-minded option.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Require quorum and fencing for leadership"
+        },
+        {
+          "id": "b",
+          "label": "Prefer mature consensus implementations"
+        },
+        {
+          "id": "c",
+          "label": "Home-grown election without proofs"
+        },
+        {
+          "id": "d",
+          "label": "Two primaries writing concurrently"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "consistency",
+      "subconceptId": "consistency.consensus",
+      "bankVersion": "1.0.0",
+      "id": "q-consistency-consensus-l3-a",
+      "level": 3,
+      "type": "ranking",
+      "prompt": "Order the steps to improve consensus responsibly.",
+      "scenario": "You must sequence work for leader election quorum without creating avoidable outages.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Identify data needing agreement"
+        },
+        {
+          "id": "b",
+          "label": "Choose a consensus mechanism"
+        },
+        {
+          "id": "c",
+          "label": "Configure quorum and fencing"
+        },
+        {
+          "id": "d",
+          "label": "Test partitions"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "consistency",
+      "subconceptId": "consistency.conflicts",
+      "bankVersion": "1.0.0",
+      "id": "q-consistency-conflicts-l1-a",
+      "level": 1,
+      "type": "single",
+      "prompt": "Regarding conflict resolution, which statement is most accurate?",
+      "scenario": "A team is reviewing LWW CRDT merges while designing a production path that must stay correct under load.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Silent data clobbering"
+        },
+        {
+          "id": "b",
+          "label": "Conflict strategies must preserve domain invariants, not only last writer convenience."
+        },
+        {
+          "id": "c",
+          "label": "Wall-clock trust across skew"
+        },
+        {
+          "id": "d",
+          "label": "Last-write-wins is always correct for counters and collaborative edits."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "consistency",
+      "subconceptId": "consistency.conflicts",
+      "bankVersion": "1.0.0",
+      "id": "q-consistency-conflicts-l1-b",
+      "level": 1,
+      "type": "incorrect_assumption",
+      "prompt": "Which assumption about conflict resolution is incorrect?",
+      "scenario": "During a design review, someone states several claims about LWW CRDT merges. Identify the flawed assumption.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Last-write-wins is always correct for counters and collaborative edits."
+        },
+        {
+          "id": "b",
+          "label": "Conflict strategies must preserve domain invariants, not only last writer convenience."
+        },
+        {
+          "id": "c",
+          "label": "Operationally, teams should watch signals such as: Conflict type (overwrite vs merge)."
+        },
+        {
+          "id": "d",
+          "label": "A practical next step often includes: Classify conflict cases."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "consistency",
+      "subconceptId": "consistency.conflicts",
+      "bankVersion": "1.0.0",
+      "id": "q-consistency-conflicts-l2-a",
+      "level": 2,
+      "type": "multi_select",
+      "prompt": "Which signals or practices are relevant when assessing conflict resolution?",
+      "scenario": "You are selecting diagnostics for LWW CRDT merges before changing production configuration.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Conflict type (overwrite vs merge)"
+        },
+        {
+          "id": "b",
+          "label": "CRDT suitability"
+        },
+        {
+          "id": "c",
+          "label": "Silent data clobbering"
+        },
+        {
+          "id": "d",
+          "label": "User-visible merge UX"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "consistency",
+      "subconceptId": "consistency.conflicts",
+      "bankVersion": "1.0.0",
+      "id": "q-consistency-conflicts-l2-b",
+      "level": 2,
+      "type": "consequence",
+      "prompt": "Which consequence should weigh most when changing conflict resolution?",
+      "scenario": "Stakeholders disagree about LWW CRDT merges. Pick the strongest production-minded option.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Choose merge semantics that protect invariants"
+        },
+        {
+          "id": "b",
+          "label": "Use CRDTs for commutative collaboration"
+        },
+        {
+          "id": "c",
+          "label": "LWW for additive counters"
+        },
+        {
+          "id": "d",
+          "label": "Drop conflicting writes unnoticed"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "consistency",
+      "subconceptId": "consistency.conflicts",
+      "bankVersion": "1.0.0",
+      "id": "q-consistency-conflicts-l3-a",
+      "level": 3,
+      "type": "ranking",
+      "prompt": "Order the steps to improve conflict resolution responsibly.",
+      "scenario": "You must sequence work for LWW CRDT merges without creating avoidable outages.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Classify conflict cases"
+        },
+        {
+          "id": "b",
+          "label": "Pick LWW/merge/CRDT/app logic"
+        },
+        {
+          "id": "c",
+          "label": "Add instrumentation"
+        },
+        {
+          "id": "d",
+          "label": "Validate with concurrent tests"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "messaging",
+      "subconceptId": "messaging.queues",
+      "bankVersion": "1.0.0",
+      "id": "q-messaging-queues-l1-a",
+      "level": 1,
+      "type": "single",
+      "prompt": "Regarding queues, which statement is most accurate?",
+      "scenario": "A team is reviewing at-least-once consumer groups while designing a production path that must stay correct under load.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Ignoring duplicate deliveries"
+        },
+        {
+          "id": "b",
+          "label": "At-least-once delivery requires idempotent consumers."
+        },
+        {
+          "id": "c",
+          "label": "Acking before durable side effects"
+        },
+        {
+          "id": "d",
+          "label": "Queueing systems guarantee exactly-once processing without consumer design."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "messaging",
+      "subconceptId": "messaging.queues",
+      "bankVersion": "1.0.0",
+      "id": "q-messaging-queues-l1-b",
+      "level": 1,
+      "type": "incorrect_assumption",
+      "prompt": "Which assumption about queues is incorrect?",
+      "scenario": "During a design review, someone states several claims about at-least-once consumer groups. Identify the flawed assumption.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Queueing systems guarantee exactly-once processing without consumer design."
+        },
+        {
+          "id": "b",
+          "label": "At-least-once delivery requires idempotent consumers."
+        },
+        {
+          "id": "c",
+          "label": "Operationally, teams should watch signals such as: Ack semantics."
+        },
+        {
+          "id": "d",
+          "label": "A practical next step often includes: Make handlers idempotent."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "messaging",
+      "subconceptId": "messaging.queues",
+      "bankVersion": "1.0.0",
+      "id": "q-messaging-queues-l2-a",
+      "level": 2,
+      "type": "multi_select",
+      "prompt": "Which signals or practices are relevant when assessing queues?",
+      "scenario": "You are selecting diagnostics for at-least-once consumer groups before changing production configuration.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Ack semantics"
+        },
+        {
+          "id": "b",
+          "label": "Visibility timeout"
+        },
+        {
+          "id": "c",
+          "label": "Ignoring duplicate deliveries"
+        },
+        {
+          "id": "d",
+          "label": "Consumer concurrency"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "messaging",
+      "subconceptId": "messaging.queues",
+      "bankVersion": "1.0.0",
+      "id": "q-messaging-queues-l2-b",
+      "level": 2,
+      "type": "trade_off",
+      "prompt": "Which choice best balances trade-offs for queues in production?",
+      "scenario": "Stakeholders disagree about at-least-once consumer groups. Pick the strongest production-minded option.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Design consumers for duplicates"
+        },
+        {
+          "id": "b",
+          "label": "Ack after successful side effects"
+        },
+        {
+          "id": "c",
+          "label": "Ack immediately on receive"
+        },
+        {
+          "id": "d",
+          "label": "Assume exactly-once by default"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "messaging",
+      "subconceptId": "messaging.queues",
+      "bankVersion": "1.0.0",
+      "id": "q-messaging-queues-l3-a",
+      "level": 3,
+      "type": "ranking",
+      "prompt": "Order the steps to improve queues responsibly.",
+      "scenario": "You must sequence work for at-least-once consumer groups without creating avoidable outages.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Make handlers idempotent"
+        },
+        {
+          "id": "b",
+          "label": "Tune visibility/ack"
+        },
+        {
+          "id": "c",
+          "label": "Isolate poison messages"
+        },
+        {
+          "id": "d",
+          "label": "Monitor lag and failures"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "messaging",
+      "subconceptId": "messaging.pubsub",
+      "bankVersion": "1.0.0",
+      "id": "q-messaging-pubsub-l1-a",
+      "level": 1,
+      "type": "single",
+      "prompt": "Regarding pub/sub, which statement is most accurate?",
+      "scenario": "A team is reviewing fan-out subscriptions while designing a production path that must stay correct under load.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Hard-coding subscriber lists in producers"
+        },
+        {
+          "id": "b",
+          "label": "Pub/sub fan-out decouples producers from the set of consumers."
+        },
+        {
+          "id": "c",
+          "label": "Shared mutable globals for delivery"
+        },
+        {
+          "id": "d",
+          "label": "Publishers must know and call every subscriber endpoint directly."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "messaging",
+      "subconceptId": "messaging.pubsub",
+      "bankVersion": "1.0.0",
+      "id": "q-messaging-pubsub-l1-b",
+      "level": 1,
+      "type": "incorrect_assumption",
+      "prompt": "Which assumption about pub/sub is incorrect?",
+      "scenario": "During a design review, someone states several claims about fan-out subscriptions. Identify the flawed assumption.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Publishers must know and call every subscriber endpoint directly."
+        },
+        {
+          "id": "b",
+          "label": "Pub/sub fan-out decouples producers from the set of consumers."
+        },
+        {
+          "id": "c",
+          "label": "Operationally, teams should watch signals such as: Subscription model."
+        },
+        {
+          "id": "d",
+          "label": "A practical next step often includes: Define event contracts."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "messaging",
+      "subconceptId": "messaging.pubsub",
+      "bankVersion": "1.0.0",
+      "id": "q-messaging-pubsub-l2-a",
+      "level": 2,
+      "type": "multi_select",
+      "prompt": "Which signals or practices are relevant when assessing pub/sub?",
+      "scenario": "You are selecting diagnostics for fan-out subscriptions before changing production configuration.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Subscription model"
+        },
+        {
+          "id": "b",
+          "label": "Filtering"
+        },
+        {
+          "id": "c",
+          "label": "Hard-coding subscriber lists in producers"
+        },
+        {
+          "id": "d",
+          "label": "Retry/DLQ per subscriber"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "messaging",
+      "subconceptId": "messaging.pubsub",
+      "bankVersion": "1.0.0",
+      "id": "q-messaging-pubsub-l2-b",
+      "level": 2,
+      "type": "consequence",
+      "prompt": "Which consequence should weigh most when changing pub/sub?",
+      "scenario": "Stakeholders disagree about fan-out subscriptions. Pick the strongest production-minded option.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Keep publishers decoupled from subscriber sets"
+        },
+        {
+          "id": "b",
+          "label": "Give each consumer its own retry/DLQ"
+        },
+        {
+          "id": "c",
+          "label": "One failing consumer blocks all"
+        },
+        {
+          "id": "d",
+          "label": "Break schemas without versioning"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "messaging",
+      "subconceptId": "messaging.pubsub",
+      "bankVersion": "1.0.0",
+      "id": "q-messaging-pubsub-l3-a",
+      "level": 3,
+      "type": "ranking",
+      "prompt": "Order the steps to improve pub/sub responsibly.",
+      "scenario": "You must sequence work for fan-out subscriptions without creating avoidable outages.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Define event contracts"
+        },
+        {
+          "id": "b",
+          "label": "Create independent subscriptions"
+        },
+        {
+          "id": "c",
+          "label": "Isolate failures per consumer"
+        },
+        {
+          "id": "d",
+          "label": "Evolve schemas carefully"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "messaging",
+      "subconceptId": "messaging.ordering",
+      "bankVersion": "1.0.0",
+      "id": "q-messaging-ordering-l1-a",
+      "level": 1,
+      "type": "single",
+      "prompt": "Regarding ordering guarantees, which statement is most accurate?",
+      "scenario": "A team is reviewing partition keys reorder while designing a production path that must stay correct under load.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Random keys when order matters"
+        },
+        {
+          "id": "b",
+          "label": "Ordering is typically guaranteed per partition key, not globally across all keys."
+        },
+        {
+          "id": "c",
+          "label": "Assuming global FIFO"
+        },
+        {
+          "id": "d",
+          "label": "Total global order is free in all distributed queues at any scale."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "messaging",
+      "subconceptId": "messaging.ordering",
+      "bankVersion": "1.0.0",
+      "id": "q-messaging-ordering-l1-b",
+      "level": 1,
+      "type": "incorrect_assumption",
+      "prompt": "Which assumption about ordering guarantees is incorrect?",
+      "scenario": "During a design review, someone states several claims about partition keys reorder. Identify the flawed assumption.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Total global order is free in all distributed queues at any scale."
+        },
+        {
+          "id": "b",
+          "label": "Ordering is typically guaranteed per partition key, not globally across all keys."
+        },
+        {
+          "id": "c",
+          "label": "Operationally, teams should watch signals such as: Partition key choice."
+        },
+        {
+          "id": "d",
+          "label": "A practical next step often includes: Decide required order scope."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "messaging",
+      "subconceptId": "messaging.ordering",
+      "bankVersion": "1.0.0",
+      "id": "q-messaging-ordering-l2-a",
+      "level": 2,
+      "type": "multi_select",
+      "prompt": "Which signals or practices are relevant when assessing ordering guarantees?",
+      "scenario": "You are selecting diagnostics for partition keys reorder before changing production configuration.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Partition key choice"
+        },
+        {
+          "id": "b",
+          "label": "Consumer parallelism per key"
+        },
+        {
+          "id": "c",
+          "label": "Random keys when order matters"
+        },
+        {
+          "id": "d",
+          "label": "Reorder buffers when needed"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "messaging",
+      "subconceptId": "messaging.ordering",
+      "bankVersion": "1.0.0",
+      "id": "q-messaging-ordering-l2-b",
+      "level": 2,
+      "type": "trade_off",
+      "prompt": "Which choice best balances trade-offs for ordering guarantees in production?",
+      "scenario": "Stakeholders disagree about partition keys reorder. Pick the strongest production-minded option.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Use keys that preserve needed order"
+        },
+        {
+          "id": "b",
+          "label": "Document order guarantees clearly"
+        },
+        {
+          "id": "c",
+          "label": "Promise global order cheaply"
+        },
+        {
+          "id": "d",
+          "label": "Parallelize same-key consumers carelessly"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "messaging",
+      "subconceptId": "messaging.ordering",
+      "bankVersion": "1.0.0",
+      "id": "q-messaging-ordering-l3-a",
+      "level": 3,
+      "type": "ranking",
+      "prompt": "Order the steps to improve ordering guarantees responsibly.",
+      "scenario": "You must sequence work for partition keys reorder without creating avoidable outages.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Decide required order scope"
+        },
+        {
+          "id": "b",
+          "label": "Choose keys accordingly"
+        },
+        {
+          "id": "c",
+          "label": "Limit concurrency per key"
+        },
+        {
+          "id": "d",
+          "label": "Test reordering cases"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "apis",
+      "subconceptId": "apis.design",
+      "bankVersion": "1.0.0",
+      "id": "q-apis-design-l1-a",
+      "level": 1,
+      "type": "single",
+      "prompt": "Regarding api design, which statement is most accurate?",
+      "scenario": "A team is reviewing resources error contracts while designing a production path that must stay correct under load.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Exposing internal table names casually"
+        },
+        {
+          "id": "b",
+          "label": "Stable resource models and explicit error contracts reduce client coupling."
+        },
+        {
+          "id": "c",
+          "label": "Breaking field meanings silently"
+        },
+        {
+          "id": "d",
+          "label": "Returning opaque 500s for all client mistakes is fine API design."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "apis",
+      "subconceptId": "apis.design",
+      "bankVersion": "1.0.0",
+      "id": "q-apis-design-l1-b",
+      "level": 1,
+      "type": "incorrect_assumption",
+      "prompt": "Which assumption about api design is incorrect?",
+      "scenario": "During a design review, someone states several claims about resources error contracts. Identify the flawed assumption.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Returning opaque 500s for all client mistakes is fine API design."
+        },
+        {
+          "id": "b",
+          "label": "Stable resource models and explicit error contracts reduce client coupling."
+        },
+        {
+          "id": "c",
+          "label": "Operationally, teams should watch signals such as: Resource naming."
+        },
+        {
+          "id": "d",
+          "label": "A practical next step often includes: Model resources and relationships."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "apis",
+      "subconceptId": "apis.design",
+      "bankVersion": "1.0.0",
+      "id": "q-apis-design-l2-a",
+      "level": 2,
+      "type": "multi_select",
+      "prompt": "Which signals or practices are relevant when assessing api design?",
+      "scenario": "You are selecting diagnostics for resources error contracts before changing production configuration.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Resource naming"
+        },
+        {
+          "id": "b",
+          "label": "Error codes/fields"
+        },
+        {
+          "id": "c",
+          "label": "Exposing internal table names casually"
+        },
+        {
+          "id": "d",
+          "label": "Idempotent methods"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "apis",
+      "subconceptId": "apis.design",
+      "bankVersion": "1.0.0",
+      "id": "q-apis-design-l2-b",
+      "level": 2,
+      "type": "consequence",
+      "prompt": "Which consequence should weigh most when changing api design?",
+      "scenario": "Stakeholders disagree about resources error contracts. Pick the strongest production-minded option.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Expose clear resources and actionable errors"
+        },
+        {
+          "id": "b",
+          "label": "Prefer additive changes"
+        },
+        {
+          "id": "c",
+          "label": "Overloaded multipurpose endpoints without schema"
+        },
+        {
+          "id": "d",
+          "label": "Silent breaking field changes"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "apis",
+      "subconceptId": "apis.design",
+      "bankVersion": "1.0.0",
+      "id": "q-apis-design-l3-a",
+      "level": 3,
+      "type": "ranking",
+      "prompt": "Order the steps to improve api design responsibly.",
+      "scenario": "You must sequence work for resources error contracts without creating avoidable outages.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Model resources and relationships"
+        },
+        {
+          "id": "b",
+          "label": "Define error envelope"
+        },
+        {
+          "id": "c",
+          "label": "Document idempotency"
+        },
+        {
+          "id": "d",
+          "label": "Review with client teams"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "apis",
+      "subconceptId": "apis.versioning",
+      "bankVersion": "1.0.0",
+      "id": "q-apis-versioning-l1-a",
+      "level": 1,
+      "type": "single",
+      "prompt": "Regarding versioning, which statement is most accurate?",
+      "scenario": "A team is reviewing compatible evolution deprecation while designing a production path that must stay correct under load.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Renaming fields weekly"
+        },
+        {
+          "id": "b",
+          "label": "Compatible evolution and explicit deprecation windows beat surprise breaks."
+        },
+        {
+          "id": "c",
+          "label": "Removing enums used by old clients"
+        },
+        {
+          "id": "d",
+          "label": "Shipping breaking changes without notice is acceptable if deployed on a Friday."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "apis",
+      "subconceptId": "apis.versioning",
+      "bankVersion": "1.0.0",
+      "id": "q-apis-versioning-l1-b",
+      "level": 1,
+      "type": "incorrect_assumption",
+      "prompt": "Which assumption about versioning is incorrect?",
+      "scenario": "During a design review, someone states several claims about compatible evolution deprecation. Identify the flawed assumption.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Shipping breaking changes without notice is acceptable if deployed on a Friday."
+        },
+        {
+          "id": "b",
+          "label": "Compatible evolution and explicit deprecation windows beat surprise breaks."
+        },
+        {
+          "id": "c",
+          "label": "Operationally, teams should watch signals such as: Additive fields."
+        },
+        {
+          "id": "d",
+          "label": "A practical next step often includes: Prefer additive changes."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "apis",
+      "subconceptId": "apis.versioning",
+      "bankVersion": "1.0.0",
+      "id": "q-apis-versioning-l2-a",
+      "level": 2,
+      "type": "multi_select",
+      "prompt": "Which signals or practices are relevant when assessing versioning?",
+      "scenario": "You are selecting diagnostics for compatible evolution deprecation before changing production configuration.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Additive fields"
+        },
+        {
+          "id": "b",
+          "label": "Deprecation headers/docs"
+        },
+        {
+          "id": "c",
+          "label": "Renaming fields weekly"
+        },
+        {
+          "id": "d",
+          "label": "Version strategy"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "apis",
+      "subconceptId": "apis.versioning",
+      "bankVersion": "1.0.0",
+      "id": "q-apis-versioning-l2-b",
+      "level": 2,
+      "type": "trade_off",
+      "prompt": "Which choice best balances trade-offs for versioning in production?",
+      "scenario": "Stakeholders disagree about compatible evolution deprecation. Pick the strongest production-minded option.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Additive changes with deprecation windows"
+        },
+        {
+          "id": "b",
+          "label": "Version only when necessary"
+        },
+        {
+          "id": "c",
+          "label": "Big-bang breaks"
+        },
+        {
+          "id": "d",
+          "label": "Delete fields still used in production"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "apis",
+      "subconceptId": "apis.versioning",
+      "bankVersion": "1.0.0",
+      "id": "q-apis-versioning-l3-a",
+      "level": 3,
+      "type": "ranking",
+      "prompt": "Order the steps to improve versioning responsibly.",
+      "scenario": "You must sequence work for compatible evolution deprecation without creating avoidable outages.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Prefer additive changes"
+        },
+        {
+          "id": "b",
+          "label": "Announce deprecations"
+        },
+        {
+          "id": "c",
+          "label": "Support overlap windows"
+        },
+        {
+          "id": "d",
+          "label": "Remove only after metrics allow"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "apis",
+      "subconceptId": "apis.pagination",
+      "bankVersion": "1.0.0",
+      "id": "q-apis-pagination-l1-a",
+      "level": 1,
+      "type": "single",
+      "prompt": "Regarding pagination & filtering, which statement is most accurate?",
+      "scenario": "A team is reviewing cursor offset pushdown while designing a production path that must stay correct under load.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Unbounded list responses"
+        },
+        {
+          "id": "b",
+          "label": "Cursor pagination scales better than large offsets on growing datasets."
+        },
+        {
+          "id": "c",
+          "label": "Changing sort between pages"
+        },
+        {
+          "id": "d",
+          "label": "OFFSET 1_000_000 is as cheap as a keyset cursor on huge tables."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "apis",
+      "subconceptId": "apis.pagination",
+      "bankVersion": "1.0.0",
+      "id": "q-apis-pagination-l1-b",
+      "level": 1,
+      "type": "incorrect_assumption",
+      "prompt": "Which assumption about pagination & filtering is incorrect?",
+      "scenario": "During a design review, someone states several claims about cursor offset pushdown. Identify the flawed assumption.",
+      "options": [
+        {
+          "id": "a",
+          "label": "OFFSET 1_000_000 is as cheap as a keyset cursor on huge tables."
+        },
+        {
+          "id": "b",
+          "label": "Cursor pagination scales better than large offsets on growing datasets."
+        },
+        {
+          "id": "c",
+          "label": "Operationally, teams should watch signals such as: Stable sort key."
+        },
+        {
+          "id": "d",
+          "label": "A practical next step often includes: Pick a stable order."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "apis",
+      "subconceptId": "apis.pagination",
+      "bankVersion": "1.0.0",
+      "id": "q-apis-pagination-l2-a",
+      "level": 2,
+      "type": "multi_select",
+      "prompt": "Which signals or practices are relevant when assessing pagination & filtering?",
+      "scenario": "You are selecting diagnostics for cursor offset pushdown before changing production configuration.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Stable sort key"
+        },
+        {
+          "id": "b",
+          "label": "Cursor opacity"
+        },
+        {
+          "id": "c",
+          "label": "Unbounded list responses"
+        },
+        {
+          "id": "d",
+          "label": "Filter pushdown"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "apis",
+      "subconceptId": "apis.pagination",
+      "bankVersion": "1.0.0",
+      "id": "q-apis-pagination-l2-b",
+      "level": 2,
+      "type": "consequence",
+      "prompt": "Which consequence should weigh most when changing pagination & filtering?",
+      "scenario": "Stakeholders disagree about cursor offset pushdown. Pick the strongest production-minded option.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Use keyset/cursor pagination for large lists"
+        },
+        {
+          "id": "b",
+          "label": "Document cursor opacity"
+        },
+        {
+          "id": "c",
+          "label": "Deep OFFSET as default"
+        },
+        {
+          "id": "d",
+          "label": "Return entire tables"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "apis",
+      "subconceptId": "apis.pagination",
+      "bankVersion": "1.0.0",
+      "id": "q-apis-pagination-l3-a",
+      "level": 3,
+      "type": "ranking",
+      "prompt": "Order the steps to improve pagination & filtering responsibly.",
+      "scenario": "You must sequence work for cursor offset pushdown without creating avoidable outages.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Pick a stable order"
+        },
+        {
+          "id": "b",
+          "label": "Implement cursor/keyset pagination"
+        },
+        {
+          "id": "c",
+          "label": "Push filters to the store"
+        },
+        {
+          "id": "d",
+          "label": "Test deep pages"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "security",
+      "subconceptId": "security.authn",
+      "bankVersion": "1.0.0",
+      "id": "q-security-authn-l1-a",
+      "level": 1,
+      "type": "single",
+      "prompt": "Regarding authentication, which statement is most accurate?",
+      "scenario": "A team is reviewing sessions tokens identity while designing a production path that must stay correct under load.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Shared passwords in chat"
+        },
+        {
+          "id": "b",
+          "label": "Authentication verifies identity; tokens/sessions must be protected and expirable."
+        },
+        {
+          "id": "c",
+          "label": "No logout"
+        },
+        {
+          "id": "d",
+          "label": "Long-lived bearer tokens in localStorage without rotation are ideal for all apps."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "security",
+      "subconceptId": "security.authn",
+      "bankVersion": "1.0.0",
+      "id": "q-security-authn-l1-b",
+      "level": 1,
+      "type": "incorrect_assumption",
+      "prompt": "Which assumption about authentication is incorrect?",
+      "scenario": "During a design review, someone states several claims about sessions tokens identity. Identify the flawed assumption.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Long-lived bearer tokens in localStorage without rotation are ideal for all apps."
+        },
+        {
+          "id": "b",
+          "label": "Authentication verifies identity; tokens/sessions must be protected and expirable."
+        },
+        {
+          "id": "c",
+          "label": "Operationally, teams should watch signals such as: Credential storage."
+        },
+        {
+          "id": "d",
+          "label": "A practical next step often includes: Choose session/token model."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "security",
+      "subconceptId": "security.authn",
+      "bankVersion": "1.0.0",
+      "id": "q-security-authn-l2-a",
+      "level": 2,
+      "type": "multi_select",
+      "prompt": "Which signals or practices are relevant when assessing authentication?",
+      "scenario": "You are selecting diagnostics for sessions tokens identity before changing production configuration.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Credential storage"
+        },
+        {
+          "id": "b",
+          "label": "Session expiry/rotation"
+        },
+        {
+          "id": "c",
+          "label": "Shared passwords in chat"
+        },
+        {
+          "id": "d",
+          "label": "MFA for sensitive actions"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "security",
+      "subconceptId": "security.authn",
+      "bankVersion": "1.0.0",
+      "id": "q-security-authn-l2-b",
+      "level": 2,
+      "type": "trade_off",
+      "prompt": "Which choice best balances trade-offs for authentication in production?",
+      "scenario": "Stakeholders disagree about sessions tokens identity. Pick the strongest production-minded option.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Short-lived credentials with rotation"
+        },
+        {
+          "id": "b",
+          "label": "MFA on sensitive paths"
+        },
+        {
+          "id": "c",
+          "label": "Forever tokens in insecure storage"
+        },
+        {
+          "id": "d",
+          "label": "Plain-text password logs"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "security",
+      "subconceptId": "security.authn",
+      "bankVersion": "1.0.0",
+      "id": "q-security-authn-l3-a",
+      "level": 3,
+      "type": "ranking",
+      "prompt": "Order the steps to improve authentication responsibly.",
+      "scenario": "You must sequence work for sessions tokens identity without creating avoidable outages.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Choose session/token model"
+        },
+        {
+          "id": "b",
+          "label": "Protect credentials in transit/at rest"
+        },
+        {
+          "id": "c",
+          "label": "Expire and rotate"
+        },
+        {
+          "id": "d",
+          "label": "Monitor auth anomalies"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "security",
+      "subconceptId": "security.authz",
+      "bankVersion": "1.0.0",
+      "id": "q-security-authz-l1-a",
+      "level": 1,
+      "type": "single",
+      "prompt": "Regarding authorization, which statement is most accurate?",
+      "scenario": "A team is reviewing RBAC ABAC least privilege while designing a production path that must stay correct under load.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Client-only role flags"
+        },
+        {
+          "id": "b",
+          "label": "Authorization must enforce least privilege on every sensitive operation."
+        },
+        {
+          "id": "c",
+          "label": "Admin for everyone"
+        },
+        {
+          "id": "d",
+          "label": "UI hiding alone is sufficient authorization."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "security",
+      "subconceptId": "security.authz",
+      "bankVersion": "1.0.0",
+      "id": "q-security-authz-l1-b",
+      "level": 1,
+      "type": "incorrect_assumption",
+      "prompt": "Which assumption about authorization is incorrect?",
+      "scenario": "During a design review, someone states several claims about RBAC ABAC least privilege. Identify the flawed assumption.",
+      "options": [
+        {
+          "id": "a",
+          "label": "UI hiding alone is sufficient authorization."
+        },
+        {
+          "id": "b",
+          "label": "Authorization must enforce least privilege on every sensitive operation."
+        },
+        {
+          "id": "c",
+          "label": "Operationally, teams should watch signals such as: Server-side checks."
+        },
+        {
+          "id": "d",
+          "label": "A practical next step often includes: Inventory sensitive operations."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "security",
+      "subconceptId": "security.authz",
+      "bankVersion": "1.0.0",
+      "id": "q-security-authz-l2-a",
+      "level": 2,
+      "type": "multi_select",
+      "prompt": "Which signals or practices are relevant when assessing authorization?",
+      "scenario": "You are selecting diagnostics for RBAC ABAC least privilege before changing production configuration.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Server-side checks"
+        },
+        {
+          "id": "b",
+          "label": "Role/attribute policies"
+        },
+        {
+          "id": "c",
+          "label": "Client-only role flags"
+        },
+        {
+          "id": "d",
+          "label": "Deny by default"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "security",
+      "subconceptId": "security.authz",
+      "bankVersion": "1.0.0",
+      "id": "q-security-authz-l2-b",
+      "level": 2,
+      "type": "consequence",
+      "prompt": "Which consequence should weigh most when changing authorization?",
+      "scenario": "Stakeholders disagree about RBAC ABAC least privilege. Pick the strongest production-minded option.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Enforce least privilege server-side"
+        },
+        {
+          "id": "b",
+          "label": "Deny by default"
+        },
+        {
+          "id": "c",
+          "label": "Trust the UI layer alone"
+        },
+        {
+          "id": "d",
+          "label": "Grant admin broadly for convenience"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "security",
+      "subconceptId": "security.authz",
+      "bankVersion": "1.0.0",
+      "id": "q-security-authz-l3-a",
+      "level": 3,
+      "type": "ranking",
+      "prompt": "Order the steps to improve authorization responsibly.",
+      "scenario": "You must sequence work for RBAC ABAC least privilege without creating avoidable outages.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Inventory sensitive operations"
+        },
+        {
+          "id": "b",
+          "label": "Define roles/attributes"
+        },
+        {
+          "id": "c",
+          "label": "Enforce server-side"
+        },
+        {
+          "id": "d",
+          "label": "Audit and review grants"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "security",
+      "subconceptId": "security.threats",
+      "bankVersion": "1.0.0",
+      "id": "q-security-threats-l1-a",
+      "level": 1,
+      "type": "single",
+      "prompt": "Regarding threat modeling, which statement is most accurate?",
+      "scenario": "A team is reviewing abuse injection exposure while designing a production path that must stay correct under load.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Security by obscurity alone"
+        },
+        {
+          "id": "b",
+          "label": "Threat modeling enumerates abuse cases before controls are chosen."
+        },
+        {
+          "id": "c",
+          "label": "Skipping input validation"
+        },
+        {
+          "id": "d",
+          "label": "Encryption alone stops injection and broken access control."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "security",
+      "subconceptId": "security.threats",
+      "bankVersion": "1.0.0",
+      "id": "q-security-threats-l1-b",
+      "level": 1,
+      "type": "incorrect_assumption",
+      "prompt": "Which assumption about threat modeling is incorrect?",
+      "scenario": "During a design review, someone states several claims about abuse injection exposure. Identify the flawed assumption.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Encryption alone stops injection and broken access control."
+        },
+        {
+          "id": "b",
+          "label": "Threat modeling enumerates abuse cases before controls are chosen."
+        },
+        {
+          "id": "c",
+          "label": "Operationally, teams should watch signals such as: STRIDE-like categories."
+        },
+        {
+          "id": "d",
+          "label": "A practical next step often includes: Draw trust boundaries."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "security",
+      "subconceptId": "security.threats",
+      "bankVersion": "1.0.0",
+      "id": "q-security-threats-l2-a",
+      "level": 2,
+      "type": "multi_select",
+      "prompt": "Which signals or practices are relevant when assessing threat modeling?",
+      "scenario": "You are selecting diagnostics for abuse injection exposure before changing production configuration.",
+      "options": [
+        {
+          "id": "a",
+          "label": "STRIDE-like categories"
+        },
+        {
+          "id": "b",
+          "label": "Trust boundaries"
+        },
+        {
+          "id": "c",
+          "label": "Security by obscurity alone"
+        },
+        {
+          "id": "d",
+          "label": "Data exposure paths"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "security",
+      "subconceptId": "security.threats",
+      "bankVersion": "1.0.0",
+      "id": "q-security-threats-l2-b",
+      "level": 2,
+      "type": "trade_off",
+      "prompt": "Which choice best balances trade-offs for threat modeling in production?",
+      "scenario": "Stakeholders disagree about abuse injection exposure. Pick the strongest production-minded option.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Model threats at trust boundaries"
+        },
+        {
+          "id": "b",
+          "label": "Validate inputs and outputs"
+        },
+        {
+          "id": "c",
+          "label": "Rely on obscurity"
+        },
+        {
+          "id": "d",
+          "label": "Expose verbose errors with secrets"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "security",
+      "subconceptId": "security.threats",
+      "bankVersion": "1.0.0",
+      "id": "q-security-threats-l3-a",
+      "level": 3,
+      "type": "ranking",
+      "prompt": "Order the steps to improve threat modeling responsibly.",
+      "scenario": "You must sequence work for abuse injection exposure without creating avoidable outages.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Draw trust boundaries"
+        },
+        {
+          "id": "b",
+          "label": "List abuse cases"
+        },
+        {
+          "id": "c",
+          "label": "Prioritize impacts"
+        },
+        {
+          "id": "d",
+          "label": "Implement and retest controls"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "observability",
+      "subconceptId": "observability.metrics",
+      "bankVersion": "1.0.0",
+      "id": "q-observability-metrics-l1-a",
+      "level": 1,
+      "type": "single",
+      "prompt": "Regarding metrics, which statement is most accurate?",
+      "scenario": "A team is reviewing SLI SLO cardinality while designing a production path that must stay correct under load.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Metrics without owners"
+        },
+        {
+          "id": "b",
+          "label": "SLIs/SLOs need careful label cardinality to stay affordable and useful."
+        },
+        {
+          "id": "c",
+          "label": "Alerting on raw noise"
+        },
+        {
+          "id": "d",
+          "label": "Unbounded high-cardinality labels on every metric are free."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "observability",
+      "subconceptId": "observability.metrics",
+      "bankVersion": "1.0.0",
+      "id": "q-observability-metrics-l1-b",
+      "level": 1,
+      "type": "incorrect_assumption",
+      "prompt": "Which assumption about metrics is incorrect?",
+      "scenario": "During a design review, someone states several claims about SLI SLO cardinality. Identify the flawed assumption.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Unbounded high-cardinality labels on every metric are free."
+        },
+        {
+          "id": "b",
+          "label": "SLIs/SLOs need careful label cardinality to stay affordable and useful."
+        },
+        {
+          "id": "c",
+          "label": "Operationally, teams should watch signals such as: SLI definitions."
+        },
+        {
+          "id": "d",
+          "label": "A practical next step often includes: Define user-centric SLIs."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "observability",
+      "subconceptId": "observability.metrics",
+      "bankVersion": "1.0.0",
+      "id": "q-observability-metrics-l2-a",
+      "level": 2,
+      "type": "multi_select",
+      "prompt": "Which signals or practices are relevant when assessing metrics?",
+      "scenario": "You are selecting diagnostics for SLI SLO cardinality before changing production configuration.",
+      "options": [
+        {
+          "id": "a",
+          "label": "SLI definitions"
+        },
+        {
+          "id": "b",
+          "label": "Error budget"
+        },
+        {
+          "id": "c",
+          "label": "Metrics without owners"
+        },
+        {
+          "id": "d",
+          "label": "Label cardinality"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "observability",
+      "subconceptId": "observability.metrics",
+      "bankVersion": "1.0.0",
+      "id": "q-observability-metrics-l2-b",
+      "level": 2,
+      "type": "consequence",
+      "prompt": "Which consequence should weigh most when changing metrics?",
+      "scenario": "Stakeholders disagree about SLI SLO cardinality. Pick the strongest production-minded option.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Align metrics to SLIs with bounded labels"
+        },
+        {
+          "id": "b",
+          "label": "Use error budgets"
+        },
+        {
+          "id": "c",
+          "label": "Alert on every blip"
+        },
+        {
+          "id": "d",
+          "label": "Explosive cardinality labels"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "observability",
+      "subconceptId": "observability.metrics",
+      "bankVersion": "1.0.0",
+      "id": "q-observability-metrics-l3-a",
+      "level": 3,
+      "type": "ranking",
+      "prompt": "Order the steps to improve metrics responsibly.",
+      "scenario": "You must sequence work for SLI SLO cardinality without creating avoidable outages.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Define user-centric SLIs"
+        },
+        {
+          "id": "b",
+          "label": "Set SLOs and budgets"
+        },
+        {
+          "id": "c",
+          "label": "Control cardinality"
+        },
+        {
+          "id": "d",
+          "label": "Alert on burn rate"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "observability",
+      "subconceptId": "observability.logging",
+      "bankVersion": "1.0.0",
+      "id": "q-observability-logging-l1-a",
+      "level": 1,
+      "type": "single",
+      "prompt": "Regarding logging, which statement is most accurate?",
+      "scenario": "A team is reviewing structured sensitive data while designing a production path that must stay correct under load.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Unstructured spam"
+        },
+        {
+          "id": "b",
+          "label": "Structured logs with redaction enable search without leaking secrets."
+        },
+        {
+          "id": "c",
+          "label": "Logging passwords"
+        },
+        {
+          "id": "d",
+          "label": "Logging raw secrets and PII is acceptable for easier debugging."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "observability",
+      "subconceptId": "observability.logging",
+      "bankVersion": "1.0.0",
+      "id": "q-observability-logging-l1-b",
+      "level": 1,
+      "type": "incorrect_assumption",
+      "prompt": "Which assumption about logging is incorrect?",
+      "scenario": "During a design review, someone states several claims about structured sensitive data. Identify the flawed assumption.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Logging raw secrets and PII is acceptable for easier debugging."
+        },
+        {
+          "id": "b",
+          "label": "Structured logs with redaction enable search without leaking secrets."
+        },
+        {
+          "id": "c",
+          "label": "Operationally, teams should watch signals such as: Structured fields."
+        },
+        {
+          "id": "d",
+          "label": "A practical next step often includes: Adopt structured logging."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "observability",
+      "subconceptId": "observability.logging",
+      "bankVersion": "1.0.0",
+      "id": "q-observability-logging-l2-a",
+      "level": 2,
+      "type": "multi_select",
+      "prompt": "Which signals or practices are relevant when assessing logging?",
+      "scenario": "You are selecting diagnostics for structured sensitive data before changing production configuration.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Structured fields"
+        },
+        {
+          "id": "b",
+          "label": "Redaction"
+        },
+        {
+          "id": "c",
+          "label": "Unstructured spam"
+        },
+        {
+          "id": "d",
+          "label": "Correlation IDs"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "observability",
+      "subconceptId": "observability.logging",
+      "bankVersion": "1.0.0",
+      "id": "q-observability-logging-l2-b",
+      "level": 2,
+      "type": "trade_off",
+      "prompt": "Which choice best balances trade-offs for logging in production?",
+      "scenario": "Stakeholders disagree about structured sensitive data. Pick the strongest production-minded option.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Structure and redact logs"
+        },
+        {
+          "id": "b",
+          "label": "Propagate correlation IDs"
+        },
+        {
+          "id": "c",
+          "label": "String-concat only"
+        },
+        {
+          "id": "d",
+          "label": "Log secrets in plaintext"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "observability",
+      "subconceptId": "observability.logging",
+      "bankVersion": "1.0.0",
+      "id": "q-observability-logging-l3-a",
+      "level": 3,
+      "type": "ranking",
+      "prompt": "Order the steps to improve logging responsibly.",
+      "scenario": "You must sequence work for structured sensitive data without creating avoidable outages.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Adopt structured logging"
+        },
+        {
+          "id": "b",
+          "label": "Redact sensitive fields"
+        },
+        {
+          "id": "c",
+          "label": "Add correlation IDs"
+        },
+        {
+          "id": "d",
+          "label": "Set retention"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "observability",
+      "subconceptId": "observability.tracing",
+      "bankVersion": "1.0.0",
+      "id": "q-observability-tracing-l1-a",
+      "level": 1,
+      "type": "single",
+      "prompt": "Regarding tracing, which statement is most accurate?",
+      "scenario": "A team is reviewing spans critical path while designing a production path that must stay correct under load.",
+      "options": [
+        {
+          "id": "a",
+          "label": "No trace IDs across HTTP"
+        },
+        {
+          "id": "b",
+          "label": "Traces show critical-path waits across services via spans and context propagation."
+        },
+        {
+          "id": "c",
+          "label": "Tracing only in staging forever"
+        },
+        {
+          "id": "d",
+          "label": "A single host CPU graph replaces distributed tracing for microservice latency."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "observability",
+      "subconceptId": "observability.tracing",
+      "bankVersion": "1.0.0",
+      "id": "q-observability-tracing-l1-b",
+      "level": 1,
+      "type": "incorrect_assumption",
+      "prompt": "Which assumption about tracing is incorrect?",
+      "scenario": "During a design review, someone states several claims about spans critical path. Identify the flawed assumption.",
+      "options": [
+        {
+          "id": "a",
+          "label": "A single host CPU graph replaces distributed tracing for microservice latency."
+        },
+        {
+          "id": "b",
+          "label": "Traces show critical-path waits across services via spans and context propagation."
+        },
+        {
+          "id": "c",
+          "label": "Operationally, teams should watch signals such as: Context propagation."
+        },
+        {
+          "id": "d",
+          "label": "A practical next step often includes: Propagate context across boundaries."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "observability",
+      "subconceptId": "observability.tracing",
+      "bankVersion": "1.0.0",
+      "id": "q-observability-tracing-l2-a",
+      "level": 2,
+      "type": "multi_select",
+      "prompt": "Which signals or practices are relevant when assessing tracing?",
+      "scenario": "You are selecting diagnostics for spans critical path before changing production configuration.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Context propagation"
+        },
+        {
+          "id": "b",
+          "label": "Span timing"
+        },
+        {
+          "id": "c",
+          "label": "No trace IDs across HTTP"
+        },
+        {
+          "id": "d",
+          "label": "Tail sampling"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "observability",
+      "subconceptId": "observability.tracing",
+      "bankVersion": "1.0.0",
+      "id": "q-observability-tracing-l2-b",
+      "level": 2,
+      "type": "consequence",
+      "prompt": "Which consequence should weigh most when changing tracing?",
+      "scenario": "Stakeholders disagree about spans critical path. Pick the strongest production-minded option.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Propagate trace context end-to-end"
+        },
+        {
+          "id": "b",
+          "label": "Focus spans on critical path"
+        },
+        {
+          "id": "c",
+          "label": "Metrics-only for cross-service latency"
+        },
+        {
+          "id": "d",
+          "label": "Break context at every hop"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "observability",
+      "subconceptId": "observability.tracing",
+      "bankVersion": "1.0.0",
+      "id": "q-observability-tracing-l3-a",
+      "level": 3,
+      "type": "ranking",
+      "prompt": "Order the steps to improve tracing responsibly.",
+      "scenario": "You must sequence work for spans critical path without creating avoidable outages.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Propagate context across boundaries"
+        },
+        {
+          "id": "b",
+          "label": "Instrument key spans"
+        },
+        {
+          "id": "c",
+          "label": "Sample thoughtfully"
+        },
+        {
+          "id": "d",
+          "label": "Use traces to find waits"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "cdn-edge",
+      "subconceptId": "cdn-edge.caching",
+      "bankVersion": "1.0.0",
+      "id": "q-cdn-edge-caching-l1-a",
+      "level": 1,
+      "type": "single",
+      "prompt": "Regarding edge caching, which statement is most accurate?",
+      "scenario": "A team is reviewing cache keys vary hit ratio while designing a production path that must stay correct under load.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Ignoring cookies in keys when content varies"
+        },
+        {
+          "id": "b",
+          "label": "Cache keys and Vary rules determine correctness and hit ratio at the edge."
+        },
+        {
+          "id": "c",
+          "label": "Caching error pages long-term"
+        },
+        {
+          "id": "d",
+          "label": "Caching personalized authenticated HTML at a shared edge without Vary is always safe."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "cdn-edge",
+      "subconceptId": "cdn-edge.caching",
+      "bankVersion": "1.0.0",
+      "id": "q-cdn-edge-caching-l1-b",
+      "level": 1,
+      "type": "incorrect_assumption",
+      "prompt": "Which assumption about edge caching is incorrect?",
+      "scenario": "During a design review, someone states several claims about cache keys vary hit ratio. Identify the flawed assumption.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Caching personalized authenticated HTML at a shared edge without Vary is always safe."
+        },
+        {
+          "id": "b",
+          "label": "Cache keys and Vary rules determine correctness and hit ratio at the edge."
+        },
+        {
+          "id": "c",
+          "label": "Operationally, teams should watch signals such as: Cache-Control/Vary."
+        },
+        {
+          "id": "d",
+          "label": "A practical next step often includes: Classify cacheable responses."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "cdn-edge",
+      "subconceptId": "cdn-edge.caching",
+      "bankVersion": "1.0.0",
+      "id": "q-cdn-edge-caching-l2-a",
+      "level": 2,
+      "type": "multi_select",
+      "prompt": "Which signals or practices are relevant when assessing edge caching?",
+      "scenario": "You are selecting diagnostics for cache keys vary hit ratio before changing production configuration.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Cache-Control/Vary"
+        },
+        {
+          "id": "b",
+          "label": "Hit ratio"
+        },
+        {
+          "id": "c",
+          "label": "Ignoring cookies in keys when content varies"
+        },
+        {
+          "id": "d",
+          "label": "Key normalization"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "cdn-edge",
+      "subconceptId": "cdn-edge.caching",
+      "bankVersion": "1.0.0",
+      "id": "q-cdn-edge-caching-l2-b",
+      "level": 2,
+      "type": "trade_off",
+      "prompt": "Which choice best balances trade-offs for edge caching in production?",
+      "scenario": "Stakeholders disagree about cache keys vary hit ratio. Pick the strongest production-minded option.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Include varying request dimensions in the cache key"
+        },
+        {
+          "id": "b",
+          "label": "Cache public static assets aggressively"
+        },
+        {
+          "id": "c",
+          "label": "Cache private pages shared widely"
+        },
+        {
+          "id": "d",
+          "label": "Serve one user data to another via bad keys"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "cdn-edge",
+      "subconceptId": "cdn-edge.caching",
+      "bankVersion": "1.0.0",
+      "id": "q-cdn-edge-caching-l3-a",
+      "level": 3,
+      "type": "ranking",
+      "prompt": "Order the steps to improve edge caching responsibly.",
+      "scenario": "You must sequence work for cache keys vary hit ratio without creating avoidable outages.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Classify cacheable responses"
+        },
+        {
+          "id": "b",
+          "label": "Design keys and Vary"
+        },
+        {
+          "id": "c",
+          "label": "Measure hit ratio"
+        },
+        {
+          "id": "d",
+          "label": "Add purge/versioning"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "cdn-edge",
+      "subconceptId": "cdn-edge.geo",
+      "bankVersion": "1.0.0",
+      "id": "q-cdn-edge-geo-l1-a",
+      "level": 1,
+      "type": "single",
+      "prompt": "Regarding geo distribution, which statement is most accurate?",
+      "scenario": "A team is reviewing PoPs regional failover while designing a production path that must stay correct under load.",
+      "options": [
+        {
+          "id": "a",
+          "label": "One region for all users forever"
+        },
+        {
+          "id": "b",
+          "label": "Geo distribution reduces latency by serving from nearby PoPs with failover paths."
+        },
+        {
+          "id": "c",
+          "label": "No anycast/DNS failover plan"
+        },
+        {
+          "id": "d",
+          "label": "A single origin in one region equals a global edge network."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "cdn-edge",
+      "subconceptId": "cdn-edge.geo",
+      "bankVersion": "1.0.0",
+      "id": "q-cdn-edge-geo-l1-b",
+      "level": 1,
+      "type": "incorrect_assumption",
+      "prompt": "Which assumption about geo distribution is incorrect?",
+      "scenario": "During a design review, someone states several claims about PoPs regional failover. Identify the flawed assumption.",
+      "options": [
+        {
+          "id": "a",
+          "label": "A single origin in one region equals a global edge network."
+        },
+        {
+          "id": "b",
+          "label": "Geo distribution reduces latency by serving from nearby PoPs with failover paths."
+        },
+        {
+          "id": "c",
+          "label": "Operationally, teams should watch signals such as: PoP coverage."
+        },
+        {
+          "id": "d",
+          "label": "A practical next step often includes: Map user geos."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "cdn-edge",
+      "subconceptId": "cdn-edge.geo",
+      "bankVersion": "1.0.0",
+      "id": "q-cdn-edge-geo-l2-a",
+      "level": 2,
+      "type": "multi_select",
+      "prompt": "Which signals or practices are relevant when assessing geo distribution?",
+      "scenario": "You are selecting diagnostics for PoPs regional failover before changing production configuration.",
+      "options": [
+        {
+          "id": "a",
+          "label": "PoP coverage"
+        },
+        {
+          "id": "b",
+          "label": "Origin failover"
+        },
+        {
+          "id": "c",
+          "label": "One region for all users forever"
+        },
+        {
+          "id": "d",
+          "label": "Health-based routing"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "cdn-edge",
+      "subconceptId": "cdn-edge.geo",
+      "bankVersion": "1.0.0",
+      "id": "q-cdn-edge-geo-l2-b",
+      "level": 2,
+      "type": "consequence",
+      "prompt": "Which consequence should weigh most when changing geo distribution?",
+      "scenario": "Stakeholders disagree about PoPs regional failover. Pick the strongest production-minded option.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Serve from nearby healthy PoPs"
+        },
+        {
+          "id": "b",
+          "label": "Plan regional failover"
+        },
+        {
+          "id": "c",
+          "label": "Hairpin all users to one distant origin"
+        },
+        {
+          "id": "d",
+          "label": "No health-based routing"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "cdn-edge",
+      "subconceptId": "cdn-edge.geo",
+      "bankVersion": "1.0.0",
+      "id": "q-cdn-edge-geo-l3-a",
+      "level": 3,
+      "type": "ranking",
+      "prompt": "Order the steps to improve geo distribution responsibly.",
+      "scenario": "You must sequence work for PoPs regional failover without creating avoidable outages.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Map user geos"
+        },
+        {
+          "id": "b",
+          "label": "Enable edge presence"
+        },
+        {
+          "id": "c",
+          "label": "Configure origin failover"
+        },
+        {
+          "id": "d",
+          "label": "Measure regional latency"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "cdn-edge",
+      "subconceptId": "cdn-edge.dynamic",
+      "bankVersion": "1.0.0",
+      "id": "q-cdn-edge-dynamic-l1-a",
+      "level": 1,
+      "type": "single",
+      "prompt": "Regarding dynamic edge, which statement is most accurate?",
+      "scenario": "A team is reviewing edge compute personalization while designing a production path that must stay correct under load.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Putting primary DB writes only at random PoPs"
+        },
+        {
+          "id": "b",
+          "label": "Edge compute helps for low-latency personalization that does not need heavy centralized state."
+        },
+        {
+          "id": "c",
+          "label": "Duplicating secrets unsafely"
+        },
+        {
+          "id": "d",
+          "label": "All business logic and strongly consistent writes should move to the edge by default."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "cdn-edge",
+      "subconceptId": "cdn-edge.dynamic",
+      "bankVersion": "1.0.0",
+      "id": "q-cdn-edge-dynamic-l1-b",
+      "level": 1,
+      "type": "incorrect_assumption",
+      "prompt": "Which assumption about dynamic edge is incorrect?",
+      "scenario": "During a design review, someone states several claims about edge compute personalization. Identify the flawed assumption.",
+      "options": [
+        {
+          "id": "a",
+          "label": "All business logic and strongly consistent writes should move to the edge by default."
+        },
+        {
+          "id": "b",
+          "label": "Edge compute helps for low-latency personalization that does not need heavy centralized state."
+        },
+        {
+          "id": "c",
+          "label": "Operationally, teams should watch signals such as: Latency sensitivity."
+        },
+        {
+          "id": "d",
+          "label": "A practical next step often includes: Identify latency-sensitive read tweaks."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "cdn-edge",
+      "subconceptId": "cdn-edge.dynamic",
+      "bankVersion": "1.0.0",
+      "id": "q-cdn-edge-dynamic-l2-a",
+      "level": 2,
+      "type": "multi_select",
+      "prompt": "Which signals or practices are relevant when assessing dynamic edge?",
+      "scenario": "You are selecting diagnostics for edge compute personalization before changing production configuration.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Latency sensitivity"
+        },
+        {
+          "id": "b",
+          "label": "State needs"
+        },
+        {
+          "id": "c",
+          "label": "Putting primary DB writes only at random PoPs"
+        },
+        {
+          "id": "d",
+          "label": "Consistency requirements"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "cdn-edge",
+      "subconceptId": "cdn-edge.dynamic",
+      "bankVersion": "1.0.0",
+      "id": "q-cdn-edge-dynamic-l2-b",
+      "level": 2,
+      "type": "trade_off",
+      "prompt": "Which choice best balances trade-offs for dynamic edge in production?",
+      "scenario": "Stakeholders disagree about edge compute personalization. Pick the strongest production-minded option.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Use edge for cacheable or weakly consistent personalization"
+        },
+        {
+          "id": "b",
+          "label": "Keep critical consistent writes origin-side"
+        },
+        {
+          "id": "c",
+          "label": "Move the entire monolith to every PoP"
+        },
+        {
+          "id": "d",
+          "label": "Skip auth checks at the edge"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "cdn-edge",
+      "subconceptId": "cdn-edge.dynamic",
+      "bankVersion": "1.0.0",
+      "id": "q-cdn-edge-dynamic-l3-a",
+      "level": 3,
+      "type": "ranking",
+      "prompt": "Order the steps to improve dynamic edge responsibly.",
+      "scenario": "You must sequence work for edge compute personalization without creating avoidable outages.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Identify latency-sensitive read tweaks"
+        },
+        {
+          "id": "b",
+          "label": "Keep strong writes centralized as needed"
+        },
+        {
+          "id": "c",
+          "label": "Ship small edge functions"
+        },
+        {
+          "id": "d",
+          "label": "Observe and limit blast radius"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "cost-capacity",
+      "subconceptId": "cost-capacity.unit-economics",
+      "bankVersion": "1.0.0",
+      "id": "q-cost-capacity-unit-economics-l1-a",
+      "level": 1,
+      "type": "single",
+      "prompt": "Regarding unit economics, which statement is most accurate?",
+      "scenario": "A team is reviewing cost per request waste while designing a production path that must stay correct under load.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Ignoring egress"
+        },
+        {
+          "id": "b",
+          "label": "Unit cost metrics reveal waste better than only monthly totals."
+        },
+        {
+          "id": "c",
+          "label": "Oversized always-on replicas"
+        },
+        {
+          "id": "d",
+          "label": "Absolute cloud spend alone explains efficiency without tying to usage units."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "cost-capacity",
+      "subconceptId": "cost-capacity.unit-economics",
+      "bankVersion": "1.0.0",
+      "id": "q-cost-capacity-unit-economics-l1-b",
+      "level": 1,
+      "type": "incorrect_assumption",
+      "prompt": "Which assumption about unit economics is incorrect?",
+      "scenario": "During a design review, someone states several claims about cost per request waste. Identify the flawed assumption.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Absolute cloud spend alone explains efficiency without tying to usage units."
+        },
+        {
+          "id": "b",
+          "label": "Unit cost metrics reveal waste better than only monthly totals."
+        },
+        {
+          "id": "c",
+          "label": "Operationally, teams should watch signals such as: Cost per request/user."
+        },
+        {
+          "id": "d",
+          "label": "A practical next step often includes: Define usage units."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "cost-capacity",
+      "subconceptId": "cost-capacity.unit-economics",
+      "bankVersion": "1.0.0",
+      "id": "q-cost-capacity-unit-economics-l2-a",
+      "level": 2,
+      "type": "multi_select",
+      "prompt": "Which signals or practices are relevant when assessing unit economics?",
+      "scenario": "You are selecting diagnostics for cost per request waste before changing production configuration.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Cost per request/user"
+        },
+        {
+          "id": "b",
+          "label": "Idle resources"
+        },
+        {
+          "id": "c",
+          "label": "Ignoring egress"
+        },
+        {
+          "id": "d",
+          "label": "Data transfer costs"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "cost-capacity",
+      "subconceptId": "cost-capacity.unit-economics",
+      "bankVersion": "1.0.0",
+      "id": "q-cost-capacity-unit-economics-l2-b",
+      "level": 2,
+      "type": "consequence",
+      "prompt": "Which consequence should weigh most when changing unit economics?",
+      "scenario": "Stakeholders disagree about cost per request waste. Pick the strongest production-minded option.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Track cost per meaningful unit"
+        },
+        {
+          "id": "b",
+          "label": "Tag resources for attribution"
+        },
+        {
+          "id": "c",
+          "label": "Only watch the monthly invoice total"
+        },
+        {
+          "id": "d",
+          "label": "Ignore idle capacity"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "cost-capacity",
+      "subconceptId": "cost-capacity.unit-economics",
+      "bankVersion": "1.0.0",
+      "id": "q-cost-capacity-unit-economics-l3-a",
+      "level": 3,
+      "type": "ranking",
+      "prompt": "Order the steps to improve unit economics responsibly.",
+      "scenario": "You must sequence work for cost per request waste without creating avoidable outages.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Define usage units"
+        },
+        {
+          "id": "b",
+          "label": "Allocate costs to units"
+        },
+        {
+          "id": "c",
+          "label": "Find hotspots"
+        },
+        {
+          "id": "d",
+          "label": "Optimize largest waste first"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "cost-capacity",
+      "subconceptId": "cost-capacity.quotas",
+      "bankVersion": "1.0.0",
+      "id": "q-cost-capacity-quotas-l1-a",
+      "level": 1,
+      "type": "single",
+      "prompt": "Regarding quotas & limits, which statement is most accurate?",
+      "scenario": "A team is reviewing rate limits fairness while designing a production path that must stay correct under load.",
+      "options": [
+        {
+          "id": "a",
+          "label": "No limits on expensive APIs"
+        },
+        {
+          "id": "b",
+          "label": "Quotas protect shared systems and enforce fairness across tenants."
+        },
+        {
+          "id": "c",
+          "label": "Global lockout from one noisy neighbor"
+        },
+        {
+          "id": "d",
+          "label": "Unlimited client rates are fine if the marketing team wants growth."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "cost-capacity",
+      "subconceptId": "cost-capacity.quotas",
+      "bankVersion": "1.0.0",
+      "id": "q-cost-capacity-quotas-l1-b",
+      "level": 1,
+      "type": "incorrect_assumption",
+      "prompt": "Which assumption about quotas & limits is incorrect?",
+      "scenario": "During a design review, someone states several claims about rate limits fairness. Identify the flawed assumption.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Unlimited client rates are fine if the marketing team wants growth."
+        },
+        {
+          "id": "b",
+          "label": "Quotas protect shared systems and enforce fairness across tenants."
+        },
+        {
+          "id": "c",
+          "label": "Operationally, teams should watch signals such as: Per-tenant limits."
+        },
+        {
+          "id": "d",
+          "label": "A practical next step often includes: Identify expensive operations."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "cost-capacity",
+      "subconceptId": "cost-capacity.quotas",
+      "bankVersion": "1.0.0",
+      "id": "q-cost-capacity-quotas-l2-a",
+      "level": 2,
+      "type": "multi_select",
+      "prompt": "Which signals or practices are relevant when assessing quotas & limits?",
+      "scenario": "You are selecting diagnostics for rate limits fairness before changing production configuration.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Per-tenant limits"
+        },
+        {
+          "id": "b",
+          "label": "Burst vs sustained rates"
+        },
+        {
+          "id": "c",
+          "label": "No limits on expensive APIs"
+        },
+        {
+          "id": "d",
+          "label": "Throttle responses"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "cost-capacity",
+      "subconceptId": "cost-capacity.quotas",
+      "bankVersion": "1.0.0",
+      "id": "q-cost-capacity-quotas-l2-b",
+      "level": 2,
+      "type": "trade_off",
+      "prompt": "Which choice best balances trade-offs for quotas & limits in production?",
+      "scenario": "Stakeholders disagree about rate limits fairness. Pick the strongest production-minded option.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Enforce fair per-tenant rate limits"
+        },
+        {
+          "id": "b",
+          "label": "Communicate throttle contracts"
+        },
+        {
+          "id": "c",
+          "label": "Unlimited expensive endpoints"
+        },
+        {
+          "id": "d",
+          "label": "Let one tenant starve others"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "cost-capacity",
+      "subconceptId": "cost-capacity.quotas",
+      "bankVersion": "1.0.0",
+      "id": "q-cost-capacity-quotas-l3-a",
+      "level": 3,
+      "type": "ranking",
+      "prompt": "Order the steps to improve quotas & limits responsibly.",
+      "scenario": "You must sequence work for rate limits fairness without creating avoidable outages.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Identify expensive operations"
+        },
+        {
+          "id": "b",
+          "label": "Set tenant quotas"
+        },
+        {
+          "id": "c",
+          "label": "Return explicit throttle errors"
+        },
+        {
+          "id": "d",
+          "label": "Tune from observed abuse"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "cost-capacity",
+      "subconceptId": "cost-capacity.rightsizing",
+      "bankVersion": "1.0.0",
+      "id": "q-cost-capacity-rightsizing-l1-a",
+      "level": 1,
+      "type": "single",
+      "prompt": "Regarding rightsizing, which statement is most accurate?",
+      "scenario": "A team is reviewing provisioned on-demand idle while designing a production path that must stay correct under load.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Guessing sizes"
+        },
+        {
+          "id": "b",
+          "label": "Rightsizing matches provisioned capacity to measured demand with headroom."
+        },
+        {
+          "id": "c",
+          "label": "No scale-down"
+        },
+        {
+          "id": "d",
+          "label": "The largest instance type is always the cheapest reliable choice."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "cost-capacity",
+      "subconceptId": "cost-capacity.rightsizing",
+      "bankVersion": "1.0.0",
+      "id": "q-cost-capacity-rightsizing-l1-b",
+      "level": 1,
+      "type": "incorrect_assumption",
+      "prompt": "Which assumption about rightsizing is incorrect?",
+      "scenario": "During a design review, someone states several claims about provisioned on-demand idle. Identify the flawed assumption.",
+      "options": [
+        {
+          "id": "a",
+          "label": "The largest instance type is always the cheapest reliable choice."
+        },
+        {
+          "id": "b",
+          "label": "Rightsizing matches provisioned capacity to measured demand with headroom."
+        },
+        {
+          "id": "c",
+          "label": "Operationally, teams should watch signals such as: Utilization histograms."
+        },
+        {
+          "id": "d",
+          "label": "A practical next step often includes: Collect utilization."
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "cost-capacity",
+      "subconceptId": "cost-capacity.rightsizing",
+      "bankVersion": "1.0.0",
+      "id": "q-cost-capacity-rightsizing-l2-a",
+      "level": 2,
+      "type": "multi_select",
+      "prompt": "Which signals or practices are relevant when assessing rightsizing?",
+      "scenario": "You are selecting diagnostics for provisioned on-demand idle before changing production configuration.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Utilization histograms"
+        },
+        {
+          "id": "b",
+          "label": "Autoscaling policies"
+        },
+        {
+          "id": "c",
+          "label": "Guessing sizes"
+        },
+        {
+          "id": "d",
+          "label": "Reserved vs on-demand mix"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "cost-capacity",
+      "subconceptId": "cost-capacity.rightsizing",
+      "bankVersion": "1.0.0",
+      "id": "q-cost-capacity-rightsizing-l2-b",
+      "level": 2,
+      "type": "consequence",
+      "prompt": "Which consequence should weigh most when changing rightsizing?",
+      "scenario": "Stakeholders disagree about provisioned on-demand idle. Pick the strongest production-minded option.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Size from utilization with deliberate headroom"
+        },
+        {
+          "id": "b",
+          "label": "Mix committed and flexible capacity"
+        },
+        {
+          "id": "c",
+          "label": "Overprovision permanently “just in case”"
+        },
+        {
+          "id": "d",
+          "label": "Ignore sustained low utilization"
+        }
+      ]
+    },
+    {
+      "conceptGroupId": "cost-capacity",
+      "subconceptId": "cost-capacity.rightsizing",
+      "bankVersion": "1.0.0",
+      "id": "q-cost-capacity-rightsizing-l3-a",
+      "level": 3,
+      "type": "ranking",
+      "prompt": "Order the steps to improve rightsizing responsibly.",
+      "scenario": "You must sequence work for provisioned on-demand idle without creating avoidable outages.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Collect utilization"
+        },
+        {
+          "id": "b",
+          "label": "Pick fitting shapes"
+        },
+        {
+          "id": "c",
+          "label": "Enable scale policies"
+        },
+        {
+          "id": "d",
+          "label": "Revisit after load changes"
+        }
+      ]
+    }
+  ]
+}

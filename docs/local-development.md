@@ -5,6 +5,7 @@
 - Node.js **24+** (`node --version`)
 - npm 10+
 - AWS CLI **v2 ≥ 2.43** with `aws amplifygen3` (`aws amplifygen3 help`)
+- For **cloud** commands only: named profile **`ic4`** (`export AWS_PROFILE=ic4`)
 - Docker (or Finch) running (`docker info`) — required for the local Amplify backend
 
 Docs: [Fullstack tutorial](https://docs.aws.amazon.com/amplify/latest/userguide/getting-started-tutorial-fullstack.html), develop-locally section linked from that page.

@@ -4,7 +4,7 @@ Adaptive System Design self-assessment MVP: React/Vite front end with **AWS Ampl
 
 ## Status
 
-**Stage 4 (this branch):** 210-question bank + evaluation seed + validator. Built on Stages 0–3 from PR #1. No cloud deploy. Product UI (Stage 5) continues on the scaffold PR.
+**Stage 5 (this branch):** Product UI — landing, setup, assessment run, results, study guide, history, auth, privacy. Stacked on Stage 4 bank. Local demo scoring when Amplify env is absent; server scoring when `local run` / deploy injects backend keys. No cloud deploy in this PR.
 
 ## Quick start (frontend)
 

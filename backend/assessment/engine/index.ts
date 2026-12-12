@@ -43,6 +43,7 @@ export {
 export { buildResultSummary, deriveRecommendations, summarizeAttempt } from './recommendations'
 
 export {
+  applyScoredAnswer,
   createInitialState,
   parseAnswerResponse,
   startAttempt,

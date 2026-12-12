@@ -5,7 +5,9 @@
 | Path | Role |
 | --- | --- |
 | `content/question-bank/generate.mjs` | Authors 210 questions from curriculum knowledge cards |
-| `content/question-bank/bank.json` | Generated public+evaluation payload (source for validator) |
+| `content/question-bank/bank.json` | Generated payload including evaluation (validator / seed source) |
+| `content/question-bank/public-bank.json` | Public-only copy (no evaluation) |
+| `src/data/public-bank.json` | Browser-safe mirror of public-bank (no answer keys) |
 | `content/question-bank/curriculum.ts` | Group/subconcept IDs aligned with `seed.sql` |
 | `seeds/question-bank.sql` | Idempotent SQL for `public.question` + `private.question_evaluation` |
 | `scripts/validate-question-bank.ts` | Structure, IDs, types, levels, no placeholders |
