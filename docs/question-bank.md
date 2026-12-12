@@ -1,0 +1,30 @@
+# Question bank (Stage 4)
+
+## Layout
+
+| Path | Role |
+| --- | --- |
+| `content/question-bank/generate.mjs` | Authors 210 questions from curriculum knowledge cards |
+| `content/question-bank/bank.json` | Generated public+evaluation payload (source for validator) |
+| `content/question-bank/curriculum.ts` | Group/subconcept IDs aligned with `seed.sql` |
+| `seeds/question-bank.sql` | Idempotent SQL for `public.question` + `private.question_evaluation` |
+| `scripts/validate-question-bank.ts` | Structure, IDs, types, levels, no placeholders |
+
+## Counts
+
+- 14 groups × 3 subconcepts × 5 questions = **210**
+- Per subconcept: L1×2, L2×2, L3×1
+- All six types present (`single`, `incorrect_assumption`, `multi_select`, `trade_off`, `consequence`, `ranking`)
+
+## Commands
+
+```bash
+npm run generate:questions   # refresh bank.json + seeds/question-bank.sql
+npm run validate:questions
+aws amplifygen3 local backend seed                       # curriculum
+aws amplifygen3 local backend seed --file seeds/question-bank.sql
+```
+
+## Research note
+
+Topic coverage follows common System Design curricula (including publicly discussed outlines such as Hello Interview’s System Design in a Hurry). **All prompts, options, and explanations are original** and not copied from third-party question banks.

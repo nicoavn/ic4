@@ -1,5 +1,7 @@
 -- Curriculum shell: 14 concept groups × 3 subconcepts each.
--- Idempotent. Does NOT insert the 210-question bank (Stage 4).
+-- Idempotent.
+-- Question bank: also run `aws amplifygen3 local backend seed --file seeds/question-bank.sql`
+-- (or concatenate after this file in ops scripts). Generated from content/question-bank/.
 
 insert into public.concept (id, parent_id, kind, title, description, sort_order, study_priority, dependencies)
 values
