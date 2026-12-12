@@ -28,7 +28,9 @@ aws amplifygen3 deploy --yes --logs
 
 Your IAM user already has `AdministratorAccess` + `AdministratorAccess-Amplify`; SCPs still win. IAM simulation also shows `organizations:LeaveOrganization` is **explicitly denied**, so this member account cannot leave the org by itself.
 
-**Practical options:** (1) sign into management account `479814203886` and edit/detach SCP `p-yszzww9v` (also review `p-a942hati`), or (2) create a **standalone** AWS account that is not in this org and deploy there. Until then: `aws amplifygen3 local run` only.
+**Why Organizations says “Available with advanced features”:** this is a **Sign up for AWS (new)** project account. AWS manages SCPs until you activate advanced features in [AWS Settings](https://settings.aws.com) (Projects → Explore advanced features). That step is irreversible and usually needs an account **upgrade** first. After activation you can edit SCPs and allow `amplifygen3:*`. Project accounts **cannot leave** the org.
+
+**Practical options:** (1) activate advanced features via `settings.aws.com` then allow Amplify Gen 3 in SCPs, or (2) create a classic **Sign up for AWS (advanced)** account and deploy there. Until then: `aws amplifygen3 local run` only.
 
 ## Config source of truth
 
