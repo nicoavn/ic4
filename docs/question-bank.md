@@ -4,7 +4,8 @@
 
 | Path | Role |
 | --- | --- |
-| `content/question-bank/generate.mjs` | Authors 210 questions from curriculum knowledge cards |
+| `content/question-bank/packs.json` | Hand-authored interview-style packs (scenario + stems/options per topic) |
+| `content/question-bank/generate.mjs` | Builds 210 questions from packs.json |
 | `content/question-bank/bank.json` | Generated payload including evaluation (validator / seed source) |
 | `content/question-bank/public-bank.json` | Public-only copy (no evaluation) |
 | `src/data/public-bank.json` | Browser-safe mirror of public-bank (no answer keys) |

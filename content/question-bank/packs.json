@@ -1,0 +1,2270 @@
+[
+  {
+    "id": "networking.latency-throughput",
+    "groupId": "networking",
+    "title": "Latency vs throughput",
+    "context": "Checkout p95 jumped from 80ms to 900ms while successful requests/sec stayed flat during a flash sale.",
+    "single": {
+      "prompt": "What does this pattern most strongly indicate?",
+      "correct": "Per-request delay increased; throughput (completed work rate) did not collapse.",
+      "wrongs": [
+        "The system ran out of bandwidth, so latency and throughput always move together.",
+        "DNS TTLs expired worldwide, which is the only plausible cause of a p95 spike.",
+        "Throughput collapsed while individual request delay stayed unchanged."
+      ],
+      "expl": "Flat RPS with rising p95 points to slower individual work (latency), not a drop in completion rate."
+    },
+    "assumption": {
+      "prompt": "Which claim about latency and throughput is incorrect?",
+      "bad": "Increasing link bandwidth always removes latency on every request path.",
+      "goods": [
+        "Queueing delay can dominate even when links are not fully saturated.",
+        "Geographic distance adds propagation delay that bandwidth cannot erase.",
+        "Head-of-line blocking can inflate tail latency under concurrency."
+      ],
+      "expl": "Bandwidth is capacity; it does not guarantee low latency on contended or long paths."
+    },
+    "multi": {
+      "prompt": "Which measurements help separate a latency problem from a throughput limit?",
+      "goods": [
+        "p50/p95/p99 latency for the critical endpoint",
+        "Completed requests per second (success and error)",
+        "Saturation of queues, CPU, or network interfaces on the hot path"
+      ],
+      "bad": "Office thermostat readings in the data center lobby",
+      "expl": "Percentiles, completion rate, and saturation signals distinguish delay from capacity."
+    },
+    "weighted": {
+      "prompt": "You must cut checkout p99 without reducing peak order throughput. Which investigation should you prioritize?",
+      "best": "Find queueing and lock contention on the critical path before adding capacity.",
+      "good": "Scale replicas carefully only after confirming they are not gated by the same lock.",
+      "weak": "Increase payload sizes hoping amortization alone will fix tails.",
+      "bad": "Disable timeouts so slow dependency calls never fail the request.",
+      "expl": "Tail latency usually needs contention fixes first; cloning a contended bottleneck rarely helps."
+    },
+    "rank": {
+      "prompt": "Order these steps to diagnose rising latency at steady RPS.",
+      "steps": [
+        "Confirm RPS and success rate are still stable",
+        "Inspect latency percentiles together with saturation signals",
+        "Locate the slow dependency, lock, or queue",
+        "Apply a targeted fix and remeasure the tails"
+      ],
+      "expl": "Stabilize the load signal, then percentiles/saturation, then root cause, then verify."
+    }
+  },
+  {
+    "id": "networking.protocols",
+    "groupId": "networking",
+    "title": "Transport protocols",
+    "context": "A realtime game needs ~30ms state updates that can tolerate occasional loss better than stalls.",
+    "single": {
+      "prompt": "Which transport choice fits this workload best as a default?",
+      "correct": "UDP (or a UDP-based protocol) that favors timely delivery over perfect reliability.",
+      "wrongs": [
+        "TCP with only larger receive buffers, because TCP always minimizes interactive latency.",
+        "SMTP over TLS, because email stacks are designed for realtime game loops.",
+        "FTP in passive mode, because file transfer protocols optimize for datagram timing."
+      ],
+      "expl": "Loss-tolerant, latency-sensitive updates usually prefer UDP-style delivery over TCP stalls."
+    },
+    "assumption": {
+      "prompt": "Which assumption about TCP is incorrect for interactive APIs?",
+      "bad": "TCP always provides lower latency than UDP on lossy networks.",
+      "goods": [
+        "TCP provides an ordered, reliable byte stream between endpoints.",
+        "Head-of-line blocking can delay later messages when earlier segments are lost.",
+        "TLS is commonly layered on top of TCP for encrypted RPC and HTTP."
+      ],
+      "expl": "TCP reliability and ordering can increase latency under loss; it is not always faster than UDP."
+    },
+    "multi": {
+      "prompt": "Which factors should drive HTTP/1.1 vs HTTP/2 vs gRPC selection?",
+      "goods": [
+        "Whether you need multiplexed streams on one connection",
+        "Client, proxy, and load-balancer ecosystem support",
+        "Whether payloads are better as JSON documents or binary schemas"
+      ],
+      "bad": "Which text editor theme the on-call engineer prefers",
+      "expl": "Multiplexing needs, ecosystem support, and schema shape matter; cosmetic prefs do not."
+    },
+    "weighted": {
+      "prompt": "You terminate TLS at a Layer-7 proxy and forward plain HTTP inland. Which consequence matters most?",
+      "best": "The proxy becomes a trust boundary and must be hardened like a public edge.",
+      "good": "Certificate lifecycle still matters at the proxy even if backends speak plain HTTP.",
+      "weak": "Assuming client certificates automatically apply to every inland backend without design.",
+      "bad": "Believing packet loss on the public internet disappears after TLS termination.",
+      "expl": "TLS termination shifts trust to the proxy; inland security and ops must match that boundary."
+    },
+    "rank": {
+      "prompt": "Order the decisions when choosing a service-to-service RPC protocol.",
+      "steps": [
+        "List latency, streaming, and browser constraints",
+        "Evaluate libraries, proxies, and observability support",
+        "Prototype serialization and connection costs under load",
+        "Standardize a default and document escape hatches"
+      ],
+      "expl": "Constraints first, then ecosystem, then measured cost, then standards."
+    }
+  },
+  {
+    "id": "networking.connection-management",
+    "groupId": "networking",
+    "title": "Connection management",
+    "context": "An API service opens a brand-new TLS connection for every outbound dependency call during peak traffic.",
+    "single": {
+      "prompt": "Which cost dominates under that pattern?",
+      "correct": "Repeated TCP/TLS handshake and connection-setup overhead.",
+      "wrongs": [
+        "DNS glue-record size on the authoritative nameserver.",
+        "CSS selector matching time in an unrelated frontend bundle.",
+        "NTP poll interval on bastion hosts."
+      ],
+      "expl": "Handshakes add latency and CPU; pooling reuses warm connections."
+    },
+    "assumption": {
+      "prompt": "Which assumption about connection pools is incorrect?",
+      "bad": "Unbounded pools cannot exhaust file descriptors or overwhelm dependencies.",
+      "goods": [
+        "Idle timeouts help prevent leaking dead connections.",
+        "Pool sizing should reflect dependency concurrency limits.",
+        "Health checks help cull sockets that no longer work."
+      ],
+      "expl": "Pools must be bounded or they can exhaust descriptors and crush dependencies."
+    },
+    "multi": {
+      "prompt": "Which practices stabilize connection lifecycle under bursty traffic?",
+      "goods": [
+        "Reuse keep-alive connections where it is safe",
+        "Cap pool size and queue or shed overflow work",
+        "Set explicit connect and idle timeouts"
+      ],
+      "bad": "Never close sockets even after repeated I/O errors",
+      "expl": "Reuse, bounds, and timeouts help; ignoring errors keeps bad sockets alive."
+    },
+    "weighted": {
+      "prompt": "You raise the DB pool size on every app replica. Which trade-off should weigh most?",
+      "best": "Risk of overloading the database with too many concurrent sessions.",
+      "good": "Higher concurrency before callers wait for a free connection.",
+      "weak": "Eliminating the need for any query timeout.",
+      "bad": "Guaranteeing permanently lower query latency with no other changes.",
+      "expl": "Larger pools can raise concurrency but often overwhelm the database."
+    },
+    "rank": {
+      "prompt": "Order these steps to tune outbound HTTP connection pools.",
+      "steps": [
+        "Measure connect time, wait time, and active connections",
+        "Set pool caps from measured dependency capacity",
+        "Add timeouts and circuit breaking around bad pools",
+        "Burst-test the system and watch dependency error rates"
+      ],
+      "expl": "Measure, size to the dependency, add safety rails, then verify under burst."
+    }
+  },
+  {
+    "id": "storage.durability",
+    "groupId": "storage",
+    "title": "Durability",
+    "context": "Payment receipts must survive two concurrent disk failures in one rack without silent loss.",
+    "single": {
+      "prompt": "Which design best matches that durability goal?",
+      "correct": "Store erasure-coded or replicated fragments across independent failure domains before acknowledging the write.",
+      "wrongs": [
+        "Keep a single copy on one NVMe and enlarge the filesystem journal.",
+        "Disable fsync so writes return faster and hope the OS flushes later.",
+        "Increase CDN TTL for the receipt download URL without changing persistence."
+      ],
+      "expl": "Durability needs redundant persistence across failure domains, not a single-disk tweak."
+    },
+    "assumption": {
+      "prompt": "Which assumption about durability is incorrect?",
+      "bad": "Acknowledging a write in volatile memory alone is durable enough for a ledger.",
+      "goods": [
+        "Replication factor only helps when replicas sit in different failure domains.",
+        "Correlated failures in one rack or power zone can defeat naive replica placement.",
+        "Checksums help detect silent corruption on read and write paths."
+      ],
+      "expl": "Acking before durable redundant persistence risks data loss."
+    },
+    "multi": {
+      "prompt": "Which controls improve durability for stored payment receipts?",
+      "goods": [
+        "Cross-AZ replication or erasure coding",
+        "Checksum verification on write and read",
+        "Immutable versioning to recover from accidental deletes"
+      ],
+      "bad": "Storing the only copy on an engineer\u2019s laptop SSD",
+      "expl": "Redundancy, integrity checks, and versioning help; a single laptop copy does not."
+    },
+    "weighted": {
+      "prompt": "Prioritize investments for a ledger that must not lose committed records. Which option is strongest?",
+      "best": "Require multi-AZ durable replication before acknowledging critical writes.",
+      "good": "Run regular restore drills that prove recovery within the RPO/RTO targets.",
+      "weak": "Rely on single-disk RAID myths without diversifying failure domains.",
+      "bad": "Acknowledge writes as soon as they hit an in-memory cache.",
+      "expl": "Replication before ack and restore drills matter; memory-only acks undermine durability."
+    },
+    "rank": {
+      "prompt": "Order the steps to validate a durability claim.",
+      "steps": [
+        "Define failure domains and acceptable loss probability",
+        "Map placement and acknowledgment semantics to durable media",
+        "Inject failures and attempt recovery",
+        "Document RPO evidence for stakeholders"
+      ],
+      "expl": "Define failure domains and acceptable loss probability \u2192 Map placement and acknowledgment semantics to durable media \u2192 Inject failures and attempt recovery \u2192 Document RPO evidence for stakeholders"
+    }
+  },
+  {
+    "id": "storage.access-patterns",
+    "groupId": "storage",
+    "title": "Access patterns",
+    "context": "A media service streams large video objects mostly sequentially, with rare random seeks.",
+    "single": {
+      "prompt": "Which storage optimization fits this workload best?",
+      "correct": "Favor large-block sequential throughput and prefetch-friendly layouts.",
+      "wrongs": [
+        "Tune primarily for tiny random 4K OLTP IOPS as if every read were a row lookup.",
+        "Require strong cross-continent consistency for every static video byte.",
+        "Add per-row secondary indexes over every byte of each video object."
+      ],
+      "expl": "Sequential large reads want throughput-oriented layout, not OLTP random IOPS."
+    },
+    "assumption": {
+      "prompt": "Which assumption about object storage is incorrect?",
+      "bad": "Object stores are always optimal for frequent tiny partial byte-range updates.",
+      "goods": [
+        "Immutable objects simplify CDN caching and invalidation.",
+        "Key design affects listing cost and hotspot behavior.",
+        "Metadata operations can become a bottleneck even when bytes are cheap."
+      ],
+      "expl": "Object storage is weaker for chatty partial updates than for whole-object access."
+    },
+    "multi": {
+      "prompt": "Which questions clarify whether to choose block, file, or object storage?",
+      "goods": [
+        "Are reads mostly sequential large transfers or random small I/O?",
+        "Do clients need POSIX locking and hierarchical rename semantics?",
+        "Is access primarily by opaque keys over HTTP-style APIs?"
+      ],
+      "bad": "What is the CEO\u2019s favorite color this quarter?",
+      "expl": "Access pattern and API semantics drive storage class choice."
+    },
+    "weighted": {
+      "prompt": "Choose a storage approach for append-only analytics events. Which option is strongest?",
+      "best": "Use a write-optimized sequential log or object layout suited to appends.",
+      "good": "Keep objects immutable when the CDN and analytics pipeline benefit from it.",
+      "weak": "Force a row-store OLTP design with many secondary indexes on every event field.",
+      "bad": "Rewrite entire files on every single event without batching.",
+      "expl": "Append-friendly layouts beat chatty rewrites for event streams."
+    },
+    "rank": {
+      "prompt": "Order the analysis of a new storage workload.",
+      "steps": [
+        "Characterize read/write sizes and locality",
+        "Map consistency and latency requirements",
+        "Pick a storage class and on-disk layout",
+        "Benchmark with production-like traces"
+      ],
+      "expl": "Characterize read/write sizes and locality \u2192 Map consistency and latency requirements \u2192 Pick a storage class and on-disk layout \u2192 Benchmark with production-like traces"
+    }
+  },
+  {
+    "id": "storage.replication",
+    "groupId": "storage",
+    "title": "Replication strategies",
+    "context": "Orders are written in region A with an asynchronous replica in region B used for disaster recovery.",
+    "single": {
+      "prompt": "What does choosing synchronous cross-AZ replication primarily buy you?",
+      "correct": "Stronger durability and consistency on acknowledgment, at the cost of higher write latency.",
+      "wrongs": [
+        "Always-lower write latency with no other trade-offs.",
+        "Free infinite cross-region bandwidth with zero lag.",
+        "Automatic elimination of every conflict-resolution problem forever."
+      ],
+      "expl": "Sync replication waits for remote durability, raising latency while strengthening acks."
+    },
+    "assumption": {
+      "prompt": "Which assumption about async replication is incorrect?",
+      "bad": "Async replicas never risk losing recent data on failover.",
+      "goods": [
+        "Async replicas can lag behind the primary under load or partitions.",
+        "Lag monitoring is operationally important for DR readiness.",
+        "Failover policies must consider unreplicated recent writes."
+      ],
+      "expl": "Async replication can lose writes that were not yet copied."
+    },
+    "multi": {
+      "prompt": "Which settings matter when configuring cross-region replicas?",
+      "goods": [
+        "Whether replication is synchronous or asynchronous",
+        "Failover criteria and maximum acceptable lag",
+        "Encryption of replication traffic in transit"
+      ],
+      "bad": "Desktop wallpaper on the bastion used for SSH",
+      "expl": "Mode, failover policy, and encryption matter for cross-region replication."
+    },
+    "weighted": {
+      "prompt": "You fail over blindly to the async replica. Which risk should weigh most?",
+      "best": "Serving stale data or losing recent writes that never reached the replica.",
+      "good": "Longer cold-cache warmup after traffic shifts regions.",
+      "weak": "Different font rendering in an admin UI.",
+      "bad": "Assuming async replication guarantees zero RPO by definition.",
+      "expl": "Blind failover onto a lagging async replica can lose user-visible writes."
+    },
+    "rank": {
+      "prompt": "Order a safe planned failover that uses replication.",
+      "steps": [
+        "Stop or drain writes on the primary",
+        "Confirm the replica has caught up within policy",
+        "Promote the replica and redirect clients",
+        "Validate data integrity and keep monitoring lag and errors"
+      ],
+      "expl": "Stop or drain writes on the primary \u2192 Confirm the replica has caught up within policy \u2192 Promote the replica and redirect clients \u2192 Validate data integrity and keep monitoring lag and errors"
+    }
+  },
+  {
+    "id": "caching.placement",
+    "groupId": "caching",
+    "title": "Cache placement",
+    "context": "Product pages are expensive to render and mostly identical for anonymous users, but personalized carts must stay private.",
+    "single": {
+      "prompt": "Where should you place a cache for anonymous product HTML first?",
+      "correct": "At a CDN or edge layer with cache keys that exclude private cookies and cart data.",
+      "wrongs": [
+        "In a shared edge cache keyed only on URL while still embedding another user\u2019s cart HTML.",
+        "Only inside each browser with no shared layer, even for fully public pages.",
+        "Directly in the primary OLTP database buffer pool as the sole cache strategy."
+      ],
+      "expl": "Cache shared public content near users; keep private personalized data out of shared keys."
+    },
+    "assumption": {
+      "prompt": "Which assumption about multi-layer caching is incorrect?",
+      "bad": "Caching every layer with identical keys always improves correctness.",
+      "goods": [
+        "Hit ratio and invalidation complexity should justify each added layer.",
+        "TTLs must match how often the underlying data changes.",
+        "Authorization decisions need careful TTL and key design if cached at all."
+      ],
+      "expl": "Same keys at every layer can serve private or stale data incorrectly."
+    },
+    "multi": {
+      "prompt": "Which signals help evaluate cache placement?",
+      "goods": [
+        "Hit ratio by layer under realistic traffic",
+        "Clarity of the invalidation path when data changes",
+        "Whether TTLs match freshness requirements"
+      ],
+      "bad": "Using a new random cache key on every single request",
+      "expl": "Hit ratio, invalidation clarity, and TTL fitness matter; random keys defeat reuse."
+    },
+    "weighted": {
+      "prompt": "Stakeholders want faster anonymous browsing. Which choice is strongest?",
+      "best": "Cache stable, expensive public read results near callers with privacy-safe keys.",
+      "good": "Use the CDN aggressively for public static assets.",
+      "weak": "Casually cache highly personalized private pages at a shared edge.",
+      "bad": "Skip invalidation design because the UI feels fast in staging.",
+      "expl": "Shared public caches help; private pages and missing invalidation create risk."
+    },
+    "rank": {
+      "prompt": "Order the steps to introduce a new cache layer safely.",
+      "steps": [
+        "Identify expensive recomputation that is safe to reuse",
+        "Pick the narrowest useful cache layer",
+        "Design keys and TTLs that preserve privacy and freshness",
+        "Measure hit ratio and correctness after rollout"
+      ],
+      "expl": "Identify expensive recomputation that is safe to reuse \u2192 Pick the narrowest useful cache layer \u2192 Design keys and TTLs that preserve privacy and freshness \u2192 Measure hit ratio and correctness after rollout"
+    }
+  },
+  {
+    "id": "caching.invalidation",
+    "groupId": "caching",
+    "title": "Invalidation",
+    "context": "Catalog prices change a few times per day; showing yesterday\u2019s price at checkout is unacceptable.",
+    "single": {
+      "prompt": "Which invalidation approach best fits mutable price data?",
+      "correct": "Combine finite TTLs with explicit purge or versioned keys when prices change.",
+      "wrongs": [
+        "Set infinite TTL with no purge path because the homepage still loads quickly.",
+        "Restart every laptop nightly instead of invalidating cache entries.",
+        "Change CSS variables in the storefront theme to force data freshness."
+      ],
+      "expl": "Mutable sensitive data needs TTL plus a deliberate invalidation path."
+    },
+    "assumption": {
+      "prompt": "Which assumption about invalidation is incorrect?",
+      "bad": "Infinite TTL with no purge path is fine whenever pages feel fast.",
+      "goods": [
+        "Write-through and write-back policies change how quickly caches see updates.",
+        "Versioned keys can avoid serving stale objects after breaking changes.",
+        "Stale-read incidents should be instrumented like other production defects."
+      ],
+      "expl": "UI speed does not excuse forever-stale prices."
+    },
+    "multi": {
+      "prompt": "Which practices belong in an invalidation design?",
+      "goods": [
+        "Choosing TTL versus explicit purge for each data class",
+        "Deciding write-through versus write-back where applicable",
+        "Using versioned keys when content identity changes"
+      ],
+      "bad": "Deleting unrelated application logs to \u201crefresh\u201d caches",
+      "expl": "TTL/purge policy, write path, and versioning matter; log deletion does not."
+    },
+    "weighted": {
+      "prompt": "You must stop serving stale checkout prices. Which option is strongest?",
+      "best": "Pair TTLs with explicit invalidation for mutable price data.",
+      "good": "Version keys when content schema or identity breaks.",
+      "weak": "Rely only on hope that nobody notices stale values.",
+      "bad": "Serve forever-stale sensitive prices from a shared cache.",
+      "expl": "Explicit invalidation for mutable prices beats hope or infinite TTLs."
+    },
+    "rank": {
+      "prompt": "Order the work to fix stale-price incidents.",
+      "steps": [
+        "State freshness requirements with the business",
+        "Choose TTL and/or explicit invalidation mechanisms",
+        "Instrument stale-read incidents in production",
+        "Tune after measuring real stale-read rates"
+      ],
+      "expl": "State freshness requirements with the business \u2192 Choose TTL and/or explicit invalidation mechanisms \u2192 Instrument stale-read incidents in production \u2192 Tune after measuring real stale-read rates"
+    }
+  },
+  {
+    "id": "caching.stampede",
+    "groupId": "caching",
+    "title": "Stampede & thundering herd",
+    "context": "A popular cache key expires and hundreds of app instances miss at once, stampeding the origin.",
+    "single": {
+      "prompt": "What is the primary goal of stampede control?",
+      "correct": "Limit concurrent origin recomputation for the same key on a miss.",
+      "wrongs": [
+        "Maximize concurrent cache fillers so every instance rebuilds the value independently.",
+        "Disable the cache entirely whenever traffic is high.",
+        "Synchronize every key\u2019s TTL to the same absolute timestamp."
+      ],
+      "expl": "Stampede control coalesces or limits concurrent recomputation on misses."
+    },
+    "assumption": {
+      "prompt": "Which assumption about miss handling is incorrect?",
+      "bad": "More concurrent cache fillers always make misses faster and safer for the origin.",
+      "goods": [
+        "Singleflight or locking can collapse duplicate miss work.",
+        "Soft TTL refresh can rebuild values before hard expiry.",
+        "Origin concurrency caps protect databases during miss storms."
+      ],
+      "expl": "Unbounded concurrent fillers often create origin overload."
+    },
+    "multi": {
+      "prompt": "Which techniques help prevent thundering herds?",
+      "goods": [
+        "Request coalescing / singleflight on a miss",
+        "Jittered TTLs so keys do not expire together",
+        "Hard caps on concurrent origin recomputation"
+      ],
+      "bad": "Infinite synchronized retries with no jitter after every miss",
+      "expl": "Coalescing, jitter, and concurrency caps help; synchronized retries worsen herds."
+    },
+    "weighted": {
+      "prompt": "Under a miss storm, which choice is strongest?",
+      "best": "Coalesce concurrent misses for one key so only one filler hits origin.",
+      "good": "Jitter expirations to desynchronize rebuilds.",
+      "weak": "Let every instance hit the origin at once for \u201cparallelism.\u201d",
+      "bad": "Synchronize TTLs so all popular keys expire in the same instant.",
+      "expl": "Coalescing and jitter protect origin; synchronized expiry creates storms."
+    },
+    "rank": {
+      "prompt": "Order the steps to harden against cache stampedes.",
+      "steps": [
+        "Detect synchronized expiry patterns in metrics",
+        "Add request coalescing for hot keys",
+        "Add jittered TTLs",
+        "Load test miss storms before the next peak"
+      ],
+      "expl": "Detect synchronized expiry patterns in metrics \u2192 Add request coalescing for hot keys \u2192 Add jittered TTLs \u2192 Load test miss storms before the next peak"
+    }
+  },
+  {
+    "id": "databases.indexing",
+    "groupId": "databases",
+    "title": "Indexing",
+    "context": "A checkout query filters orders by customer_id and created_at; p95 jumped after traffic grew.",
+    "single": {
+      "prompt": "Which indexing change is most likely to help that query?",
+      "correct": "Add a composite index matching the filter and sort columns used by the hot query.",
+      "wrongs": [
+        "Create a separate index on every column in the table \u201cjust in case.\u201d",
+        "Drop the primary key so the planner has fewer options.",
+        "Replace all indexes with a full table scan hint in application code."
+      ],
+      "expl": "Hot filters need selective indexes that match the query shape."
+    },
+    "assumption": {
+      "prompt": "Which assumption about secondary indexes is incorrect?",
+      "bad": "Adding every possible secondary index only helps and never hurts writes.",
+      "goods": [
+        "Indexes speed targeted lookups at write and storage cost.",
+        "Low-selectivity columns often make poor standalone indexes.",
+        "Unused indexes still cost maintenance on every write."
+      ],
+      "expl": "Indexes trade write/storage cost for read speed; excess indexes hurt writes."
+    },
+    "multi": {
+      "prompt": "Which inputs should guide an indexing decision?",
+      "goods": [
+        "The predicates and sort order of slow queries",
+        "Write amplification and storage cost of each new index",
+        "EXPLAIN plans showing sequential scans vs index use"
+      ],
+      "bad": "Whether the table name sounds poetic",
+      "expl": "Query shape, write cost, and plans matter; naming aesthetics do not."
+    },
+    "weighted": {
+      "prompt": "You can add one index this week. Which choice is strongest?",
+      "best": "Index high-selectivity filters used in the hottest production queries.",
+      "good": "Cover frequent projections when EXPLAIN shows large heap fetches.",
+      "weak": "Index a low-selectivity boolean flag used in almost no queries.",
+      "bad": "Never review unused indexes after they are created.",
+      "expl": "Target hot selective filters; blind low-selectivity indexes waste write capacity."
+    },
+    "rank": {
+      "prompt": "Order the steps to improve a slow query with indexing.",
+      "steps": [
+        "Capture the slow query text and frequency",
+        "Inspect plans and column selectivity",
+        "Add or adjust indexes that match the access path",
+        "Measure read gain against write and storage cost"
+      ],
+      "expl": "Capture the slow query text and frequency \u2192 Inspect plans and column selectivity \u2192 Add or adjust indexes that match the access path \u2192 Measure read gain against write and storage cost"
+    }
+  },
+  {
+    "id": "databases.transactions",
+    "groupId": "databases",
+    "title": "Transactions",
+    "context": "A payment must debit a wallet and create a ledger entry atomically, while other services call out over HTTP.",
+    "single": {
+      "prompt": "How should you bound the database transaction?",
+      "correct": "Keep the transaction short around the local invariants; do not hold DB locks during remote HTTP calls.",
+      "wrongs": [
+        "Open one transaction for the entire user session including UI waits.",
+        "Skip transactions entirely because HTTP is eventually consistent anyway.",
+        "Hold row locks while waiting on multiple external payment providers."
+      ],
+      "expl": "Transactions should cover local atomic units without spanning slow remote I/O."
+    },
+    "assumption": {
+      "prompt": "Which assumption about transactions is incorrect?",
+      "bad": "Serializing the entire user session in one DB transaction is always best.",
+      "goods": [
+        "Isolation level should match the anomalies you must prevent.",
+        "Idempotent retries help when transient failures abort work.",
+        "Long lock holds increase contention and deadlock risk."
+      ],
+      "expl": "Session-long transactions inflate lock duration and contention."
+    },
+    "multi": {
+      "prompt": "Which practices keep transactional money flows safe under concurrency?",
+      "goods": [
+        "Define the atomic business invariants clearly",
+        "Choose isolation levels deliberately for those invariants",
+        "Test concurrent interleavings that could double-spend"
+      ],
+      "bad": "Pick isolation based on the ORM logo color",
+      "expl": "Invariants, isolation, and concurrency tests matter; branding does not."
+    },
+    "weighted": {
+      "prompt": "Retries after a payment timeout are failing oddly. Which choice is strongest?",
+      "best": "Keep transactions short around invariants and use idempotency keys for retries.",
+      "good": "Document which operations are safe to retry after timeouts.",
+      "weak": "Hold locks while calling remote HTTP \u201cto be safe.\u201d",
+      "bad": "Ignore isolation anomalies in money-moving code paths.",
+      "expl": "Short transactions plus idempotency beat lock-holding remote calls."
+    },
+    "rank": {
+      "prompt": "Order the design of a transactional payment write path.",
+      "steps": [
+        "Define atomic business invariants",
+        "Keep transactions short around those writes",
+        "Choose isolation deliberately",
+        "Test concurrent interleavings and retries"
+      ],
+      "expl": "Define atomic business invariants \u2192 Keep transactions short around those writes \u2192 Choose isolation deliberately \u2192 Test concurrent interleavings and retries"
+    }
+  },
+  {
+    "id": "databases.sharding",
+    "groupId": "databases",
+    "title": "Sharding",
+    "context": "A social app\u2019s single primary is CPU-bound; most queries are per-user timelines with occasional global admin reports.",
+    "single": {
+      "prompt": "What should a good shard key optimize for here?",
+      "correct": "Spread load evenly while keeping a user\u2019s timeline queries local to one shard.",
+      "wrongs": [
+        "Pick any random UUID so cross-shard joins become free automatically.",
+        "Put every celebrity account on the same hot shard for easier debugging.",
+        "Shard only because the architecture diagram looks more impressive."
+      ],
+      "expl": "Shard keys should balance load and preserve locality for common queries."
+    },
+    "assumption": {
+      "prompt": "Which assumption about sharding is incorrect?",
+      "bad": "Any random UUID shard key automatically fixes hot partitions and cross-shard joins.",
+      "goods": [
+        "Hot keys can still overload a shard even with high cardinality IDs.",
+        "Cross-shard queries and transactions are more expensive than local ones.",
+        "Resharding has operational cost and should be planned early."
+      ],
+      "expl": "Random keys do not eliminate hotspots or make cross-shard work free."
+    },
+    "multi": {
+      "prompt": "Which signals indicate sharding is needed or mis-tuned?",
+      "goods": [
+        "Partition key cardinality and access skew",
+        "Hot key detection under production load",
+        "Rate of cross-shard queries and transactions"
+      ],
+      "bad": "Whether the on-call engineer likes distributed systems buzzwords",
+      "expl": "Skew, hot keys, and cross-shard rates guide sharding; hype does not."
+    },
+    "weighted": {
+      "prompt": "Leadership wants to shard \u201cfor scale\u201d this sprint. Which choice is strongest?",
+      "best": "Pick keys that balance load and locality based on measured skew.",
+      "good": "Monitor hot partitions after any partitioning change.",
+      "weak": "Shard prematurely without evidence of a scaling bottleneck.",
+      "bad": "Assume cross-shard joins are free once UUIDs are involved.",
+      "expl": "Evidence-driven keys beat premature sharding and free-join myths."
+    },
+    "rank": {
+      "prompt": "Order the steps to introduce sharding responsibly.",
+      "steps": [
+        "Measure skew, growth, and query locality",
+        "Choose a key with balanced access and local queries",
+        "Plan resharding and operational runbooks",
+        "Limit and monitor cross-shard transactions"
+      ],
+      "expl": "Measure skew, growth, and query locality \u2192 Choose a key with balanced access and local queries \u2192 Plan resharding and operational runbooks \u2192 Limit and monitor cross-shard transactions"
+    }
+  },
+  {
+    "id": "load-balancing.algorithms",
+    "groupId": "load-balancing",
+    "title": "Balancing algorithms",
+    "context": "Some API requests finish in 5ms; others hold a connection for 30s while generating reports.",
+    "single": {
+      "prompt": "Which load-balancing algorithm fits this variance best?",
+      "correct": "Least-connections (or similar), so long reports do not pile onto the same busy node.",
+      "wrongs": [
+        "Strict round-robin alone, assuming every request costs the same.",
+        "Random sticky sessions with no expiry and no health awareness.",
+        "Always send everything to the first healthy backend alphabetically."
+      ],
+      "expl": "High cost variance favors least-conn over naive round-robin."
+    },
+    "assumption": {
+      "prompt": "Which assumption about round-robin is incorrect?",
+      "bad": "Round-robin is always optimal regardless of request cost variance.",
+      "goods": [
+        "Consistent hashing helps cache-friendly affinity for key-based workloads.",
+        "Sticky sessions trade imbalance risk for session locality.",
+        "Health-aware removal should influence where new connections go."
+      ],
+      "expl": "Equal request counts do not equal equal load when costs vary."
+    },
+    "multi": {
+      "prompt": "Which factors should drive algorithm choice?",
+      "goods": [
+        "Variance in request CPU or latency cost",
+        "Whether clients need session affinity",
+        "Whether consistent hashing would help cache locality"
+      ],
+      "bad": "Which vendor logo looks best on the slide",
+      "expl": "Cost variance, affinity, and hashing needs matter; logos do not."
+    },
+    "weighted": {
+      "prompt": "One backend is much slower than the others. Which choice is strongest?",
+      "best": "Prefer least-connections and remove known-sick nodes from the pool.",
+      "good": "Use consistent hashing when cache affinity outweighs perfect balance.",
+      "weak": "Force stickiness for every anonymous request without need.",
+      "bad": "Keep sending traffic to backends that fail health checks.",
+      "expl": "Health-aware least-conn protects capacity; blind stickiness and sick nodes hurt."
+    },
+    "rank": {
+      "prompt": "Order the steps to pick a balancing algorithm.",
+      "steps": [
+        "Profile request cost distribution across backends",
+        "Choose round-robin, least-conn, or hashing accordingly",
+        "Add health-aware removal of bad nodes",
+        "Verify behavior under uneven backends"
+      ],
+      "expl": "Profile request cost distribution across backends \u2192 Choose round-robin, least-conn, or hashing accordingly \u2192 Add health-aware removal of bad nodes \u2192 Verify behavior under uneven backends"
+    }
+  },
+  {
+    "id": "load-balancing.l4-l7",
+    "groupId": "load-balancing",
+    "title": "L4 vs L7",
+    "context": "You need to route `/api/billing/*` to a different service pool than `/api/search/*`, with TLS from clients.",
+    "single": {
+      "prompt": "Which balancer layer is required for that routing?",
+      "correct": "Layer 7 (HTTP-aware) routing after TLS is terminated somewhere you control.",
+      "wrongs": [
+        "Layer 4 only, reading encrypted HTTP paths without any TLS termination.",
+        "DNS round-robin alone with no request-aware proxy.",
+        "A pure TCP pass-through that never inspects HTTP metadata."
+      ],
+      "expl": "Path-based routing needs L7 visibility, which requires TLS termination somewhere."
+    },
+    "assumption": {
+      "prompt": "Which assumption about L4 balancers is incorrect?",
+      "bad": "L4 balancers can always read HTTP paths without TLS termination somewhere.",
+      "goods": [
+        "L4 can distribute TCP connections efficiently without parsing HTTP.",
+        "L7 can route on headers, paths, and methods after decrypting TLS.",
+        "TLS termination placement is a trust-boundary decision."
+      ],
+      "expl": "Encrypted paths are not visible to L4 without termination or TLS inspection."
+    },
+    "multi": {
+      "prompt": "Which questions decide L4 vs L7?",
+      "goods": [
+        "Do you need path- or header-based routing?",
+        "Where should TLS terminate for your threat model?",
+        "Are you load-balancing non-HTTP protocols as raw TCP?"
+      ],
+      "bad": "What color is the balancer chassis LED?",
+      "expl": "Routing attributes, TLS placement, and protocol type decide; LED color does not."
+    },
+    "weighted": {
+      "prompt": "You only need to scale a fleet of identical TCP services. Which choice is strongest?",
+      "best": "Use L7 when routing needs HTTP metadata; otherwise L4 is often enough.",
+      "good": "Use L4 for simple TCP scale-out with health checks.",
+      "weak": "Terminate TLS on every app instance without a clear reason.",
+      "bad": "Expose raw backends to the internet without health checks.",
+      "expl": "Match layer to routing needs; avoid unnecessary TLS sprawl and unhealthy backends."
+    },
+    "rank": {
+      "prompt": "Order the decisions for choosing L4 vs L7.",
+      "steps": [
+        "List the routing attributes you actually need",
+        "Decide where TLS terminates",
+        "Choose L4 or L7 based on those needs",
+        "Test failure and connection-drain behavior"
+      ],
+      "expl": "List the routing attributes you actually need \u2192 Decide where TLS terminates \u2192 Choose L4 or L7 based on those needs \u2192 Test failure and connection-drain behavior"
+    }
+  },
+  {
+    "id": "load-balancing.health-checks",
+    "groupId": "load-balancing",
+    "title": "Health checks",
+    "context": "Instances accept TCP while still warming caches and before dependent databases are reachable.",
+    "single": {
+      "prompt": "What should a good readiness check verify?",
+      "correct": "That the instance can serve traffic, including critical dependency readiness\u2014not only that a process listens.",
+      "wrongs": [
+        "Only that a TCP accept succeeds, even if every query would fail.",
+        "That the deploy laptop still has free disk space.",
+        "That a hardcoded handler always returns HTTP 200."
+      ],
+      "expl": "Readiness should reflect ability to serve; process liveness alone is insufficient."
+    },
+    "assumption": {
+      "prompt": "Which assumption about health checks is incorrect?",
+      "bad": "A process that accepts TCP is always safe to receive full production traffic.",
+      "goods": [
+        "Liveness and readiness probe different failure modes.",
+        "Graceful drain reduces errors during deploys.",
+        "Fail-open vs fail-closed policies change outage behavior."
+      ],
+      "expl": "Accepting TCP does not mean dependencies are ready."
+    },
+    "multi": {
+      "prompt": "Which practices belong in production health design?",
+      "goods": [
+        "Separate shallow liveness from deeper readiness checks",
+        "Gracefully drain connections before shutdown",
+        "Choose fail-open vs fail-closed intentionally"
+      ],
+      "bad": "Health endpoints that always return 200 regardless of state",
+      "expl": "Accurate probes and drain matter; always-200 stubs hide failures."
+    },
+    "weighted": {
+      "prompt": "During deploys, users see mid-request failures. Which choice is strongest?",
+      "best": "Separate liveness from readiness and drain connections before shutdown.",
+      "good": "Give new instances a warmup grace period before full traffic.",
+      "weak": "Ship always-200 health stubs to make green dashboards.",
+      "bad": "Hard-kill all connections mid-request on every deploy.",
+      "expl": "Readiness plus drain protects users; fake health and hard kills do not."
+    },
+    "rank": {
+      "prompt": "Order the steps to harden health checks for deploys.",
+      "steps": [
+        "Define readiness versus liveness clearly",
+        "Implement accurate health signals for dependencies",
+        "Configure graceful drain on shutdown",
+        "Test deploy and failure cases in staging"
+      ],
+      "expl": "Define readiness versus liveness clearly \u2192 Implement accurate health signals for dependencies \u2192 Configure graceful drain on shutdown \u2192 Test deploy and failure cases in staging"
+    }
+  },
+  {
+    "id": "scalability.horizontal",
+    "groupId": "scalability",
+    "title": "Horizontal scaling",
+    "context": "A monolithic API keeps session state only in local memory; adding instances randomly logs users out.",
+    "single": {
+      "prompt": "What must change before horizontal scale-out works cleanly?",
+      "correct": "Move shared state out of instance memory (or use sticky routing deliberately) so any healthy instance can serve a request.",
+      "wrongs": [
+        "Buy larger single-instance vertical hardware forever as the only strategy.",
+        "Store session secrets in client URLs without HTTPS.",
+        "Disable load balancing so users pin themselves manually somehow."
+      ],
+      "expl": "Horizontal scale needs shared-nothing or externalized shared state."
+    },
+    "assumption": {
+      "prompt": "Which assumption about horizontal scaling is incorrect?",
+      "bad": "Adding instances always linear-scales a system with heavy in-memory sticky state and no shared store.",
+      "goods": [
+        "Stateless app tiers scale out more easily behind a load balancer.",
+        "Shared datastores can become the next bottleneck after app scale-out.",
+        "Idempotent handlers make retries across instances safer."
+      ],
+      "expl": "In-memory-only state breaks naive scale-out."
+    },
+    "multi": {
+      "prompt": "Which designs support horizontal scaling of the app tier?",
+      "goods": [
+        "Keeping app instances effectively stateless",
+        "Externalizing sessions and caches to shared stores",
+        "Making handlers safe to retry across instances"
+      ],
+      "bad": "Relying on a single process\u2019s local memory as the only session source",
+      "expl": "Statelessness, shared stores, and retry safety enable scale-out."
+    },
+    "weighted": {
+      "prompt": "Traffic is 5\u00d7 overnight. Which choice is strongest?",
+      "best": "Scale out a shared-nothing app tier after externalizing session state.",
+      "good": "Add capacity behind the balancer once instances are interchangeable.",
+      "weak": "Keep growing one giant vertical box as the long-term plan.",
+      "bad": "Store unreplicated critical state only in one instance\u2019s RAM.",
+      "expl": "Interchangeable instances beat vertical-only or RAM-only state."
+    },
+    "rank": {
+      "prompt": "Order the steps to make an app horizontally scalable.",
+      "steps": [
+        "Identify in-memory state that breaks multi-instance serving",
+        "Externalize or eliminate that state",
+        "Put interchangeable instances behind a load balancer",
+        "Load test scale-out and watch the next bottleneck"
+      ],
+      "expl": "Identify in-memory state that breaks multi-instance serving \u2192 Externalize or eliminate that state \u2192 Put interchangeable instances behind a load balancer \u2192 Load test scale-out and watch the next bottleneck"
+    }
+  },
+  {
+    "id": "scalability.bottlenecks",
+    "groupId": "scalability",
+    "title": "Bottleneck analysis",
+    "context": "CPU on API pods is idle, but p99 climbs and a single Redis shard shows saturated CPU and queue depth.",
+    "single": {
+      "prompt": "Where is the limiting resource in this picture?",
+      "correct": "The saturated Redis shard\u2014the dependency on the critical path\u2014not the idle API CPU.",
+      "wrongs": [
+        "The idle API CPU, because dashboards show green headroom there.",
+        "The CSS minify step in CI, because builds feel slow.",
+        "The office Wi-Fi used by one remote engineer."
+      ],
+      "expl": "Bottlenecks are the saturated resource on the critical path."
+    },
+    "assumption": {
+      "prompt": "Which assumption about scaling is incorrect?",
+      "bad": "Scaling the idle tier always fixes latency caused by a saturated dependency.",
+      "goods": [
+        "Queue depth and saturation metrics locate limiting resources.",
+        "Amdahl-like limits appear when one shared resource caps progress.",
+        "Fixing the true bottleneck may move pressure to the next resource."
+      ],
+      "expl": "Scaling a non-bottleneck does not remove the limiting resource."
+    },
+    "multi": {
+      "prompt": "Which signals help find the bottleneck under load?",
+      "goods": [
+        "Saturation and queue depth on suspected resources",
+        "Latency percentiles tied to specific dependencies",
+        "Whether throughput stops rising as you add app replicas"
+      ],
+      "bad": "How stylish the architecture diagram looks",
+      "expl": "Saturation, dependency latency, and scale curves matter; aesthetics do not."
+    },
+    "weighted": {
+      "prompt": "Leadership wants to double API replicas immediately. Which choice is strongest?",
+      "best": "Confirm the limiting resource with saturation metrics before adding copies of an idle tier.",
+      "good": "Instrument the critical path end-to-end before changing capacity.",
+      "weak": "Scale every tier equally without measuring.",
+      "bad": "Ignore Redis saturation because API CPU looks fine.",
+      "expl": "Measure the real limiter first; copying idle capacity wastes money."
+    },
+    "rank": {
+      "prompt": "Order bottleneck analysis under rising latency.",
+      "steps": [
+        "Verify load and success rate context",
+        "Find saturated resources on the critical path",
+        "Apply a fix aimed at that limiter",
+        "Remeasure and identify the next bottleneck"
+      ],
+      "expl": "Verify load and success rate context \u2192 Find saturated resources on the critical path \u2192 Apply a fix aimed at that limiter \u2192 Remeasure and identify the next bottleneck"
+    }
+  },
+  {
+    "id": "scalability.backpressure",
+    "groupId": "scalability",
+    "title": "Backpressure",
+    "context": "A spike floods a worker queue; consumers fall behind and retries multiply until memory and latency explode.",
+    "single": {
+      "prompt": "What is the purpose of backpressure in this situation?",
+      "correct": "Slow, shed, or reject incoming work so overloaded components stop accepting unbounded load.",
+      "wrongs": [
+        "Buffer infinitely so producers never see errors.",
+        "Disable timeouts so work waits forever quietly.",
+        "Hide overload by returning success without doing the work."
+      ],
+      "expl": "Backpressure protects the system by bounding accepted work under overload."
+    },
+    "assumption": {
+      "prompt": "Which assumption about overload is incorrect?",
+      "bad": "Unbounded queues with infinite retries will always catch up without harming latency.",
+      "goods": [
+        "Load shedding can preserve a useful fraction of traffic.",
+        "Bounded queues make overload visible sooner.",
+        "Retry storms can amplify load during incidents."
+      ],
+      "expl": "Unbounded queues and retries often deepen overload."
+    },
+    "multi": {
+      "prompt": "Which techniques apply backpressure effectively?",
+      "goods": [
+        "Bounded queues with clear overflow behavior",
+        "Load shedding or rate limiting at the edge",
+        "Failing fast with explicit errors clients can honor"
+      ],
+      "bad": "Silent success responses that drop work on the floor",
+      "expl": "Bounds, shedding, and explicit failures help; silent drops confuse clients."
+    },
+    "weighted": {
+      "prompt": "The queue depth is climbing without bound. Which choice is strongest?",
+      "best": "Bound the queue and shed or reject excess work with clear errors.",
+      "good": "Apply admission control at the edge during overload.",
+      "weak": "Grow the queue forever and hope consumers catch up.",
+      "bad": "Retry every failure immediately with no jitter or limit.",
+      "expl": "Bounded admission beats infinite buffering and retry storms."
+    },
+    "rank": {
+      "prompt": "Order the response to a growing overload.",
+      "steps": [
+        "Detect rising queue depth and latency",
+        "Enable shedding or admission control",
+        "Protect dependencies with timeouts and concurrency caps",
+        "Tune limits after the incident with better capacity planning"
+      ],
+      "expl": "Detect rising queue depth and latency \u2192 Enable shedding or admission control \u2192 Protect dependencies with timeouts and concurrency caps \u2192 Tune limits after the incident with better capacity planning"
+    }
+  },
+  {
+    "id": "reliability.redundancy",
+    "groupId": "reliability",
+    "title": "Redundancy",
+    "context": "A critical API runs three replicas in one availability zone; a zone outage takes the product offline.",
+    "single": {
+      "prompt": "What does useful redundancy require here?",
+      "correct": "Spare capacity in independent failure domains (for example multiple AZs), not just extra processes in one zone.",
+      "wrongs": [
+        "Running three processes on the same host and calling it multi-AZ.",
+        "A single large instance because bigger boxes never fail.",
+        "Disabling health checks so failed replicas keep receiving traffic."
+      ],
+      "expl": "Redundancy only helps when replicas survive independent failures."
+    },
+    "assumption": {
+      "prompt": "Which assumption about redundancy is incorrect?",
+      "bad": "N+1 replicas in one rack fully protect against rack and AZ failures.",
+      "goods": [
+        "Blast radius shrinks when failure domains are diversified.",
+        "Capacity must cover peak load after losing a domain.",
+        "Correlated failures can still defeat poorly placed replicas."
+      ],
+      "expl": "Same-rack replicas share correlated failure modes."
+    },
+    "multi": {
+      "prompt": "Which designs improve redundancy for a critical API?",
+      "goods": [
+        "Place replicas across multiple AZs or regions as needed",
+        "Size capacity for N+1 (or better) after a domain loss",
+        "Limit blast radius with isolation boundaries"
+      ],
+      "bad": "Colocate every replica on one hypervisor \u201cfor simplicity\u201d",
+      "expl": "Domain diversity and spare capacity matter; single-host colocation does not."
+    },
+    "weighted": {
+      "prompt": "Finance wants five-nines talk. Which choice is strongest?",
+      "best": "Diversify failure domains and keep spare capacity for domain loss.",
+      "good": "Reduce blast radius so one fault cannot take all traffic.",
+      "weak": "Add replicas only inside the same AZ without measuring correlated risk.",
+      "bad": "Assume hardware never fails if you buy the premium SKU.",
+      "expl": "Independent domains plus spare capacity beat same-AZ replica counts."
+    },
+    "rank": {
+      "prompt": "Order the steps to improve redundancy.",
+      "steps": [
+        "Map current failure domains and single points of failure",
+        "Place spare capacity in independent domains",
+        "Verify capacity after simulated domain loss",
+        "Document blast-radius limits for stakeholders"
+      ],
+      "expl": "Map current failure domains and single points of failure \u2192 Place spare capacity in independent domains \u2192 Verify capacity after simulated domain loss \u2192 Document blast-radius limits for stakeholders"
+    }
+  },
+  {
+    "id": "reliability.retry-timeout",
+    "groupId": "reliability",
+    "title": "Retries & timeouts",
+    "context": "A flaky dependency times out; clients retry aggressively and turn a small outage into a site-wide retry storm.",
+    "single": {
+      "prompt": "Which retry policy is safest by default?",
+      "correct": "Bounded retries with jittered backoff, only on idempotent operations, plus sensible timeouts.",
+      "wrongs": [
+        "Infinite immediate retries on every error including non-idempotent POSTs.",
+        "No timeouts so requests wait forever \u201cto be resilient.\u201d",
+        "Retry storms synchronized across all clients at the same instant."
+      ],
+      "expl": "Bounded, jittered, idempotent retries prevent amplification."
+    },
+    "assumption": {
+      "prompt": "Which assumption about retries is incorrect?",
+      "bad": "Retrying non-idempotent charges without idempotency keys is always safe.",
+      "goods": [
+        "Timeouts bound how long callers wait on a sick dependency.",
+        "Jitter reduces synchronized retry spikes.",
+        "Circuit breakers can stop sending traffic to a failing dependency."
+      ],
+      "expl": "Non-idempotent retries can double-charge or duplicate side effects."
+    },
+    "multi": {
+      "prompt": "Which controls belong in a production retry design?",
+      "goods": [
+        "Explicit timeouts on outbound calls",
+        "Idempotency keys for unsafe-to-duplicate operations",
+        "Jittered backoff with a maximum attempt count"
+      ],
+      "bad": "Retry forever with zero delay on every 500",
+      "expl": "Timeouts, idempotency, and bounded backoff help; infinite tight retries do not."
+    },
+    "weighted": {
+      "prompt": "Error rates spike on a dependency. Which choice is strongest?",
+      "best": "Fail fast with timeouts and bounded jittered retries only where safe.",
+      "good": "Trip a circuit breaker when error rates exceed a threshold.",
+      "weak": "Remove timeouts so users wait through the entire outage.",
+      "bad": "Synchronize global retries to hammer the dependency together.",
+      "expl": "Timeouts and bounded retries contain damage; infinite sync retries amplify it."
+    },
+    "rank": {
+      "prompt": "Order the hardening of client retry behavior.",
+      "steps": [
+        "Classify which operations are idempotent",
+        "Set timeouts and max attempts with jitter",
+        "Add circuit breaking for sustained failures",
+        "Load test failure modes to confirm no retry storm"
+      ],
+      "expl": "Classify which operations are idempotent \u2192 Set timeouts and max attempts with jitter \u2192 Add circuit breaking for sustained failures \u2192 Load test failure modes to confirm no retry storm"
+    }
+  },
+  {
+    "id": "reliability.disaster-recovery",
+    "groupId": "reliability",
+    "title": "Disaster recovery",
+    "context": "Leadership asks whether the company can survive losing an entire region; nobody has tested restores this year.",
+    "single": {
+      "prompt": "What do RPO and RTO specify?",
+      "correct": "RPO is how much data loss is acceptable; RTO is how quickly service must return.",
+      "wrongs": [
+        "RPO is CPU headroom; RTO is marketing launch date.",
+        "RPO and RTO are interchangeable names for uptime percentage.",
+        "RPO is the number of replicas; RTO is the shard count."
+      ],
+      "expl": "RPO bounds data loss; RTO bounds downtime."
+    },
+    "assumption": {
+      "prompt": "Which assumption about DR is incorrect?",
+      "bad": "Untested backups are known to restore within the stated RTO.",
+      "goods": [
+        "Failover runbooks should be rehearsed periodically.",
+        "Async replication implies a non-zero RPO risk.",
+        "DR targets should be set with the business, not invented by ops alone."
+      ],
+      "expl": "Untested backups are not proven restores."
+    },
+    "multi": {
+      "prompt": "Which activities make DR real rather than aspirational?",
+      "goods": [
+        "Define RPO/RTO with business stakeholders",
+        "Rehearse failover and restore drills",
+        "Measure actual recovery against the targets"
+      ],
+      "bad": "Write RPO/RTO on a slide and never practice",
+      "expl": "Agreed targets plus drills and measurement make DR credible."
+    },
+    "weighted": {
+      "prompt": "A region fails tonight. Which preparation should weigh most?",
+      "best": "Proven restore/failover drills that meet agreed RPO/RTO.",
+      "good": "Clear runbooks naming who decides to fail over.",
+      "weak": "Aspirational five-nines slides with no restore evidence.",
+      "bad": "Backups that have never been restored successfully.",
+      "expl": "Practiced recovery beats untested backups and slideware."
+    },
+    "rank": {
+      "prompt": "Order building a credible DR capability.",
+      "steps": [
+        "Agree RPO and RTO with the business",
+        "Implement backups/replication that can meet them",
+        "Run restore and failover drills",
+        "Publish measured recovery evidence and gaps"
+      ],
+      "expl": "Agree RPO and RTO with the business \u2192 Implement backups/replication that can meet them \u2192 Run restore and failover drills \u2192 Publish measured recovery evidence and gaps"
+    }
+  },
+  {
+    "id": "consistency.models",
+    "groupId": "consistency",
+    "title": "Consistency models",
+    "context": "A social feed can show slightly stale like counts, but account balance after a transfer must not go backward.",
+    "single": {
+      "prompt": "How should you choose consistency for these two reads?",
+      "correct": "Use stronger consistency for balances; allow weaker/eventual consistency for like counts if product accepts staleness.",
+      "wrongs": [
+        "Require linearizability for every like count worldwide regardless of cost.",
+        "Use eventual consistency for money transfers because feeds are eventually consistent.",
+        "Pick one global consistency mode for all reads without considering invariants."
+      ],
+      "expl": "Match consistency strength to the invariant; money \u2260 vanity counters."
+    },
+    "assumption": {
+      "prompt": "Which assumption about consistency is incorrect?",
+      "bad": "Strong consistency is free at global scale for every read path.",
+      "goods": [
+        "Eventual consistency can serve stale values for a time.",
+        "Causal consistency preserves happens-before relationships clients rely on.",
+        "Latency and availability often trade off against stronger guarantees."
+      ],
+      "expl": "Strong global consistency has real latency and availability costs."
+    },
+    "multi": {
+      "prompt": "Which questions clarify the right consistency model?",
+      "goods": [
+        "What user-visible anomalies are unacceptable?",
+        "How much staleness can the product tolerate?",
+        "What latency and availability targets constrain the design?"
+      ],
+      "bad": "Which consistency buzzword trends on social media this week?",
+      "expl": "Anomalies, staleness tolerance, and latency targets decide; hype does not."
+    },
+    "weighted": {
+      "prompt": "Product wants \u201calways fresh everywhere instantly.\u201d Which choice is strongest?",
+      "best": "Apply strong consistency only where invariants require it; relax elsewhere.",
+      "good": "Document which reads may be stale and by how much.",
+      "weak": "Promise linearizability for every read with no latency budget.",
+      "bad": "Ignore anomalies in balance displays after transfers.",
+      "expl": "Selective strength beats blanket strong consistency theater."
+    },
+    "rank": {
+      "prompt": "Order choosing consistency for a new feature.",
+      "steps": [
+        "List user-visible invariants and anomaly risks",
+        "Decide where strong vs eventual is acceptable",
+        "Design APIs that make staleness expectations clear",
+        "Test concurrent scenarios that could violate invariants"
+      ],
+      "expl": "List user-visible invariants and anomaly risks \u2192 Decide where strong vs eventual is acceptable \u2192 Design APIs that make staleness expectations clear \u2192 Test concurrent scenarios that could violate invariants"
+    }
+  },
+  {
+    "id": "consistency.consensus",
+    "groupId": "consistency",
+    "title": "Consensus",
+    "context": "Three controllers must agree on a single active leader so only one mutates cluster metadata.",
+    "single": {
+      "prompt": "What does a quorum-based consensus protocol provide here?",
+      "correct": "Agreement on a value (such as the leader) among a majority despite some failures.",
+      "wrongs": [
+        "Guaranteed progress even when a majority of nodes are permanently down.",
+        "Free global total order for every application message without a protocol.",
+        "Automatic elimination of all network partitions."
+      ],
+      "expl": "Quorum consensus agrees via majority; it cannot progress without a majority."
+    },
+    "assumption": {
+      "prompt": "Which assumption about consensus is incorrect?",
+      "bad": "Consensus remains available with no majority because \u201cthe cloud is reliable.\u201d",
+      "goods": [
+        "Leader election is a common use of consensus in control planes.",
+        "Quorum size trades fault tolerance against throughput and latency.",
+        "Split-brain risk rises if two leaders can both accept writes."
+      ],
+      "expl": "Without a majority, safe consensus cannot decide."
+    },
+    "multi": {
+      "prompt": "Which ingredients belong in a leader-election design?",
+      "goods": [
+        "A majority quorum for decisions",
+        "Fencing so a stale leader cannot keep writing",
+        "Timeouts and failure detection that match network reality"
+      ],
+      "bad": "Letting every node accept writes without coordination",
+      "expl": "Quorum, fencing, and realistic failure detection prevent split brain."
+    },
+    "weighted": {
+      "prompt": "Two nodes both believe they are leader after a partition. Which risk weighs most?",
+      "best": "Split-brain writes corrupting metadata unless fencing stops the stale leader.",
+      "good": "Brief unavailability while a new quorum forms.",
+      "weak": "Slightly slower health-check logs.",
+      "bad": "Assuming partitions never happen in practice.",
+      "expl": "Fencing against stale leaders is mandatory after partitions."
+    },
+    "rank": {
+      "prompt": "Order introducing consensus-based leadership.",
+      "steps": [
+        "Define what must be uniquely owned by one leader",
+        "Choose a quorum size and membership",
+        "Implement fencing tokens for leaders",
+        "Chaos-test partitions and node loss"
+      ],
+      "expl": "Define what must be uniquely owned by one leader \u2192 Choose a quorum size and membership \u2192 Implement fencing tokens for leaders \u2192 Chaos-test partitions and node loss"
+    }
+  },
+  {
+    "id": "consistency.conflicts",
+    "groupId": "consistency",
+    "title": "Conflict resolution",
+    "context": "Two offline mobile clients edit the same note and sync later with conflicting titles and checklists.",
+    "single": {
+      "prompt": "Which conflict strategy fits collaborative notes best when both edits matter?",
+      "correct": "Merge with a defined policy (for example CRDTs or field-level merges) rather than silently dropping one edit.",
+      "wrongs": [
+        "Always last-write-wins on the entire document with no user visibility.",
+        "Discard both edits and leave a blank note.",
+        "Pick the shorter title automatically as the winner forever."
+      ],
+      "expl": "Collaborative data usually needs merge semantics or explicit conflict UX."
+    },
+    "assumption": {
+      "prompt": "Which assumption about LWW is incorrect?",
+      "bad": "Last-write-wins never loses user intent on concurrent edits.",
+      "goods": [
+        "Clock skew can make \u201clast\u201d surprising across devices.",
+        "CRDTs can converge without a central lock for some data types.",
+        "Some conflicts need user resolution UI."
+      ],
+      "expl": "LWW can discard concurrent intent."
+    },
+    "multi": {
+      "prompt": "Which options are valid conflict-resolution approaches?",
+      "goods": [
+        "Last-write-wins with clear loss semantics",
+        "CRDT or operational-transform merges",
+        "Presenting conflicts to the user to resolve"
+      ],
+      "bad": "Randomly deleting the account when edits conflict",
+      "expl": "LWW, CRDTs, and user resolution are real strategies; deleting accounts is not."
+    },
+    "weighted": {
+      "prompt": "Concurrent cart updates disagree on quantity. Which choice is strongest?",
+      "best": "Define an explicit merge policy (max, sum, or user prompt) instead of silent loss.",
+      "good": "Prefer CRDT-friendly structures when automatic merge is required.",
+      "weak": "Rely on wall-clock LWW without documenting lost updates.",
+      "bad": "Ignore conflicts and let replicas diverge forever.",
+      "expl": "Explicit merge beats silent LWW loss and permanent divergence."
+    },
+    "rank": {
+      "prompt": "Order designing conflict handling for sync.",
+      "steps": [
+        "Identify which concurrent edits can occur",
+        "Choose LWW, merge, or user resolution per field",
+        "Implement and test concurrent sync cases",
+        "Document loss/merge semantics for clients"
+      ],
+      "expl": "Identify which concurrent edits can occur \u2192 Choose LWW, merge, or user resolution per field \u2192 Implement and test concurrent sync cases \u2192 Document loss/merge semantics for clients"
+    }
+  },
+  {
+    "id": "messaging.queues",
+    "groupId": "messaging",
+    "title": "Queues",
+    "context": "Order-placement events must be processed at least once; duplicate charges would be catastrophic without safeguards.",
+    "single": {
+      "prompt": "What does at-least-once delivery require of consumers?",
+      "correct": "Idempotent handling (or deduplication) because the same message may be delivered more than once.",
+      "wrongs": [
+        "Assuming each message arrives exactly once with no further design.",
+        "Acknowledging before processing so duplicates never appear.",
+        "Dropping all retries so failures never redeliver."
+      ],
+      "expl": "At-least-once implies duplicates; consumers must tolerate them."
+    },
+    "assumption": {
+      "prompt": "Which assumption about queues is incorrect?",
+      "bad": "At-least-once queues never deliver duplicates under retries or redelivery.",
+      "goods": [
+        "Consumer groups allow parallel processing of partitions or shards.",
+        "Visibility timeouts and acks control when messages reappear.",
+        "Poison messages need a dead-letter strategy."
+      ],
+      "expl": "Redelivery is normal with at-least-once semantics."
+    },
+    "multi": {
+      "prompt": "Which practices make queue consumers safe?",
+      "goods": [
+        "Idempotent handlers or explicit dedupe keys",
+        "Ack only after durable successful processing",
+        "Dead-letter queues for poison messages"
+      ],
+      "bad": "Ack immediately on receive before any work",
+      "expl": "Idempotency, late acks, and DLQs help; early acks risk loss."
+    },
+    "weighted": {
+      "prompt": "Finance sees duplicate charge attempts after redelivery. Which choice is strongest?",
+      "best": "Make charge processing idempotent with a durable dedupe key.",
+      "good": "Use a dead-letter path for messages that fail repeatedly.",
+      "weak": "Disable all retries so failed charges vanish forever.",
+      "bad": "Assume the broker provides exactly-once without consumer design.",
+      "expl": "Consumer idempotency is required under at-least-once delivery."
+    },
+    "rank": {
+      "prompt": "Order hardening a queue consumer.",
+      "steps": [
+        "Document delivery semantics (at-least/exactly/at-most)",
+        "Implement idempotent processing",
+        "Ack after successful side effects",
+        "Add DLQ monitoring and replay playbooks"
+      ],
+      "expl": "Document delivery semantics (at-least/exactly/at-most) \u2192 Implement idempotent processing \u2192 Ack after successful side effects \u2192 Add DLQ monitoring and replay playbooks"
+    }
+  },
+  {
+    "id": "messaging.pubsub",
+    "groupId": "messaging",
+    "title": "Pub/sub",
+    "context": "A single \u201corder.placed\u201d event must notify inventory, email, and analytics without the producer calling each system.",
+    "single": {
+      "prompt": "Which messaging pattern fits this fan-out?",
+      "correct": "Publish/subscribe so each interested consumer receives the event independently.",
+      "wrongs": [
+        "A single exclusive queue with one consumer that manually forwards emails only.",
+        "Direct HTTP fan-out from the producer to every team with tight coupling.",
+        "Shared memory on one host as the only integration bus."
+      ],
+      "expl": "Pub/sub decouples producers from multiple independent consumers."
+    },
+    "assumption": {
+      "prompt": "Which assumption about pub/sub is incorrect?",
+      "bad": "Publishers must know and call every subscriber\u2019s URL for each event.",
+      "goods": [
+        "Subscriptions can be added without changing the producer.",
+        "Fan-out multiplies downstream load as subscribers grow.",
+        "Schema evolution still matters for event payloads."
+      ],
+      "expl": "Pub/sub exists so publishers need not know each subscriber."
+    },
+    "multi": {
+      "prompt": "Which concerns matter when adopting pub/sub?",
+      "goods": [
+        "How new subscribers onboard without producer changes",
+        "Whether fan-out load is acceptable for each consumer",
+        "Whether event schemas are versioned safely"
+      ],
+      "bad": "Hard-coding every subscriber inside the producer forever",
+      "expl": "Decoupling, fan-out cost, and schemas matter; hard-coded coupling does not."
+    },
+    "weighted": {
+      "prompt": "Three new teams want the same events. Which choice is strongest?",
+      "best": "Use pub/sub fan-out so producers stay decoupled from new subscribers.",
+      "good": "Version event schemas so late consumers can evolve safely.",
+      "weak": "Have the producer HTTP-call every new team synchronously.",
+      "bad": "Change the producer binary for each new subscriber.",
+      "expl": "Pub/sub plus schema versioning beats producer-side fan-out coupling."
+    },
+    "rank": {
+      "prompt": "Order introducing pub/sub for domain events.",
+      "steps": [
+        "Define the event names and payload schema",
+        "Publish from the producer once per business fact",
+        "Add independent subscriptions per consumer",
+        "Monitor lag and failure rates per subscription"
+      ],
+      "expl": "Define the event names and payload schema \u2192 Publish from the producer once per business fact \u2192 Add independent subscriptions per consumer \u2192 Monitor lag and failure rates per subscription"
+    }
+  },
+  {
+    "id": "messaging.ordering",
+    "groupId": "messaging",
+    "title": "Ordering guarantees",
+    "context": "Chat messages in one conversation must appear in send order, but different conversations can be processed in parallel.",
+    "single": {
+      "prompt": "How do you usually get that ordering in a partitioned log?",
+      "correct": "Use the conversation ID as the partition key so one conversation stays on one ordered partition.",
+      "wrongs": [
+        "Use a random key per message so every message can land anywhere.",
+        "Promise a cheap global total order across all conversations at unlimited scale.",
+        "Process the same partition with many unordered competing consumers carelessly."
+      ],
+      "expl": "Per-key ordering comes from partitioning by that key."
+    },
+    "assumption": {
+      "prompt": "Which assumption about ordering is incorrect?",
+      "bad": "Total global order is free in all distributed queues at any scale.",
+      "goods": [
+        "Partition keys determine which messages share an order.",
+        "Consumers must limit concurrency per key if order must hold.",
+        "Reorder buffers may be needed when transports reorder."
+      ],
+      "expl": "Global total order is expensive and rarely free."
+    },
+    "multi": {
+      "prompt": "Which controls preserve needed order?",
+      "goods": [
+        "Choosing partition keys that match the order scope",
+        "Limiting consumer parallelism per ordered key",
+        "Documenting the order guarantee for clients"
+      ],
+      "bad": "Randomizing keys when per-conversation order matters",
+      "expl": "Key choice and per-key concurrency preserve order; random keys break it."
+    },
+    "weighted": {
+      "prompt": "Users report out-of-order chat. Which choice is strongest?",
+      "best": "Partition by conversation ID and avoid parallel consumers on the same key.",
+      "good": "Document exactly which order guarantees clients can rely on.",
+      "weak": "Promise global FIFO across every chat in the product cheaply.",
+      "bad": "Parallelize many consumers on the same conversation partition carelessly.",
+      "expl": "Per-conversation keys beat fake global FIFO and careless parallelism."
+    },
+    "rank": {
+      "prompt": "Order designing messaging order guarantees.",
+      "steps": [
+        "Decide the required order scope (global vs per key)",
+        "Choose partition keys accordingly",
+        "Limit concurrency per ordered key",
+        "Test reordering and duplicate scenarios"
+      ],
+      "expl": "Decide the required order scope (global vs per key) \u2192 Choose partition keys accordingly \u2192 Limit concurrency per ordered key \u2192 Test reordering and duplicate scenarios"
+    }
+  },
+  {
+    "id": "apis.design",
+    "groupId": "apis",
+    "title": "API design",
+    "context": "A mobile team is blocked because every backend error returns HTTP 500 with the body `{\"error\":\"failed\"}`, and list endpoints expose raw SQL table names.",
+    "single": {
+      "prompt": "Which change most improves this API for clients?",
+      "correct": "Expose stable resource-oriented models and specific, actionable error contracts clients can handle.",
+      "wrongs": [
+        "Keep returning opaque 500s for validation mistakes so clients stay guessing.",
+        "Rename resources weekly to match internal table renames.",
+        "Remove pagination and always return the full unfiltered table."
+      ],
+      "expl": "Stable resources and explicit errors reduce client coupling and debugging time."
+    },
+    "assumption": {
+      "prompt": "Which assumption about API design is incorrect?",
+      "bad": "Returning opaque 500s for all client mistakes is fine API design.",
+      "goods": [
+        "Resource naming should stay stable as internals evolve.",
+        "Error bodies should help clients distinguish retryable vs permanent failures.",
+        "Idempotent methods make safe retries easier for clients."
+      ],
+      "expl": "Client mistakes deserve 4xx-class clarity, not opaque 500s."
+    },
+    "multi": {
+      "prompt": "Which practices belong in a solid public API design?",
+      "goods": [
+        "Stable resource names decoupled from table names",
+        "Explicit error codes and fields clients can branch on",
+        "Idempotent semantics for safe retries where appropriate"
+      ],
+      "bad": "Exposing internal table names and breaking field meanings silently",
+      "expl": "Stable resources, clear errors, and idempotency help; leaking internals hurts."
+    },
+    "weighted": {
+      "prompt": "You must reduce mobile client coupling this quarter. Which choice is strongest?",
+      "best": "Expose clear resources and actionable errors; prefer additive evolution.",
+      "good": "Document idempotency and pagination behavior explicitly.",
+      "weak": "Ship overloaded multipurpose endpoints without a schema.",
+      "bad": "Silently change field meanings under the same names.",
+      "expl": "Clear contracts and additive change beat silent breaks and kitchen-sink endpoints."
+    },
+    "rank": {
+      "prompt": "Order improving a poorly contracted API.",
+      "steps": [
+        "Model resources and relationships for clients",
+        "Define a consistent error envelope with specific codes",
+        "Document idempotency and pagination rules",
+        "Review the contract with client teams before locking it"
+      ],
+      "expl": "Model resources and relationships for clients \u2192 Define a consistent error envelope with specific codes \u2192 Document idempotency and pagination rules \u2192 Review the contract with client teams before locking it"
+    }
+  },
+  {
+    "id": "apis.versioning",
+    "groupId": "apis",
+    "title": "Versioning",
+    "context": "You need to rename a response field that many production clients already parse.",
+    "single": {
+      "prompt": "What is the safest default evolution strategy?",
+      "correct": "Prefer additive changes and an explicit deprecation window before removing the old field.",
+      "wrongs": [
+        "Delete the old field on Friday with no notice because deploys are green.",
+        "Rename fields weekly so clients \u201cstay agile.\u201d",
+        "Ship breaking changes only in production, never in a staged rollout."
+      ],
+      "expl": "Additive evolution plus deprecation windows beat surprise breaks."
+    },
+    "assumption": {
+      "prompt": "Which assumption about API versioning is incorrect?",
+      "bad": "Shipping breaking changes without notice is acceptable if deployed on a Friday.",
+      "goods": [
+        "Additive fields usually avoid forcing a major version.",
+        "Deprecation headers and docs communicate sunset timelines.",
+        "Version bumps should be reserved for incompatible changes."
+      ],
+      "expl": "Breaks without notice harm clients regardless of weekday."
+    },
+    "multi": {
+      "prompt": "Which tactics support compatible API evolution?",
+      "goods": [
+        "Adding optional fields instead of renaming in place",
+        "Announcing deprecations with an overlap window",
+        "Tracking old-field usage before removal"
+      ],
+      "bad": "Removing enums still used by old mobile builds",
+      "expl": "Additive changes, deprecation, and usage metrics help; abrupt removal hurts."
+    },
+    "weighted": {
+      "prompt": "Old clients still send the deprecated field. Which choice is strongest?",
+      "best": "Keep supporting it through a documented deprecation window while metrics drop.",
+      "good": "Version only when an incompatible change is truly required.",
+      "weak": "Big-bang break all clients in one deploy.",
+      "bad": "Delete fields that still show production traffic.",
+      "expl": "Overlap windows beat big-bang breaks while traffic remains."
+    },
+    "rank": {
+      "prompt": "Order a breaking field migration.",
+      "steps": [
+        "Prefer an additive replacement field first",
+        "Announce deprecation with a sunset date",
+        "Support both fields during an overlap window",
+        "Remove the old field only after usage metrics allow"
+      ],
+      "expl": "Prefer an additive replacement field first \u2192 Announce deprecation with a sunset date \u2192 Support both fields during an overlap window \u2192 Remove the old field only after usage metrics allow"
+    }
+  },
+  {
+    "id": "apis.pagination",
+    "groupId": "apis",
+    "title": "Pagination & filtering",
+    "context": "An admin \u201clist users\u201d endpoint returns 2 million rows in one response and sometimes times out.",
+    "single": {
+      "prompt": "Which pagination approach scales best as the table grows?",
+      "correct": "Cursor/keyset pagination over a stable sort key, with filters pushed to the database.",
+      "wrongs": [
+        "OFFSET 1_000_000 as the default for every deep page.",
+        "Returning the entire table and paginating only in the UI.",
+        "Changing the sort order between pages so clients cannot resume."
+      ],
+      "expl": "Keyset/cursor pagination avoids deep OFFSET cost on large tables."
+    },
+    "assumption": {
+      "prompt": "Which assumption about OFFSET pagination is incorrect?",
+      "bad": "OFFSET 1_000_000 is as cheap as a keyset cursor on huge tables.",
+      "goods": [
+        "Stable sort keys are required for meaningful cursors.",
+        "Opaque cursors hide internal row positions from clients.",
+        "Filter pushdown keeps large scans out of the app tier."
+      ],
+      "expl": "Deep OFFSET still scans/skips many rows and gets slower as data grows."
+    },
+    "multi": {
+      "prompt": "Which practices belong in list-endpoint design?",
+      "goods": [
+        "A stable sort key for pagination",
+        "Cursor/keyset pagination for large collections",
+        "Pushing filters into the data store"
+      ],
+      "bad": "Unbounded responses that dump entire tables",
+      "expl": "Stable order, cursors, and pushdown help; unbounded dumps do not."
+    },
+    "weighted": {
+      "prompt": "Deep pages are timing out. Which choice is strongest?",
+      "best": "Switch hot list endpoints to keyset/cursor pagination.",
+      "good": "Document cursor opacity and sort stability for clients.",
+      "weak": "Keep deep OFFSET as the long-term default.",
+      "bad": "Return entire tables and let clients page locally.",
+      "expl": "Cursors beat deep OFFSET and full-table dumps."
+    },
+    "rank": {
+      "prompt": "Order fixing an unbounded list API.",
+      "steps": [
+        "Pick a stable order for the collection",
+        "Implement cursor/keyset pagination",
+        "Push filters to the store",
+        "Test deep pages under production-like data sizes"
+      ],
+      "expl": "Pick a stable order for the collection \u2192 Implement cursor/keyset pagination \u2192 Push filters to the store \u2192 Test deep pages under production-like data sizes"
+    }
+  },
+  {
+    "id": "security.authn",
+    "groupId": "security",
+    "title": "Authentication",
+    "context": "A SPA stores a long-lived bearer token in localStorage with no rotation; XSS could steal lasting account access.",
+    "single": {
+      "prompt": "Which authentication practice best reduces that risk?",
+      "correct": "Prefer short-lived credentials with rotation (and careful storage), plus logout/revocation paths.",
+      "wrongs": [
+        "Keep forever tokens in localStorage because it is convenient for demos.",
+        "Log passwords in plaintext \u201cfor support.\u201d",
+        "Share one password across the whole company chat channel."
+      ],
+      "expl": "Short-lived, rotatable credentials limit blast radius of theft."
+    },
+    "assumption": {
+      "prompt": "Which assumption about authentication is incorrect?",
+      "bad": "Long-lived bearer tokens in localStorage without rotation are ideal for all apps.",
+      "goods": [
+        "Authentication verifies identity before authorization decisions.",
+        "Session expiry limits how long stolen credentials remain useful.",
+        "MFA strengthens authentication for sensitive actions."
+      ],
+      "expl": "Long-lived stolen tokens are a serious XSS/theft risk."
+    },
+    "multi": {
+      "prompt": "Which controls strengthen authentication?",
+      "goods": [
+        "Protecting credentials in transit with TLS",
+        "Expiring and rotating sessions or tokens",
+        "MFA for sensitive account actions"
+      ],
+      "bad": "Predictable sequential session IDs",
+      "expl": "TLS, expiry/rotation, and MFA help; predictable IDs hurt."
+    },
+    "weighted": {
+      "prompt": "You are redesigning login for a fintech app. Which choice is strongest?",
+      "best": "Short-lived credentials with rotation and secure storage choices.",
+      "good": "MFA on sensitive paths such as transfers.",
+      "weak": "Forever tokens in insecure browser storage.",
+      "bad": "Plain-text password logs for \u201cdebuggability.\u201d",
+      "expl": "Short-lived MFA-backed auth beats forever tokens and secret logs."
+    },
+    "rank": {
+      "prompt": "Order hardening an authentication design.",
+      "steps": [
+        "Choose a session/token model fit for the clients",
+        "Protect credentials in transit and at rest",
+        "Expire and rotate credentials",
+        "Monitor auth anomalies and failed login patterns"
+      ],
+      "expl": "Choose a session/token model fit for the clients \u2192 Protect credentials in transit and at rest \u2192 Expire and rotate credentials \u2192 Monitor auth anomalies and failed login patterns"
+    }
+  },
+  {
+    "id": "security.authz",
+    "groupId": "security",
+    "title": "Authorization",
+    "context": "The UI hides the \u201cDelete user\u201d button for non-admins, but the API still accepts delete from any authenticated caller.",
+    "single": {
+      "prompt": "Where must authorization be enforced?",
+      "correct": "On the server for every sensitive operation, with least privilege and deny-by-default.",
+      "wrongs": [
+        "Only in the UI, because hiding buttons is sufficient security.",
+        "Nowhere if the user \u201clooks trustworthy\u201d in support chat.",
+        "Only in CDN cache keys."
+      ],
+      "expl": "Authorization is a server-side control, not a UI affordance."
+    },
+    "assumption": {
+      "prompt": "Which assumption about authorization is incorrect?",
+      "bad": "UI hiding alone is sufficient authorization.",
+      "goods": [
+        "RBAC/ABAC policies should be evaluated server-side.",
+        "Deny-by-default reduces accidental over-granting.",
+        "Audit trails help investigate privilege abuse."
+      ],
+      "expl": "Clients can call APIs directly; UI is not a security boundary."
+    },
+    "multi": {
+      "prompt": "Which practices belong in authorization design?",
+      "goods": [
+        "Server-side checks on sensitive operations",
+        "Least-privilege roles or attributes",
+        "Deny-by-default with audited grants"
+      ],
+      "bad": "Granting admin to everyone for convenience",
+      "expl": "Server checks, least privilege, and audit help; blanket admin does not."
+    },
+    "weighted": {
+      "prompt": "A support tool needs limited access. Which choice is strongest?",
+      "best": "Enforce least privilege server-side with deny-by-default.",
+      "good": "Scope roles tightly and audit privileged actions.",
+      "weak": "Trust the UI layer alone to hide dangerous actions.",
+      "bad": "Grant broad admin to speed up support tickets.",
+      "expl": "Least privilege with audit beats UI-only or blanket admin."
+    },
+    "rank": {
+      "prompt": "Order implementing authorization for a sensitive API.",
+      "steps": [
+        "Inventory sensitive operations",
+        "Define roles or attributes for least privilege",
+        "Enforce checks server-side on every path",
+        "Audit grants and review them periodically"
+      ],
+      "expl": "Inventory sensitive operations \u2192 Define roles or attributes for least privilege \u2192 Enforce checks server-side on every path \u2192 Audit grants and review them periodically"
+    }
+  },
+  {
+    "id": "security.threats",
+    "groupId": "security",
+    "title": "Threat modeling",
+    "context": "Before launch, nobody listed how attackers could inject queries, abuse uploads, or scrape private data.",
+    "single": {
+      "prompt": "What is the point of threat modeling first?",
+      "correct": "Enumerate abuse cases at trust boundaries so controls match real risks\u2014not after an incident alone.",
+      "wrongs": [
+        "Skip modeling because encryption alone stops injection and broken access control.",
+        "Rely on security by obscurity of secret URLs forever.",
+        "Ship public debug endpoints and fix threats later."
+      ],
+      "expl": "Threat modeling drives which controls you need before launch."
+    },
+    "assumption": {
+      "prompt": "Which assumption about security controls is incorrect?",
+      "bad": "Encryption alone stops injection and broken access control.",
+      "goods": [
+        "STRIDE-like categories help cover diverse abuse cases.",
+        "Trust boundaries show where data and control cross systems.",
+        "Input validation remains necessary even with TLS."
+      ],
+      "expl": "Encryption does not replace authz or injection defenses."
+    },
+    "multi": {
+      "prompt": "Which activities belong in lightweight threat modeling?",
+      "goods": [
+        "Drawing trust boundaries around the system",
+        "Listing abuse cases such as injection and data exposure",
+        "Prioritizing impacts before picking controls"
+      ],
+      "bad": "Skipping input validation because the API is \u201cinternal\u201d",
+      "expl": "Boundaries, abuse cases, and prioritization matter; skipping validation does not."
+    },
+    "weighted": {
+      "prompt": "You have one week before launch. Which choice is strongest?",
+      "best": "Model threats at trust boundaries and fix the highest-impact gaps first.",
+      "good": "Validate inputs/outputs on external interfaces.",
+      "weak": "Rely on obscurity of unpublished URLs.",
+      "bad": "Expose verbose errors that include secrets.",
+      "expl": "Targeted threat modeling beats obscurity and secret-leaking errors."
+    },
+    "rank": {
+      "prompt": "Order a pre-launch threat pass.",
+      "steps": [
+        "Draw trust boundaries",
+        "List realistic abuse cases",
+        "Prioritize by impact and likelihood",
+        "Implement controls and retest the top risks"
+      ],
+      "expl": "Draw trust boundaries \u2192 List realistic abuse cases \u2192 Prioritize by impact and likelihood \u2192 Implement controls and retest the top risks"
+    }
+  },
+  {
+    "id": "observability.metrics",
+    "groupId": "observability",
+    "title": "Metrics",
+    "context": "On-call wants an SLO for checkout success, but someone proposed a metric label for every user ID.",
+    "single": {
+      "prompt": "Why is that label cardinality dangerous?",
+      "correct": "Unbounded high-cardinality labels explode time-series cost and can make metrics unusable.",
+      "wrongs": [
+        "High cardinality is always free in modern backends.",
+        "User-ID labels automatically create perfect SLOs with no design.",
+        "Cardinality only affects log fonts, not metrics stores."
+      ],
+      "expl": "Label cardinality multiplies series count and cost."
+    },
+    "assumption": {
+      "prompt": "Which assumption about metrics is incorrect?",
+      "bad": "Unbounded high-cardinality labels on every metric are free.",
+      "goods": [
+        "SLIs should reflect user-visible success and latency.",
+        "Error budgets connect reliability work to SLO burn.",
+        "Alerting on every tiny blip creates noise and fatigue."
+      ],
+      "expl": "Cardinality has real storage and query cost."
+    },
+    "multi": {
+      "prompt": "Which practices keep metrics useful and affordable?",
+      "goods": [
+        "Defining user-centric SLIs",
+        "Bounding label cardinality deliberately",
+        "Alerting on SLO burn rather than raw noise"
+      ],
+      "bad": "Using unique user IDs as labels on every request metric at huge scale",
+      "expl": "SLIs, bounded labels, and burn alerts help; explosive labels hurt."
+    },
+    "weighted": {
+      "prompt": "The metrics bill spiked 10\u00d7. Which choice is strongest?",
+      "best": "Align metrics to SLIs with bounded labels and drop explosive dimensions.",
+      "good": "Use error budgets to prioritize reliability work.",
+      "weak": "Alert on every transient blip across all labels.",
+      "bad": "Add user ID and full URL path as labels on every counter.",
+      "expl": "Bounded SLI metrics beat noisy, high-cardinality explosion."
+    },
+    "rank": {
+      "prompt": "Order building an SLO-oriented metrics plan.",
+      "steps": [
+        "Define user-centric SLIs",
+        "Set SLOs and error budgets",
+        "Control metric label cardinality",
+        "Alert on burn rate, not every blip"
+      ],
+      "expl": "Define user-centric SLIs \u2192 Set SLOs and error budgets \u2192 Control metric label cardinality \u2192 Alert on burn rate, not every blip"
+    }
+  },
+  {
+    "id": "observability.logging",
+    "groupId": "observability",
+    "title": "Logging",
+    "context": "Debug logs currently print raw authorization headers and customer emails as free-form text.",
+    "single": {
+      "prompt": "Which logging approach is appropriate for production?",
+      "correct": "Structured logs with redaction of secrets/PII and correlation IDs for search.",
+      "wrongs": [
+        "Log raw secrets and PII because debugging is easier that way.",
+        "Emit only unstructured multi-line stacks with no request IDs.",
+        "Disable all logs in production permanently."
+      ],
+      "expl": "Structure plus redaction enables ops without leaking sensitive data."
+    },
+    "assumption": {
+      "prompt": "Which assumption about logging is incorrect?",
+      "bad": "Logging raw secrets and PII is acceptable for easier debugging.",
+      "goods": [
+        "Structured fields make logs queryable.",
+        "Correlation IDs tie logs across services for one request.",
+        "Retention policies limit long-term exposure and cost."
+      ],
+      "expl": "Secrets and PII in logs create compliance and breach risk."
+    },
+    "multi": {
+      "prompt": "Which practices belong in production logging?",
+      "goods": [
+        "Structured key-value fields",
+        "Redacting tokens, passwords, and sensitive PII",
+        "Propagating correlation / request IDs"
+      ],
+      "bad": "Logging plaintext passwords on login failure",
+      "expl": "Structure, redaction, and correlation help; password logs do not."
+    },
+    "weighted": {
+      "prompt": "Security flags sensitive data in logs. Which choice is strongest?",
+      "best": "Structure logs and redact secrets/PII by default.",
+      "good": "Propagate correlation IDs across service boundaries.",
+      "weak": "Keep string-concat logs that dump entire request objects.",
+      "bad": "Log secrets in plaintext for \u201ctemporary\u201d debugging that never ends.",
+      "expl": "Redacted structured logs beat secret-laden string dumps."
+    },
+    "rank": {
+      "prompt": "Order improving production logs.",
+      "steps": [
+        "Adopt structured logging",
+        "Redact sensitive fields by default",
+        "Add correlation IDs on every request path",
+        "Set retention appropriate to risk and cost"
+      ],
+      "expl": "Adopt structured logging \u2192 Redact sensitive fields by default \u2192 Add correlation IDs on every request path \u2192 Set retention appropriate to risk and cost"
+    }
+  },
+  {
+    "id": "observability.tracing",
+    "groupId": "observability",
+    "title": "Tracing",
+    "context": "Checkout latency is high across five microservices; host CPU graphs look fine on each box alone.",
+    "single": {
+      "prompt": "What does distributed tracing add here?",
+      "correct": "End-to-end spans with context propagation that reveal which hop waits on the critical path.",
+      "wrongs": [
+        "A replacement that makes metrics and logs unnecessary forever.",
+        "Proof that a single host CPU graph explains cross-service latency.",
+        "Automatic fixes without instrumentation."
+      ],
+      "expl": "Traces show cross-service waits metrics alone may miss."
+    },
+    "assumption": {
+      "prompt": "Which assumption about tracing is incorrect?",
+      "bad": "A single host CPU graph replaces distributed tracing for microservice latency.",
+      "goods": [
+        "Context must propagate across HTTP/RPC boundaries.",
+        "Tail sampling can keep costs down while capturing slow traces.",
+        "Critical-path spans matter more than tracing every tiny helper."
+      ],
+      "expl": "Per-host CPU cannot show distributed wait chains."
+    },
+    "multi": {
+      "prompt": "Which ingredients make tracing useful?",
+      "goods": [
+        "Propagating trace context across service boundaries",
+        "Instrumenting spans on the critical path",
+        "Sampling thoughtfully instead of unplanned 100% verbose spans"
+      ],
+      "bad": "Dropping trace IDs at every hop",
+      "expl": "Propagation, critical spans, and sampling help; dropping context does not."
+    },
+    "weighted": {
+      "prompt": "You can instrument one thing this sprint. Which choice is strongest?",
+      "best": "Propagate trace context end-to-end and span the critical checkout path.",
+      "good": "Focus new spans on the slowest known dependencies.",
+      "weak": "Rely on metrics-only for cross-service latency forever.",
+      "bad": "Break context propagation at every service hop.",
+      "expl": "End-to-end context beats metrics-only for distributed waits."
+    },
+    "rank": {
+      "prompt": "Order rolling out tracing for checkout.",
+      "steps": [
+        "Propagate context across service boundaries",
+        "Instrument key spans on the checkout path",
+        "Choose a sampling strategy",
+        "Use traces to find and fix the dominant waits"
+      ],
+      "expl": "Propagate context across service boundaries \u2192 Instrument key spans on the checkout path \u2192 Choose a sampling strategy \u2192 Use traces to find and fix the dominant waits"
+    }
+  },
+  {
+    "id": "cdn-edge.caching",
+    "groupId": "cdn-edge",
+    "title": "Edge caching",
+    "context": "Authenticated HTML that includes a user\u2019s name is being cached at the CDN keyed only on the URL path.",
+    "single": {
+      "prompt": "What is wrong with that cache key?",
+      "correct": "It omits varying dimensions (such as cookies/auth), so one user\u2019s private HTML can be served to another.",
+      "wrongs": [
+        "Nothing\u2014URL-only keys are always correct for personalized pages.",
+        "CDN caches should never set Cache-Control for public static assets either.",
+        "Hit ratio does not matter for edge caches."
+      ],
+      "expl": "Personalized responses need Vary/key dimensions that include auth variation."
+    },
+    "assumption": {
+      "prompt": "Which assumption about edge caching is incorrect?",
+      "bad": "Caching personalized authenticated HTML at a shared edge without Vary is always safe.",
+      "goods": [
+        "Cache-Control and Vary shape correctness and hit ratio.",
+        "Key normalization affects how often requests share a cache entry.",
+        "Error pages should not be cached long-term by accident."
+      ],
+      "expl": "Shared edge caches can leak personalized content with bad keys."
+    },
+    "multi": {
+      "prompt": "Which practices keep edge caching correct?",
+      "goods": [
+        "Including varying request dimensions in the cache key",
+        "Caching public static assets aggressively when immutable",
+        "Having a purge or versioning plan for updates"
+      ],
+      "bad": "Serving one user\u2019s private HTML to another via URL-only keys",
+      "expl": "Correct keys, public asset caching, and purge plans help; cross-user leaks do not."
+    },
+    "weighted": {
+      "prompt": "Hit ratio is low and some users see others\u2019 names. Which choice is strongest?",
+      "best": "Fix keys/Vary so private responses are never shared incorrectly; cache public assets aggressively.",
+      "good": "Measure hit ratio after correcting personalization dimensions.",
+      "weak": "Keep caching private pages widely with URL-only keys.",
+      "bad": "Ignore purge needs after content updates.",
+      "expl": "Correctness of keys comes before chasing hit ratio on private HTML."
+    },
+    "rank": {
+      "prompt": "Order fixing edge cache correctness.",
+      "steps": [
+        "Classify which responses are safely cacheable",
+        "Design cache keys and Vary for those classes",
+        "Measure hit ratio after correctness is fixed",
+        "Add purge or versioning for updates"
+      ],
+      "expl": "Classify which responses are safely cacheable \u2192 Design cache keys and Vary for those classes \u2192 Measure hit ratio after correctness is fixed \u2192 Add purge or versioning for updates"
+    }
+  },
+  {
+    "id": "cdn-edge.geo",
+    "groupId": "cdn-edge",
+    "title": "Geo distribution",
+    "context": "Users in Asia see 300ms+ latency to a single US origin; there is no regional failover plan.",
+    "single": {
+      "prompt": "What does geo distribution primarily buy?",
+      "correct": "Lower latency by serving from nearby healthy PoPs, plus paths to fail over when a region fails.",
+      "wrongs": [
+        "Identical latency to a single distant origin for every user.",
+        "Automatic compliance with every country\u2019s regulations with no design.",
+        "Removal of the need for origin health checks."
+      ],
+      "expl": "Nearby PoPs cut RTT; failover needs explicit health-based routing."
+    },
+    "assumption": {
+      "prompt": "Which assumption about geo distribution is incorrect?",
+      "bad": "A single origin in one region equals a global edge network.",
+      "goods": [
+        "PoP coverage affects regional latency.",
+        "Origin failover matters when a region degrades.",
+        "Health-based routing should steer around bad PoPs/origins."
+      ],
+      "expl": "One origin is not a global edge."
+    },
+    "multi": {
+      "prompt": "Which ingredients belong in a geo strategy?",
+      "goods": [
+        "Edge presence near major user geos",
+        "Origin failover configuration",
+        "Health-based routing away from bad regions"
+      ],
+      "bad": "Hairpinning all users to one distant unhealthy origin forever",
+      "expl": "PoPs, failover, and health routing help; permanent hairpins hurt."
+    },
+    "weighted": {
+      "prompt": "Asian latency dominates complaints. Which choice is strongest?",
+      "best": "Serve from nearby healthy PoPs and plan regional failover.",
+      "good": "Measure regional latency after enabling edge presence.",
+      "weak": "Keep hairpinning all users to one distant origin.",
+      "bad": "Skip health-based routing because DNS \u201cis fine.\u201d",
+      "expl": "Nearby PoPs plus health routing beat single-origin hairpins."
+    },
+    "rank": {
+      "prompt": "Order improving geo performance and resilience.",
+      "steps": [
+        "Map where users actually are",
+        "Enable edge presence for those geos",
+        "Configure origin failover",
+        "Measure regional latency and error rates"
+      ],
+      "expl": "Map where users actually are \u2192 Enable edge presence for those geos \u2192 Configure origin failover \u2192 Measure regional latency and error rates"
+    }
+  },
+  {
+    "id": "cdn-edge.dynamic",
+    "groupId": "cdn-edge",
+    "title": "Dynamic edge",
+    "context": "Product wants A/B banners personalized at the edge, but checkout charges must stay strongly consistent at origin.",
+    "single": {
+      "prompt": "Where should each concern run?",
+      "correct": "Edge for low-latency personalization with weak consistency needs; keep strongly consistent writes at origin.",
+      "wrongs": [
+        "Move the primary database writer to random PoPs by default.",
+        "Run all business logic and money writes only at every edge PoP.",
+        "Skip auth checks at the edge because it is \u201cjust HTML.\u201d"
+      ],
+      "expl": "Edge fits cacheable/weakly consistent personalization; strong writes stay centralized."
+    },
+    "assumption": {
+      "prompt": "Which assumption about edge compute is incorrect?",
+      "bad": "All business logic and strongly consistent writes should move to the edge by default.",
+      "goods": [
+        "Latency-sensitive read tweaks can benefit from edge execution.",
+        "Consistency requirements constrain what can run at PoPs.",
+        "Edge code still needs observability and auth checks."
+      ],
+      "expl": "Strong consistent writes rarely belong casually at every PoP."
+    },
+    "multi": {
+      "prompt": "Which factors decide what to put at the edge?",
+      "goods": [
+        "How latency-sensitive the feature is",
+        "How much centralized state the logic needs",
+        "Whether consistency requirements allow edge execution"
+      ],
+      "bad": "Duplicating database credentials to every PoP without a vault plan",
+      "expl": "Latency, state, and consistency decide; unsafe secret sprawl does not."
+    },
+    "weighted": {
+      "prompt": "You can ship one edge feature. Which choice is strongest?",
+      "best": "Use edge for cacheable or weakly consistent personalization; keep critical writes origin-side.",
+      "good": "Observe edge functions and limit their blast radius.",
+      "weak": "Move the entire monolith\u2014including money writes\u2014to every PoP.",
+      "bad": "Skip auth checks at the edge for speed.",
+      "expl": "Selective edge personalization beats moving strong writes and skipping auth."
+    },
+    "rank": {
+      "prompt": "Order adopting edge compute carefully.",
+      "steps": [
+        "Identify latency-sensitive read personalization",
+        "Keep strongly consistent writes at origin as needed",
+        "Ship small edge functions with auth intact",
+        "Observe performance and limit blast radius"
+      ],
+      "expl": "Identify latency-sensitive read personalization \u2192 Keep strongly consistent writes at origin as needed \u2192 Ship small edge functions with auth intact \u2192 Observe performance and limit blast radius"
+    }
+  },
+  {
+    "id": "cost-capacity.unit-economics",
+    "groupId": "cost-capacity",
+    "title": "Unit economics",
+    "context": "The monthly AWS bill rose 40%, but nobody can say whether cost per checkout went up or traffic did.",
+    "single": {
+      "prompt": "What should you track to explain efficiency?",
+      "correct": "Cost per meaningful unit (request, user, or order), not only the absolute monthly total.",
+      "wrongs": [
+        "Only the monthly invoice total with no usage denominator.",
+        "Office snack spend as a proxy for cloud efficiency.",
+        "Instance count alone without tying to served traffic."
+      ],
+      "expl": "Unit cost separates growth from waste."
+    },
+    "assumption": {
+      "prompt": "Which assumption about cloud spend is incorrect?",
+      "bad": "Absolute cloud spend alone explains efficiency without tying to usage units.",
+      "goods": [
+        "Idle resources inflate unit cost.",
+        "Data transfer can dominate some architectures.",
+        "Attribution tags make owners accountable for spend."
+      ],
+      "expl": "Totals without units cannot separate scale from waste."
+    },
+    "multi": {
+      "prompt": "Which practices improve cost visibility?",
+      "goods": [
+        "Tracking cost per request, user, or order",
+        "Tagging resources for team attribution",
+        "Reviewing idle capacity and egress hotspots"
+      ],
+      "bad": "Ignoring egress because compute looks cheap",
+      "expl": "Unit metrics, tags, and idle/egress review help; ignoring egress hurts."
+    },
+    "weighted": {
+      "prompt": "Finance wants efficiency, not just a lower invoice. Which choice is strongest?",
+      "best": "Track cost per meaningful unit and optimize the largest waste first.",
+      "good": "Tag resources so teams own their spend.",
+      "weak": "Watch only the monthly invoice total.",
+      "bad": "Ignore idle capacity because \u201cwe might need it someday.\u201d",
+      "expl": "Unit economics plus ownership beat invoice-only thinking."
+    },
+    "rank": {
+      "prompt": "Order a unit-economics cost review.",
+      "steps": [
+        "Define usage units that match the business",
+        "Allocate costs to those units",
+        "Find the largest hotspots",
+        "Optimize the biggest waste first"
+      ],
+      "expl": "Define usage units that match the business \u2192 Allocate costs to those units \u2192 Find the largest hotspots \u2192 Optimize the biggest waste first"
+    }
+  },
+  {
+    "id": "cost-capacity.quotas",
+    "groupId": "cost-capacity",
+    "title": "Quotas & limits",
+    "context": "One noisy tenant\u2019s batch job saturated a shared API and starved everyone else\u2019s interactive traffic.",
+    "single": {
+      "prompt": "What should quotas accomplish here?",
+      "correct": "Enforce fair per-tenant limits so one client cannot starve the shared system.",
+      "wrongs": [
+        "Remove all limits because marketing wants unrestricted growth.",
+        "Silently drop requests with no error clients can understand.",
+        "Apply a global lockout that bans all tenants when one misbehaves."
+      ],
+      "expl": "Per-tenant fairness protects shared capacity."
+    },
+    "assumption": {
+      "prompt": "Which assumption about rate limits is incorrect?",
+      "bad": "Unlimited client rates are fine if the marketing team wants growth.",
+      "goods": [
+        "Burst vs sustained limits match different traffic shapes.",
+        "Explicit throttle errors let clients back off correctly.",
+        "Expensive endpoints often need stricter quotas."
+      ],
+      "expl": "Unlimited rates enable noisy-neighbor outages."
+    },
+    "multi": {
+      "prompt": "Which controls belong in a quota design?",
+      "goods": [
+        "Per-tenant rate and concurrency limits",
+        "Distinguishing burst vs sustained allowances",
+        "Returning explicit throttle errors clients can honor"
+      ],
+      "bad": "No limits on the most expensive APIs",
+      "expl": "Per-tenant limits and clear throttle errors help; unlimited expensive APIs do not."
+    },
+    "weighted": {
+      "prompt": "A single tenant is crushing shared capacity. Which choice is strongest?",
+      "best": "Enforce fair per-tenant rate limits and communicate the throttle contract.",
+      "good": "Protect expensive endpoints with stricter quotas.",
+      "weak": "Leave expensive endpoints unlimited.",
+      "bad": "Let one tenant starve all others indefinitely.",
+      "expl": "Fair limits beat unlimited noisy neighbors."
+    },
+    "rank": {
+      "prompt": "Order introducing API quotas.",
+      "steps": [
+        "Identify expensive or abusive operations",
+        "Set per-tenant quotas",
+        "Return explicit throttle errors",
+        "Tune limits from observed abuse and capacity"
+      ],
+      "expl": "Identify expensive or abusive operations \u2192 Set per-tenant quotas \u2192 Return explicit throttle errors \u2192 Tune limits from observed abuse and capacity"
+    }
+  },
+  {
+    "id": "cost-capacity.rightsizing",
+    "groupId": "cost-capacity",
+    "title": "Rightsizing",
+    "context": "Fleet average CPU is 8% on oversized instances that run 24/7 \u201cjust in case.\u201d",
+    "single": {
+      "prompt": "What does rightsizing mean here?",
+      "correct": "Match provisioned capacity to measured demand with deliberate headroom\u2014not permanent max size.",
+      "wrongs": [
+        "Always pick the largest instance type as the cheapest reliable choice.",
+        "Never scale down after a traffic spike ends.",
+        "Guess sizes once and never revisit utilization."
+      ],
+      "expl": "Rightsizing uses utilization data plus headroom policy."
+    },
+    "assumption": {
+      "prompt": "Which assumption about instance size is incorrect?",
+      "bad": "The largest instance type is always the cheapest reliable choice.",
+      "goods": [
+        "Utilization histograms reveal waste.",
+        "Autoscaling can track demand with guardrails.",
+        "Reserved/committed mix can lower steady spend."
+      ],
+      "expl": "Oversizing wastes money; biggest \u2260 always best."
+    },
+    "multi": {
+      "prompt": "Which inputs guide rightsizing?",
+      "goods": [
+        "Utilization histograms over representative periods",
+        "Autoscaling policies with min/max guards",
+        "Mix of committed vs on-demand capacity"
+      ],
+      "bad": "Permanently paying for always-max capacity with no review",
+      "expl": "Utilization, autoscaling, and purchase mix help; forever-max does not."
+    },
+    "weighted": {
+      "prompt": "FinOps flags sustained low utilization. Which choice is strongest?",
+      "best": "Size from utilization with deliberate headroom and enable scale-down.",
+      "good": "Mix committed capacity for steady load with flexible burst capacity.",
+      "weak": "Overprovision permanently \u201cjust in case\u201d with no data.",
+      "bad": "Ignore sustained low utilization indefinitely.",
+      "expl": "Measured rightsizing beats permanent overprovisioning."
+    },
+    "rank": {
+      "prompt": "Order a rightsizing pass.",
+      "steps": [
+        "Collect utilization over a representative window",
+        "Pick fitting shapes with headroom policy",
+        "Enable scale-up/down policies",
+        "Revisit after load patterns change"
+      ],
+      "expl": "Collect utilization over a representative window \u2192 Pick fitting shapes with headroom policy \u2192 Enable scale-up/down policies \u2192 Revisit after load patterns change"
+    }
+  }
+]

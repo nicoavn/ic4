@@ -33,7 +33,7 @@ export const BankQuestionSchema = z.object({
 
 export type BankQuestion = z.infer<typeof BankQuestionSchema>
 
-export const BANK_VERSION = '1.0.0'
+export const BANK_VERSION = '1.1.0'
 export const EXPECTED_QUESTION_COUNT = 210
 export const EXPECTED_GROUPS = 14
 export const EXPECTED_SUBCONCEPTS = 42
