@@ -34,8 +34,11 @@ const requiredRpcs = [
   'resume_assessment_attempt',
   'save_assessment_state',
   'record_attempt_answer',
+  'complete_assessment_attempt',
   'list_concepts',
 ]
+
+const requiredPrivateFns = ['private.score_response', 'private.clamp01']
 
 const forbiddenPatterns: Array<{ name: string; pattern: RegExp }> = [
   {
@@ -94,6 +97,12 @@ export function validateMigrations(root: string): MigrationValidationResult {
   for (const rpc of requiredRpcs) {
     if (!sql.includes(`function public.${rpc}`)) {
       errors.push(`Missing RPC public.${rpc}`)
+    }
+  }
+
+  for (const fn of requiredPrivateFns) {
+    if (!sql.includes(`function ${fn}`)) {
+      errors.push(`Missing helper ${fn}`)
     }
   }
 

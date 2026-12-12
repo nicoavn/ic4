@@ -49,3 +49,5 @@ Thumbs.db
 *.sln
 *.sw?
 *~
+
+/amplify.local.json

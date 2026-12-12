@@ -4,7 +4,7 @@ Adaptive System Design self-assessment MVP: React/Vite front end with **AWS Ampl
 
 ## Status
 
-**Stage 0–2 complete (local):** Amplify Gen 3 scaffold, email auth config, schema/RLS/RPCs, curriculum seed (14×3). No cloud deploy. Adaptive engine (Stage 3) and 210-question bank (Stage 4) not started.
+**Stage 0–3 complete (local):** Amplify Gen 3 scaffold, auth/schema/RLS, curriculum seed, adaptive engine + server-side scoring. No cloud deploy. Question bank (Stage 4) and full product UI (Stage 5) next.
 
 ## Quick start (frontend)
 

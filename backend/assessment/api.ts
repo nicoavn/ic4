@@ -98,6 +98,23 @@ export async function recordAttemptAnswer(
   return data
 }
 
+/** Persist completed attempt with derived summary (no evaluation keys). */
+export async function completeAssessmentAttempt(
+  client: BackendClient,
+  attemptId: number | string,
+  state: Record<string, unknown>,
+  summary: Record<string, unknown>,
+): Promise<AssessmentAttempt> {
+  assertNoEvaluationLeak(summary)
+  const { data, error } = await client.rpc('complete_assessment_attempt', {
+    p_attempt_id: Number(attemptId),
+    p_state: state,
+    p_summary: summary,
+  })
+  if (error) throw new Error(error.message ?? 'complete_assessment_attempt failed')
+  return asAttempt(Array.isArray(data) ? data[0] : data)
+}
+
 /** Public question content only — never select from private.question_evaluation. */
 export async function listPublicQuestions(client: BackendClient): Promise<PublicQuestion[]> {
   const { data, error } = await client

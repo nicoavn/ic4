@@ -31,8 +31,11 @@ Docs: [Tables and migrations](https://docs.aws.amazon.com/amplify/latest/usergui
 | `get_assessment_attempt(id)` | Fetch owned attempt |
 | `resume_assessment_attempt(id)` | Fetch owned `in_progress` attempt |
 | `save_assessment_state(id, state)` | Persist progression blob |
-| `record_attempt_answer(attempt_id, question_id, response)` | Store response; returns no evaluation keys |
+| `record_attempt_answer(attempt_id, question_id, response)` | Server-side score via `private.score_response`; safe result only |
+| `complete_assessment_attempt(id, state, summary)` | Mark completed + store derived summary |
 | `list_concepts()` | Curriculum shell |
+
+Private helpers: `private.clamp01`, `private.score_response` (not exposed on the data API).
 
 TypeScript wrappers: `backend/assessment/api.ts`. Client leak guard: `assertNoEvaluationLeak`.
 
