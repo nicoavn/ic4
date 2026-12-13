@@ -68,8 +68,9 @@ test('history lists seeded completion and opens results', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'History' })).toBeVisible()
   await expect(page.getByText(/quick · senior/i)).toBeVisible()
   await page.getByRole('link', { name: 'Results' }).click()
-  await expect(page.getByRole('heading', { name: 'Results' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Results', exact: true })).toBeVisible()
   await expect(page.getByText(/Overall mastery/i)).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'What drove these scores' })).toBeVisible()
 })
 
 test('study guide loads recommendations and exports markdown', async ({ page }) => {

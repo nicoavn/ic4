@@ -60,6 +60,40 @@ export function demoScore(response: AnswerResponse): EvaluationResult {
   }
 }
 
+/**
+ * `record_attempt_answer` returns an `attempt_answer` row. Safe scoring lives on
+ * `result` (jsonb), not as top-level `score` / `passed` columns. Reading the row
+ * fields directly yields undefined → Number(undefined ?? 0) === 0 for every answer.
+ */
+export function parseRecordedAnswerResult(
+  raw: unknown,
+  fallback: Pick<EvaluationResult, 'questionId' | 'type' | 'level'>,
+): EvaluationResult {
+  const row = (Array.isArray(raw) ? raw[0] : raw) as Record<string, unknown> | null
+  const nested =
+    row && typeof row.result === 'object' && row.result !== null
+      ? (row.result as Record<string, unknown>)
+      : null
+  // Prefer nested result; also accept a bare safe payload if the RPC ever returns one.
+  const safe = nested ?? row ?? {}
+  const scoreRaw = safe.score
+  const score =
+    typeof scoreRaw === 'number'
+      ? scoreRaw
+      : typeof scoreRaw === 'string' && scoreRaw.trim() !== ''
+        ? Number(scoreRaw)
+        : Number.NaN
+
+  return {
+    questionId: fallback.questionId,
+    type: fallback.type,
+    level: fallback.level,
+    score: Number.isFinite(score) ? Math.max(0, Math.min(1, score)) : 0,
+    passed: Boolean(safe.passed),
+    engineVersion: String(safe.engineVersion ?? ENGINE_VERSION),
+  }
+}
+
 export async function beginAttempt(input: {
   mode: AssessmentMode
   targetLevel: TargetLevel
@@ -130,15 +164,11 @@ export async function submitCurrentAnswer(
       response: response as unknown as Record<string, unknown>,
     })
     assertNoEvaluationLeak(raw)
-    const row = (Array.isArray(raw) ? raw[0] : raw) as Record<string, unknown>
-    result = {
+    result = parseRecordedAnswerResult(raw, {
       questionId: qid,
       type: question.type,
       level: question.level,
-      score: Number(row.score ?? 0),
-      passed: Boolean(row.passed),
-      engineVersion: String(row.engineVersion ?? ENGINE_VERSION),
-    }
+    })
   } else {
     result = { ...demoScore(response), questionId: qid, type: question.type, level: question.level }
   }
