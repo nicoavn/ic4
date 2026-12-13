@@ -32,7 +32,7 @@ test.describe('assessment setup and run (local demo)', () => {
     }
     await page.getByRole('button', { name: 'Submit answer' }).click()
 
-    await expect(page.getByText(/Last answer recorded/i)).toBeVisible({ timeout: 10_000 })
+    await expect(page.getByText(/Last answer (recorded|scored)/i)).toBeVisible({ timeout: 10_000 })
     await expect(page.getByText(/1 answers recorded/i)).toBeVisible()
   })
 

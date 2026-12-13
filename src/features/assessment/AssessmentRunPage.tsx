@@ -99,11 +99,17 @@ export function AssessmentRunPage() {
 
       {attempt.lastSafeScore ? (
         <p className="text-sm text-[var(--muted)]" aria-live="polite">
-          Last answer recorded
-          {attempt.scoringMode === 'server'
-            ? ` · score ${attempt.lastSafeScore.score.toFixed(2)} (${attempt.lastSafeScore.passed ? 'pass' : 'below threshold'})`
-            : ' · demo score applied (not authoritative)'}
-          . Continue when ready.
+          {attempt.scoringMode === 'server' ? (
+            <>
+              Last answer scored {attempt.lastSafeScore.score.toFixed(2)}
+              {attempt.lastSafeScore.passed
+                ? ' — at or above the 0.70 pass mark.'
+                : ' — below the 0.70 pass mark for this question.'}{' '}
+              Next question is ready.
+            </>
+          ) : (
+            <>Last answer recorded with a demo score (not authoritative). Next question is ready.</>
+          )}
         </p>
       ) : null}
 
