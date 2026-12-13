@@ -48,7 +48,7 @@ export function AssessmentSetupPage() {
       </header>
 
       {existing && !existing.state.completed ? (
-        <div className="flex flex-wrap items-center gap-3 rounded-md border border-[var(--border)] bg-white/60 px-4 py-3">
+        <div className="flex flex-wrap items-center gap-3 rounded-md border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
           <p className="flex-1 text-sm">You have an in-progress attempt.</p>
           <Button variant="outline" onClick={() => navigate('/assessment/run')}>
             Resume
@@ -68,7 +68,7 @@ export function AssessmentSetupPage() {
               onClick={() => setMode(opt.id)}
               className={cn(
                 'rounded-md border px-4 py-3 text-left',
-                mode === opt.id ? 'border-[var(--accent)] bg-[var(--accent)]/10' : 'border-[var(--border)] bg-white/50',
+                mode === opt.id ? 'border-[var(--accent)] bg-[var(--accent)]/10' : 'border-[var(--border)] bg-[var(--surface)]',
               )}
             >
               <div className="font-semibold">{opt.title}</div>
@@ -92,7 +92,7 @@ export function AssessmentSetupPage() {
                 'rounded-md border px-4 py-3 text-left',
                 targetLevel === opt.id
                   ? 'border-[var(--accent)] bg-[var(--accent)]/10'
-                  : 'border-[var(--border)] bg-white/50',
+                  : 'border-[var(--border)] bg-[var(--surface)]',
               )}
             >
               <div className="font-semibold">{opt.title}</div>
@@ -115,7 +115,7 @@ export function AssessmentSetupPage() {
                   key={g.id}
                   className={cn(
                     'flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm',
-                    on ? 'border-[var(--accent)] bg-[var(--accent)]/10' : 'border-[var(--border)] bg-white/50',
+                    on ? 'border-[var(--accent)] bg-[var(--accent)]/10' : 'border-[var(--border)] bg-[var(--surface)]',
                   )}
                 >
                   <input

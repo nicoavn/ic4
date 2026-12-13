@@ -82,7 +82,7 @@ export function AuthPage() {
       </header>
 
       {sessionEmail ? (
-        <div className="space-y-3 rounded-md border border-[var(--border)] bg-white/60 px-4 py-3">
+        <div className="space-y-3 rounded-md border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
           <p className="text-sm">Signed in as {sessionEmail}</p>
           <Button
             variant="outline"
@@ -114,7 +114,7 @@ export function AuthPage() {
           <label className="block text-sm">
             Email
             <input
-              className="mt-1 w-full rounded-md border border-[var(--border)] bg-white px-3 py-2"
+              className="mt-1 w-full rounded-md border border-[var(--border)] bg-[var(--card)] px-3 py-2"
               type="email"
               required
               value={email}
@@ -127,7 +127,7 @@ export function AuthPage() {
           <label className="block text-sm">
             Password
             <input
-              className="mt-1 w-full rounded-md border border-[var(--border)] bg-white px-3 py-2"
+              className="mt-1 w-full rounded-md border border-[var(--border)] bg-[var(--card)] px-3 py-2"
               type="password"
               required={tab !== 'reset' || Boolean(token)}
               minLength={8}

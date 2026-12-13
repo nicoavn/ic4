@@ -33,7 +33,7 @@ export function HistoryPage() {
       </header>
 
       {active && !active.state.completed ? (
-        <div className="rounded-md border border-[var(--border)] bg-white/60 px-4 py-3 text-sm">
+        <div className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm">
           In progress ({active.mode} / {active.targetLevel}).{' '}
           <Link className="underline" to="/assessment/run">
             Resume
