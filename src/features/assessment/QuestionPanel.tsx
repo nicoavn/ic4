@@ -47,7 +47,7 @@ export function QuestionPanel({ question, onSubmit, disabled }: Props) {
   return (
     <div className="space-y-6">
       {question.scenario ? (
-        <p className="rounded-md border border-[var(--border)]/80 bg-white/50 px-4 py-3 text-sm text-[var(--muted)]">
+        <p className="rounded-md border border-[var(--border)]/80 bg-[var(--surface)] px-4 py-3 text-sm text-[var(--muted)]">
           {question.scenario}
         </p>
       ) : null}
@@ -64,7 +64,7 @@ export function QuestionPanel({ question, onSubmit, disabled }: Props) {
             return (
               <li
                 key={id}
-                className="flex items-center gap-3 rounded-md border border-[var(--border)] bg-white/70 px-3 py-2"
+                className="flex items-center gap-3 rounded-md border border-[var(--border)] bg-[var(--surface-strong)] px-3 py-2"
               >
                 <span className="w-6 text-sm font-semibold text-[var(--accent)]">{index + 1}</span>
                 <span className="flex-1 text-sm">{opt.label}</span>
@@ -107,7 +107,7 @@ export function QuestionPanel({ question, onSubmit, disabled }: Props) {
                     'w-full rounded-md border px-4 py-3 text-left text-sm transition-colors',
                     active
                       ? 'border-[var(--accent)] bg-[var(--accent)]/10'
-                      : 'border-[var(--border)] bg-white/60 hover:bg-white',
+                      : 'border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-strong)]',
                   )}
                 >
                   <span className="mr-2 font-semibold text-[var(--accent)]">{opt.id.toUpperCase()}.</span>

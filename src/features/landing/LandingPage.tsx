@@ -7,7 +7,7 @@ export function LandingPage() {
       <section className="relative overflow-hidden pt-10 md:pt-16">
         <div
           aria-hidden
-          className="pointer-events-none absolute -right-24 -top-16 h-72 w-72 rounded-full bg-[radial-gradient(circle,_rgba(15,118,110,0.22),_transparent_70%)] blur-2xl"
+          className="pointer-events-none absolute -right-24 -top-16 h-72 w-72 rounded-full bg-[radial-gradient(circle,_var(--hero-glow),_transparent_70%)] blur-2xl"
         />
         <h1 className="font-display text-5xl font-semibold tracking-tight text-[var(--foreground)] md:text-6xl">
           System Design Assessment
@@ -25,7 +25,7 @@ export function LandingPage() {
           </Link>
           <Link
             to="/auth"
-            className="inline-flex h-11 items-center justify-center rounded-md border border-[var(--border)] px-5 text-sm font-medium transition-colors hover:bg-black/5"
+            className="inline-flex h-11 items-center justify-center rounded-md border border-[var(--border)] px-5 text-sm font-medium transition-colors hover:bg-[var(--hover)]"
           >
             Sign in
           </Link>

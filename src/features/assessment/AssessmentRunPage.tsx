@@ -84,7 +84,7 @@ export function AssessmentRunPage() {
       </div>
 
       <div
-        className="h-2 overflow-hidden rounded-full bg-black/10"
+        className="h-2 overflow-hidden rounded-full bg-[var(--track)]"
         role="progressbar"
         aria-valuemin={0}
         aria-valuemax={Math.max(queueLen * 3, 1)}

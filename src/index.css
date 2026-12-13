@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 
 :root {
+  color-scheme: light;
   --background: #f7f4ef;
   --foreground: #1c1917;
   --muted: #78716c;
@@ -9,6 +10,14 @@
   --border: #d6d3d1;
   --card: #ffffff;
   --ring: #0f766e;
+  --surface: rgb(255 255 255 / 0.62);
+  --surface-strong: rgb(255 255 255 / 0.82);
+  --hover: rgb(28 25 23 / 0.05);
+  --track: rgb(28 25 23 / 0.1);
+  --shell-glow: #d1fae5;
+  --shell-mid: #f7f4ef;
+  --shell-edge: #ebe4d8;
+  --hero-glow: rgb(15 118 110 / 0.22);
   --font-sans: 'Source Sans 3', 'Segoe UI', sans-serif;
   --font-display: 'Fraunces', 'Times New Roman', serif;
   font-family: var(--font-sans);
@@ -22,6 +31,26 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+html.dark {
+  color-scheme: dark;
+  --background: #141210;
+  --foreground: #f5f0e8;
+  --muted: #a8a29e;
+  --accent: #2dd4bf;
+  --accent-foreground: #042f2e;
+  --border: #44403c;
+  --card: #1c1917;
+  --ring: #2dd4bf;
+  --surface: rgb(28 25 23 / 0.72);
+  --surface-strong: rgb(41 37 36 / 0.9);
+  --hover: rgb(245 240 232 / 0.08);
+  --track: rgb(245 240 232 / 0.14);
+  --shell-glow: #134e4a;
+  --shell-mid: #141210;
+  --shell-edge: #1c1917;
+  --hero-glow: rgb(45 212 191 / 0.18);
+}
+
 * {
   box-sizing: border-box;
 }
@@ -30,6 +59,8 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  background-color: var(--background);
+  color: var(--foreground);
 }
 
 #root {
@@ -45,12 +76,23 @@ a {
   font-family: var(--font-display);
 }
 
+input,
+textarea,
+select {
+  background-color: var(--card);
+  color: var(--foreground);
+}
+
 @media print {
   body {
     background: white;
+    color: black;
   }
   header,
   footer {
     display: none !important;
+  }
+  html.dark {
+    color-scheme: light;
   }
 }
