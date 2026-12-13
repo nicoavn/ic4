@@ -79,7 +79,7 @@ export function ResultsPage() {
 
       {summary.recommendations.length > 0 ? (
         <div>
-          <h2 className="text-lg font-semibold">Why these results</h2>
+          <h2 className="text-lg font-semibold">What drove these scores</h2>
           <p className="mt-1 text-sm text-[var(--muted)]">
             Derived from mastery, ceiling, and evidence counts — not AI prose.
           </p>
