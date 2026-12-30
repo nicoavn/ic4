@@ -25,11 +25,12 @@ export function createInitialState(input: {
   targetLevel: ProgressionState['targetLevel']
   bank: EngineQuestion[]
   queue?: string[]
+  concepts?: ConceptMeta[]
 }): ProgressionState {
   const all = listSubconceptIds(input.bank)
   const queue = input.queue?.length
     ? input.queue
-    : modeQueueLimit(input.mode, all)
+    : modeQueueLimit(input.mode, all, input.concepts)
 
   return {
     version: 2,

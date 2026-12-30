@@ -82,7 +82,7 @@ describe('run progress', () => {
     expect(progress.topicsCompleted).toBe(1)
     expect(progress.percent).toBe(50)
     expect(progress.answered).toBeGreaterThan(1)
-    expect(progress.answered).toBeLessThanOrEqual(5)
+    expect(progress.answered).toBeLessThanOrEqual(6)
     expect(progress.caption).toContain('1 of 2 topics complete')
     expect(progress.caption).toContain(`${progress.answered} answers recorded`)
   })

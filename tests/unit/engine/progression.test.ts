@@ -71,7 +71,7 @@ describe('selection + progression', () => {
     expect(state.answeredQuestionIds.length).toBeLessThanOrEqual(MAX_QUESTIONS_PER_SUBCONCEPT)
   })
 
-  it('enforces max 5 questions per subconcept', () => {
+  it('enforces max 6 questions per subconcept', () => {
     let state = createInitialState({
       mode: 'comprehensive',
       targetLevel: 'senior',
@@ -82,7 +82,7 @@ describe('selection + progression', () => {
       ...state,
       subconcepts: {
         'caching.placement': {
-          asked: 5,
+          asked: 6,
           ceiling: 1,
           levelScores: { 1: [1], 2: [], 3: [] },
           pendingConfirmation: null,

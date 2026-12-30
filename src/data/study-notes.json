@@ -1,0 +1,1179 @@
+{
+  "bankVersion": "1.2.0",
+  "notes": {
+    "networking.latency-throughput": {
+      "what": "Latency is how long one request takes. Throughput is how much work finishes per second. They can move independently.",
+      "why": "A flash-sale p95 spike with flat RPS is a delay problem, not a capacity collapse. Optimizing the wrong metric wastes money and misses the incident.",
+      "good": {
+        "l1": "Name latency vs throughput and read a simple symptom (p95 up, RPS flat).",
+        "l2": "Pick measurements that separate delay from saturation: percentiles, completion rate, queue/CPU/NIC saturation.",
+        "l3": "Order a diagnosis: confirm load is stable, inspect tails with saturation, find the slow hop, fix, remeasure."
+      },
+      "wrongTurns": [
+        "Treat bandwidth upgrades as a cure for every latency spike.",
+        "Assume latency and throughput always move together."
+      ],
+      "dependsOn": [],
+      "practice": [
+        {
+          "questionId": "q-networking-latency-throughput-l1-a",
+          "prompt": "What does this pattern most strongly indicate?",
+          "scenario": "Checkout p95 jumped from 80ms to 900ms while successful requests/sec stayed flat during a flash sale."
+        },
+        {
+          "questionId": "q-networking-latency-throughput-l1-b",
+          "prompt": "Which claim about latency and throughput is incorrect?",
+          "scenario": "Checkout p95 jumped from 80ms to 900ms while successful requests/sec stayed flat during a flash sale."
+        }
+      ]
+    },
+    "networking.protocols": {
+      "what": "Transport and application protocols trade reliability, ordering, and latency. TCP is a reliable byte stream; UDP favors timely datagrams.",
+      "why": "Realtime games and RPC stacks fail when the protocol stalls on loss or when the wrong layer is used for the job.",
+      "good": {
+        "l1": "Match UDP-style delivery to loss-tolerant, latency-sensitive updates.",
+        "l2": "Compare HTTP/1.1 vs multiplexed RPC and where TLS terminates.",
+        "l3": "Order protocol choice: workload needs, loss behavior, then operational constraints."
+      },
+      "wrongTurns": [
+        "Claim TCP is always lower latency than UDP.",
+        "Pick a file or mail protocol for an interactive loop."
+      ],
+      "dependsOn": [
+        "networking.latency-throughput"
+      ],
+      "practice": [
+        {
+          "questionId": "q-networking-protocols-l1-a",
+          "prompt": "Which transport choice fits this workload best as a default?",
+          "scenario": "A realtime game needs ~30ms state updates that can tolerate occasional loss better than stalls."
+        },
+        {
+          "questionId": "q-networking-protocols-l1-b",
+          "prompt": "Which assumption about TCP is incorrect for interactive APIs?",
+          "scenario": "A realtime game needs ~30ms state updates that can tolerate occasional loss better than stalls."
+        }
+      ]
+    },
+    "networking.connection-management": {
+      "what": "Connections have setup cost. Pools, keep-alives, and idle timeouts control reuse without leaking sockets.",
+      "why": "Handshake storms and exhausted pools show up as latency even when backends are healthy.",
+      "good": {
+        "l1": "Explain why pooling beats a new TCP+TLS handshake per request.",
+        "l2": "Size pools against concurrency and downstream limits.",
+        "l3": "Tune pools in order: measure churn, bound idle/lifetime, then align with load balancer timeouts."
+      },
+      "wrongTurns": [
+        "Never close sockets after I/O errors.",
+        "Open unbounded connections under load."
+      ],
+      "dependsOn": [
+        "networking.protocols"
+      ],
+      "practice": [
+        {
+          "questionId": "q-networking-connection-management-l1-a",
+          "prompt": "Which cost dominates under that pattern?",
+          "scenario": "An API service opens a brand-new TLS connection for every outbound dependency call during peak traffic."
+        },
+        {
+          "questionId": "q-networking-connection-management-l1-b",
+          "prompt": "Which assumption about connection pools is incorrect?",
+          "scenario": "An API service opens a brand-new TLS connection for every outbound dependency call during peak traffic."
+        }
+      ]
+    },
+    "storage.durability": {
+      "what": "Durability means acknowledged writes survive disk, host, and zone failure. Copies must live in independent failure domains.",
+      "why": "A single replica or one AZ is not a durability story, even if the disk is labeled enterprise.",
+      "good": {
+        "l1": "Require independent copies before acknowledging a durable write.",
+        "l2": "Separate durability from availability and from backup.",
+        "l3": "Validate a durability claim: failure domains, ack policy, restore test."
+      },
+      "wrongTurns": [
+        "Store the only copy on a laptop disk.",
+        "Equate RAID inside one host with multi-AZ durability."
+      ],
+      "dependsOn": [],
+      "practice": [
+        {
+          "questionId": "q-storage-durability-l1-a",
+          "prompt": "Which design best matches that durability goal?",
+          "scenario": "Payment receipts must survive two concurrent disk failures in one rack without silent loss."
+        },
+        {
+          "questionId": "q-storage-durability-l1-b",
+          "prompt": "Which assumption about durability is incorrect?",
+          "scenario": "Payment receipts must survive two concurrent disk failures in one rack without silent loss."
+        }
+      ]
+    },
+    "storage.access-patterns": {
+      "what": "Sequential scans, random reads, and object vs block APIs want different layouts and caches.",
+      "why": "A video read path and an analytics append path fail if you reuse the same I/O assumptions.",
+      "good": {
+        "l1": "Name sequential vs random and object vs block.",
+        "l2": "Choose storage from the access pattern, not from a generic 'database' label.",
+        "l3": "Analyze a workload: request size, read/write mix, then layout."
+      },
+      "wrongTurns": [
+        "Ignore access pattern and pick storage by brand.",
+        "Use random 4K I/O assumptions for large sequential media."
+      ],
+      "dependsOn": [
+        "storage.durability"
+      ],
+      "practice": [
+        {
+          "questionId": "q-storage-access-patterns-l1-a",
+          "prompt": "Which storage optimization fits this workload best?",
+          "scenario": "A media service streams large video objects mostly sequentially, with rare random seeks."
+        },
+        {
+          "questionId": "q-storage-access-patterns-l1-b",
+          "prompt": "Which assumption about object storage is incorrect?",
+          "scenario": "A media service streams large video objects mostly sequentially, with rare random seeks."
+        }
+      ]
+    },
+    "storage.replication": {
+      "what": "Sync replication waits for a replica before ack. Async replication is faster and can lose recent writes on failover.",
+      "why": "Failover without stating RPO/RTO turns a replica into silent data loss.",
+      "good": {
+        "l1": "Contrast sync vs async ack.",
+        "l2": "Pick replication from the allowed data-loss window.",
+        "l3": "Run a planned failover: fence, promote, verify, then reopen writes."
+      },
+      "wrongTurns": [
+        "Fail over without fencing the old primary.",
+        "Treat async replicas as zero-loss."
+      ],
+      "dependsOn": [
+        "storage.durability"
+      ],
+      "practice": [
+        {
+          "questionId": "q-storage-replication-l1-a",
+          "prompt": "What does choosing synchronous cross-AZ replication primarily buy you?",
+          "scenario": "Orders are written in region A with an asynchronous replica in region B used for disaster recovery."
+        },
+        {
+          "questionId": "q-storage-replication-l1-b",
+          "prompt": "Which assumption about async replication is incorrect?",
+          "scenario": "Orders are written in region A with an asynchronous replica in region B used for disaster recovery."
+        }
+      ]
+    },
+    "caching.placement": {
+      "what": "Caches can sit in the client, CDN, application, or beside the datastore. Placement decides hit ratio, invalidation fan-out, and privacy.",
+      "why": "Putting a cache in the wrong layer either never hits or serves private data to the wrong user.",
+      "good": {
+        "l1": "Name the common cache layers.",
+        "l2": "Place a cache next to the hottest read that is safe to share.",
+        "l3": "Introduce a layer: measure, choose key, then add invalidation."
+      },
+      "wrongTurns": [
+        "Use a new random key on every request.",
+        "Cache personalized HTML on a shared CDN key."
+      ],
+      "dependsOn": [
+        "storage.access-patterns"
+      ],
+      "practice": [
+        {
+          "questionId": "q-caching-placement-l1-a",
+          "prompt": "Where should you place a cache for anonymous product HTML first?",
+          "scenario": "Product pages are expensive to render and mostly identical for anonymous users, but personalized carts must stay private."
+        },
+        {
+          "questionId": "q-caching-placement-l1-b",
+          "prompt": "Which assumption about multi-layer caching is incorrect?",
+          "scenario": "Product pages are expensive to render and mostly identical for anonymous users, but personalized carts must stay private."
+        }
+      ]
+    },
+    "caching.invalidation": {
+      "what": "Invalidation keeps cached copies from serving stale writes. Tools include TTL, explicit purge, and write-through/write-back.",
+      "why": "Stale prices and profiles are usually an invalidation bug, not a cache-size bug.",
+      "good": {
+        "l1": "Explain TTL vs explicit purge.",
+        "l2": "Choose write-through vs write-back from durability needs.",
+        "l3": "Fix stale reads: find writers, pick a version or purge path, then bound TTL."
+      },
+      "wrongTurns": [
+        "Delete unrelated logs to 'refresh' cache.",
+        "Rely on TTL alone when writes must be visible immediately."
+      ],
+      "dependsOn": [
+        "caching.placement"
+      ],
+      "practice": [
+        {
+          "questionId": "q-caching-invalidation-l1-a",
+          "prompt": "Which invalidation approach best fits mutable price data?",
+          "scenario": "Catalog prices change a few times per day; showing yesterday’s price at checkout is unacceptable."
+        },
+        {
+          "questionId": "q-caching-invalidation-l1-b",
+          "prompt": "Which assumption about invalidation is incorrect?",
+          "scenario": "Catalog prices change a few times per day; showing yesterday’s price at checkout is unacceptable."
+        }
+      ]
+    },
+    "caching.stampede": {
+      "what": "A stampede is many clients missing the same key and hitting origin together. Locks, coalescing, and jittered TTLs protect origin.",
+      "why": "A popular key expiry can take down the database even when average hit ratio looks fine.",
+      "good": {
+        "l1": "Recognize a miss burst after a hot key expires.",
+        "l2": "Use request coalescing or a lock so one filler rebuilds the key.",
+        "l3": "Harden: jitter TTLs, coalesce, then shed origin load."
+      },
+      "wrongTurns": [
+        "Retry in lockstep with no jitter.",
+        "Let every waiter recompute the same value."
+      ],
+      "dependsOn": [
+        "caching.invalidation"
+      ],
+      "practice": [
+        {
+          "questionId": "q-caching-stampede-l1-a",
+          "prompt": "What is the primary goal of stampede control?",
+          "scenario": "A popular cache key expires and hundreds of app instances miss at once, stampeding the origin."
+        },
+        {
+          "questionId": "q-caching-stampede-l1-b",
+          "prompt": "Which assumption about miss handling is incorrect?",
+          "scenario": "A popular cache key expires and hundreds of app instances miss at once, stampeding the origin."
+        }
+      ]
+    },
+    "databases.indexing": {
+      "what": "Indexes make selective lookups cheap and writes more expensive. Query plans show whether the index is used.",
+      "why": "A missing or unused index turns a product page into a table scan under load.",
+      "good": {
+        "l1": "Know primary vs secondary indexes.",
+        "l2": "Match the index to the filter and sort in the query.",
+        "l3": "Improve a slow query: capture the plan, add a selective index, remeasure writes."
+      },
+      "wrongTurns": [
+        "Index every column.",
+        "Judge an index by table name aesthetics."
+      ],
+      "dependsOn": [
+        "storage.access-patterns"
+      ],
+      "practice": [
+        {
+          "questionId": "q-databases-indexing-l1-a",
+          "prompt": "Which indexing change is most likely to help that query?",
+          "scenario": "A checkout query filters orders by customer_id and created_at; p95 jumped after traffic grew."
+        },
+        {
+          "questionId": "q-databases-indexing-l1-b",
+          "prompt": "Which assumption about secondary indexes is incorrect?",
+          "scenario": "A checkout query filters orders by customer_id and created_at; p95 jumped after traffic grew."
+        }
+      ]
+    },
+    "databases.transactions": {
+      "what": "A transaction groups reads and writes so they commit or roll back together. Isolation controls which anomalies are allowed.",
+      "why": "Payment and inventory paths lose money when two writers interleave without a boundary.",
+      "good": {
+        "l1": "State ACID at a high level.",
+        "l2": "Pick isolation from the anomaly you cannot tolerate.",
+        "l3": "Design a payment write: lock or version, commit, then emit side effects."
+      },
+      "wrongTurns": [
+        "Choose isolation from an ORM logo.",
+        "Hold a transaction open across a user think-time."
+      ],
+      "dependsOn": [
+        "databases.indexing"
+      ],
+      "practice": [
+        {
+          "questionId": "q-databases-transactions-l1-a",
+          "prompt": "How should you bound the database transaction?",
+          "scenario": "A payment must debit a wallet and create a ledger entry atomically, while other services call out over HTTP."
+        },
+        {
+          "questionId": "q-databases-transactions-l1-b",
+          "prompt": "Which assumption about transactions is incorrect?",
+          "scenario": "A payment must debit a wallet and create a ledger entry atomically, while other services call out over HTTP."
+        }
+      ]
+    },
+    "databases.sharding": {
+      "what": "Sharding splits rows across nodes by a partition key. Hot keys and cross-shard queries dominate the design.",
+      "why": "A shard key that follows a celebrity or a time prefix creates a single overloaded node.",
+      "good": {
+        "l1": "Explain why a partition key exists.",
+        "l2": "Avoid hotspot keys and unbounded scatter-gather.",
+        "l3": "Introduce sharding: pick the key, plan resharding, then migrate."
+      },
+      "wrongTurns": [
+        "Shard by a monotonically increasing timestamp only.",
+        "Ignore cross-shard transactions until production."
+      ],
+      "dependsOn": [
+        "databases.indexing"
+      ],
+      "practice": [
+        {
+          "questionId": "q-databases-sharding-l1-a",
+          "prompt": "What should a good shard key optimize for here?",
+          "scenario": "A social app’s single primary is CPU-bound; most queries are per-user timelines with occasional global admin reports."
+        },
+        {
+          "questionId": "q-databases-sharding-l1-b",
+          "prompt": "Which assumption about sharding is incorrect?",
+          "scenario": "A social app’s single primary is CPU-bound; most queries are per-user timelines with occasional global admin reports."
+        }
+      ]
+    },
+    "load-balancing.algorithms": {
+      "what": "Balancers spread work with round-robin, least-connections, or hashing. The right choice depends on request cost and affinity.",
+      "why": "Sticky hashing helps caches; it hurts when one key is huge. Least-conn helps uneven request times.",
+      "good": {
+        "l1": "Name round-robin vs least-connections.",
+        "l2": "Use hashing when affinity matters and keys are even.",
+        "l3": "Pick an algorithm: measure cost variance, then affinity needs."
+      },
+      "wrongTurns": [
+        "Choose by vendor logo.",
+        "Hash on a key that one tenant dominates."
+      ],
+      "dependsOn": [
+        "networking.connection-management"
+      ],
+      "practice": [
+        {
+          "questionId": "q-load-balancing-algorithms-l1-a",
+          "prompt": "Which load-balancing algorithm fits this variance best?",
+          "scenario": "Some API requests finish in 5ms; others hold a connection for 30s while generating reports."
+        },
+        {
+          "questionId": "q-load-balancing-algorithms-l1-b",
+          "prompt": "Which assumption about round-robin is incorrect?",
+          "scenario": "Some API requests finish in 5ms; others hold a connection for 30s while generating reports."
+        }
+      ]
+    },
+    "load-balancing.l4-l7": {
+      "what": "L4 balances packets/connections. L7 reads HTTP and can route, retry, and terminate TLS.",
+      "why": "Path-based routing and header affinity need L7; ultra-low overhead TCP fan-out may stay at L4.",
+      "good": {
+        "l1": "Contrast packet vs request routing.",
+        "l2": "Place TLS termination with the layer that must inspect HTTP.",
+        "l3": "Decide L4 vs L7 from routing needs, then operational cost."
+      },
+      "wrongTurns": [
+        "Pick a layer from chassis LED color.",
+        "Terminate TLS twice without a reason."
+      ],
+      "dependsOn": [
+        "load-balancing.algorithms"
+      ],
+      "practice": [
+        {
+          "questionId": "q-load-balancing-l4-l7-l1-a",
+          "prompt": "Which balancer layer is required for that routing?",
+          "scenario": "You need to route `/api/billing/*` to a different service pool than `/api/search/*`, with TLS from clients."
+        },
+        {
+          "questionId": "q-load-balancing-l4-l7-l1-b",
+          "prompt": "Which assumption about L4 balancers is incorrect?",
+          "scenario": "You need to route `/api/billing/*` to a different service pool than `/api/search/*`, with TLS from clients."
+        }
+      ]
+    },
+    "load-balancing.health-checks": {
+      "what": "Health checks remove bad instances. Drain lets in-flight work finish before shutdown.",
+      "why": "Deployments that kill busy nodes drop requests even when new nodes are healthy.",
+      "good": {
+        "l1": "Explain active vs passive checks.",
+        "l2": "Fail a node that cannot serve, not one that is merely busy.",
+        "l3": "Harden deploys: drain, then probe, then replace."
+      },
+      "wrongTurns": [
+        "Health endpoints that always return 200.",
+        "Cut connections immediately on SIGTERM."
+      ],
+      "dependsOn": [
+        "load-balancing.l4-l7"
+      ],
+      "practice": [
+        {
+          "questionId": "q-load-balancing-health-checks-l1-a",
+          "prompt": "What should a good readiness check verify?",
+          "scenario": "Instances accept TCP while still warming caches and before dependent databases are reachable."
+        },
+        {
+          "questionId": "q-load-balancing-health-checks-l1-b",
+          "prompt": "Which assumption about health checks is incorrect?",
+          "scenario": "Instances accept TCP while still warming caches and before dependent databases are reachable."
+        }
+      ]
+    },
+    "scalability.horizontal": {
+      "what": "Horizontal scaling adds machines. It works when request handling is share-nothing and state lives in shared stores.",
+      "why": "In-process sessions and local disk pin users to one box and block scale-out.",
+      "good": {
+        "l1": "Define stateless vs sticky local state.",
+        "l2": "Move sessions and uploads off the app instance.",
+        "l3": "Make an app scalable: remove local state, then add replicas behind a balancer."
+      },
+      "wrongTurns": [
+        "Keep session files on local disk.",
+        "Scale a single primary writer by cloning it blindly."
+      ],
+      "dependsOn": [
+        "load-balancing.health-checks"
+      ],
+      "practice": [
+        {
+          "questionId": "q-scalability-horizontal-l1-a",
+          "prompt": "What must change before horizontal scale-out works cleanly?",
+          "scenario": "A monolithic API keeps session state only in local memory; adding instances randomly logs users out."
+        },
+        {
+          "questionId": "q-scalability-horizontal-l1-b",
+          "prompt": "Which assumption about horizontal scaling is incorrect?",
+          "scenario": "A monolithic API keeps session state only in local memory; adding instances randomly logs users out."
+        }
+      ]
+    },
+    "scalability.bottlenecks": {
+      "what": "A bottleneck is the resource that saturates first: CPU, lock, disk, or a downstream quota.",
+      "why": "Adding app replicas in front of a single locked database makes the queue longer, not shorter.",
+      "good": {
+        "l1": "Look for the saturated resource, not the loudest graph.",
+        "l2": "Separate app CPU from datastore or lock contention.",
+        "l3": "Analyze under load: find the limiter, fix it, then add capacity."
+      },
+      "wrongTurns": [
+        "Scale the tier that looks busy in the diagram.",
+        "Ignore lock wait as a bottleneck."
+      ],
+      "dependsOn": [
+        "scalability.horizontal"
+      ],
+      "practice": [
+        {
+          "questionId": "q-scalability-bottlenecks-l1-a",
+          "prompt": "Where is the limiting resource in this picture?",
+          "scenario": "CPU on API pods is idle, but p99 climbs and a single Redis shard shows saturated CPU and queue depth."
+        },
+        {
+          "questionId": "q-scalability-bottlenecks-l1-b",
+          "prompt": "Which assumption about scaling is incorrect?",
+          "scenario": "CPU on API pods is idle, but p99 climbs and a single Redis shard shows saturated CPU and queue depth."
+        }
+      ]
+    },
+    "scalability.backpressure": {
+      "what": "Backpressure slows or rejects work when queues fill, instead of buffering without bound.",
+      "why": "Unbounded queues turn overload into multi-minute latency and then a crash.",
+      "good": {
+        "l1": "Prefer bounded queues over infinite buffers.",
+        "l2": "Shed load at the edge with a clear error.",
+        "l3": "Respond to overload: bound the queue, shed, then add capacity if the SLO allows."
+      },
+      "wrongTurns": [
+        "Return success while dropping work.",
+        "Grow memory queues until the process dies."
+      ],
+      "dependsOn": [
+        "scalability.bottlenecks"
+      ],
+      "practice": [
+        {
+          "questionId": "q-scalability-backpressure-l1-a",
+          "prompt": "What is the purpose of backpressure in this situation?",
+          "scenario": "A spike floods a worker queue; consumers fall behind and retries multiply until memory and latency explode."
+        },
+        {
+          "questionId": "q-scalability-backpressure-l1-b",
+          "prompt": "Which assumption about overload is incorrect?",
+          "scenario": "A spike floods a worker queue; consumers fall behind and retries multiply until memory and latency explode."
+        }
+      ]
+    },
+    "reliability.redundancy": {
+      "what": "Redundancy keeps spare capacity in independent failure domains so one host or zone loss is not an outage.",
+      "why": "N+1 on one hypervisor is not redundancy. Blast radius is the unit that fails together.",
+      "good": {
+        "l1": "Place replicas in more than one failure domain.",
+        "l2": "Size N+1 against the largest domain you can lose.",
+        "l3": "Improve redundancy: map domains, remove shared fate, then test failover."
+      },
+      "wrongTurns": [
+        "Colocate every replica on one hypervisor.",
+        "Count copies without checking they share a switch or AZ."
+      ],
+      "dependsOn": [
+        "scalability.horizontal"
+      ],
+      "practice": [
+        {
+          "questionId": "q-reliability-redundancy-l1-a",
+          "prompt": "What does useful redundancy require here?",
+          "scenario": "A critical API runs three replicas in one availability zone; a zone outage takes the product offline."
+        },
+        {
+          "questionId": "q-reliability-redundancy-l1-b",
+          "prompt": "Which assumption about redundancy is incorrect?",
+          "scenario": "A critical API runs three replicas in one availability zone; a zone outage takes the product offline."
+        }
+      ]
+    },
+    "reliability.retry-timeout": {
+      "what": "Timeouts bound waits. Retries need budgets, jitter, and idempotent handlers or they amplify failure.",
+      "why": "A slow dependency plus synchronized retries becomes a retry storm.",
+      "good": {
+        "l1": "Set a timeout shorter than the user budget.",
+        "l2": "Retry only idempotent operations, with jitter and a cap.",
+        "l3": "Harden clients: timeout, budget, jitter, then idempotency keys."
+      },
+      "wrongTurns": [
+        "Retry forever with zero delay.",
+        "Retry non-idempotent charges blindly."
+      ],
+      "dependsOn": [
+        "reliability.redundancy"
+      ],
+      "practice": [
+        {
+          "questionId": "q-reliability-retry-timeout-l1-a",
+          "prompt": "Which retry policy is safest by default?",
+          "scenario": "A flaky dependency times out; clients retry aggressively and turn a small outage into a site-wide retry storm."
+        },
+        {
+          "questionId": "q-reliability-retry-timeout-l1-b",
+          "prompt": "Which assumption about retries is incorrect?",
+          "scenario": "A flaky dependency times out; clients retry aggressively and turn a small outage into a site-wide retry storm."
+        }
+      ]
+    },
+    "reliability.disaster-recovery": {
+      "what": "DR plans for site loss. RPO is acceptable data loss; RTO is acceptable downtime. Both need practice.",
+      "why": "A slide with RPO/RTO and no failover drill is not a recovery capability.",
+      "good": {
+        "l1": "Define RPO and RTO.",
+        "l2": "Match backup and replica lag to the RPO.",
+        "l3": "Build DR: set targets, automate failover, run a drill, record gaps."
+      },
+      "wrongTurns": [
+        "Write targets and never practice.",
+        "Assume backups restore inside the RTO without a test."
+      ],
+      "dependsOn": [
+        "storage.replication",
+        "reliability.redundancy"
+      ],
+      "practice": [
+        {
+          "questionId": "q-reliability-disaster-recovery-l1-a",
+          "prompt": "What do RPO and RTO specify?",
+          "scenario": "Leadership asks whether the company can survive losing an entire region; nobody has tested restores this year."
+        },
+        {
+          "questionId": "q-reliability-disaster-recovery-l1-b",
+          "prompt": "Which assumption about DR is incorrect?",
+          "scenario": "Leadership asks whether the company can survive losing an entire region; nobody has tested restores this year."
+        }
+      ]
+    },
+    "consistency.models": {
+      "what": "Strong consistency makes a read see the latest write. Eventual consistency allows a lag. Causal consistency preserves happens-before.",
+      "why": "A like-count can be eventual; a bank balance usually cannot. The model is a product choice.",
+      "good": {
+        "l1": "Name strong vs eventual.",
+        "l2": "Pick a model from the anomaly the user would notice.",
+        "l3": "Choose consistency: list operations, mark which need a linearizable read, then place replicas."
+      },
+      "wrongTurns": [
+        "Pick a model from a trending buzzword.",
+        "Use eventual reads on a uniqueness check."
+      ],
+      "dependsOn": [
+        "databases.transactions"
+      ],
+      "practice": [
+        {
+          "questionId": "q-consistency-models-l1-a",
+          "prompt": "How should you choose consistency for these two reads?",
+          "scenario": "A social feed can show slightly stale like counts, but account balance after a transfer must not go backward."
+        },
+        {
+          "questionId": "q-consistency-models-l1-b",
+          "prompt": "Which assumption about consistency is incorrect?",
+          "scenario": "A social feed can show slightly stale like counts, but account balance after a transfer must not go backward."
+        }
+      ]
+    },
+    "consistency.consensus": {
+      "what": "Consensus elects a leader or commits a log so a quorum agrees on order despite failures.",
+      "why": "Multi-writer without coordination splits the brain and forks data.",
+      "good": {
+        "l1": "Explain why a quorum is more than half.",
+        "l2": "Keep a single leader for a shard's writes.",
+        "l3": "Introduce consensus: define the replicated log, quorum, then failover."
+      },
+      "wrongTurns": [
+        "Let every node accept writes.",
+        "Treat a minority partition as writable."
+      ],
+      "dependsOn": [
+        "consistency.models"
+      ],
+      "practice": [
+        {
+          "questionId": "q-consistency-consensus-l1-a",
+          "prompt": "What does a quorum-based consensus protocol provide here?",
+          "scenario": "Three controllers must agree on a single active leader so only one mutates cluster metadata."
+        },
+        {
+          "questionId": "q-consistency-consensus-l1-b",
+          "prompt": "Which assumption about consensus is incorrect?",
+          "scenario": "Three controllers must agree on a single active leader so only one mutates cluster metadata."
+        }
+      ]
+    },
+    "consistency.conflicts": {
+      "what": "When replicas accept writes apart, conflicts need a merge rule: last-write-wins, CRDT, or an application merge.",
+      "why": "Silent LWW can drop a user's edit. Some values merge; some need a human or a lock.",
+      "good": {
+        "l1": "Recognize concurrent updates as a conflict.",
+        "l2": "Use LWW only when losing an update is acceptable.",
+        "l3": "Design sync: detect conflict, pick merge, then show unresolved cases."
+      },
+      "wrongTurns": [
+        "Delete the record when edits conflict.",
+        "Assume clocks never skew."
+      ],
+      "dependsOn": [
+        "consistency.models"
+      ],
+      "practice": [
+        {
+          "questionId": "q-consistency-conflicts-l1-a",
+          "prompt": "Which conflict strategy fits collaborative notes best when both edits matter?",
+          "scenario": "Two offline mobile clients edit the same note and sync later with conflicting titles and checklists."
+        },
+        {
+          "questionId": "q-consistency-conflicts-l1-b",
+          "prompt": "Which assumption about LWW is incorrect?",
+          "scenario": "Two offline mobile clients edit the same note and sync later with conflicting titles and checklists."
+        }
+      ]
+    },
+    "messaging.queues": {
+      "what": "Queues buffer work. At-least-once delivery means consumers must be idempotent. Ack after the work, not before.",
+      "why": "Ack-on-receive loses jobs when the worker crashes mid-handler.",
+      "good": {
+        "l1": "Explain at-least-once vs at-most-once.",
+        "l2": "Make handlers idempotent and ack after success.",
+        "l3": "Harden a consumer: visibility timeout, idempotency, then dead-letter."
+      },
+      "wrongTurns": [
+        "Ack immediately on receive.",
+        "Assume exactly-once without idempotency."
+      ],
+      "dependsOn": [
+        "reliability.retry-timeout"
+      ],
+      "practice": [
+        {
+          "questionId": "q-messaging-queues-l1-a",
+          "prompt": "What does at-least-once delivery require of consumers?",
+          "scenario": "Order-placement events must be processed at least once; duplicate charges would be catastrophic without safeguards."
+        },
+        {
+          "questionId": "q-messaging-queues-l1-b",
+          "prompt": "Which assumption about queues is incorrect?",
+          "scenario": "Order-placement events must be processed at least once; duplicate charges would be catastrophic without safeguards."
+        }
+      ]
+    },
+    "messaging.pubsub": {
+      "what": "Pub/sub fans an event to many subscribers. Producers should not hard-code every consumer.",
+      "why": "Point-to-point calls between every pair of services recreate a brittle mesh.",
+      "good": {
+        "l1": "Contrast queue work with fan-out events.",
+        "l2": "Give each subscriber its own cursor or subscription.",
+        "l3": "Introduce pub/sub: define the event, isolate subscribers, then handle replay."
+      },
+      "wrongTurns": [
+        "Hard-code every subscriber in the producer.",
+        "Share one queue among independent subscribers that all need the event."
+      ],
+      "dependsOn": [
+        "messaging.queues"
+      ],
+      "practice": [
+        {
+          "questionId": "q-messaging-pubsub-l1-a",
+          "prompt": "Which messaging pattern fits this fan-out?",
+          "scenario": "A single “order.placed” event must notify inventory, email, and analytics without the producer calling each system."
+        },
+        {
+          "questionId": "q-messaging-pubsub-l1-b",
+          "prompt": "Which assumption about pub/sub is incorrect?",
+          "scenario": "A single “order.placed” event must notify inventory, email, and analytics without the producer calling each system."
+        }
+      ]
+    },
+    "messaging.ordering": {
+      "what": "Ordering is usually per key, not global. Partition keys keep a conversation or account on one ordered lane.",
+      "why": "Random keys scramble per-user order; a global lock destroys throughput.",
+      "good": {
+        "l1": "State that order is typically per partition.",
+        "l2": "Choose a key that matches the order the product needs.",
+        "l3": "Design order: pick the key, handle retries, then document gaps."
+      },
+      "wrongTurns": [
+        "Randomize keys when per-conversation order matters.",
+        "Promise global order across all partitions."
+      ],
+      "dependsOn": [
+        "messaging.queues"
+      ],
+      "practice": [
+        {
+          "questionId": "q-messaging-ordering-l1-a",
+          "prompt": "How do you usually get that ordering in a partitioned log?",
+          "scenario": "Chat messages in one conversation must appear in send order, but different conversations can be processed in parallel."
+        },
+        {
+          "questionId": "q-messaging-ordering-l1-b",
+          "prompt": "Which assumption about ordering is incorrect?",
+          "scenario": "Chat messages in one conversation must appear in send order, but different conversations can be processed in parallel."
+        }
+      ]
+    },
+    "apis.design": {
+      "what": "API design names resources, errors, and idempotency so clients can be written without reading server internals.",
+      "why": "Leaking table names and unstable error shapes break every client on the next schema change.",
+      "good": {
+        "l1": "Model resources, not tables.",
+        "l2": "Return stable error codes and validation details.",
+        "l3": "Improve a contract: hide internals, version fields, then document errors."
+      },
+      "wrongTurns": [
+        "Expose internal table names.",
+        "Overload 200 with error payloads and no code."
+      ],
+      "dependsOn": [
+        "networking.protocols"
+      ],
+      "practice": [
+        {
+          "questionId": "q-apis-design-l1-a",
+          "prompt": "Which change most improves this API for clients?",
+          "scenario": "A mobile team is blocked because every backend error returns HTTP 500 with the body `{\"error\":\"failed\"}`, and list endpoints expose raw SQL table names."
+        },
+        {
+          "questionId": "q-apis-design-l1-b",
+          "prompt": "Which assumption about API design is incorrect?",
+          "scenario": "A mobile team is blocked because every backend error returns HTTP 500 with the body `{\"error\":\"failed\"}`, and list endpoints expose raw SQL table names."
+        }
+      ]
+    },
+    "apis.versioning": {
+      "what": "Versioning lets clients migrate. Additive changes are compatible; removing fields is not.",
+      "why": "Old mobile builds stay in the wild. A breaking enum removal strands them.",
+      "good": {
+        "l1": "Prefer additive changes.",
+        "l2": "Deprecate with a window, not a surprise delete.",
+        "l3": "Migrate a field: add the new one, dual-write or dual-read, then remove after clients move."
+      },
+      "wrongTurns": [
+        "Remove enums still used by old builds.",
+        "Break URLs without a version or sunset."
+      ],
+      "dependsOn": [
+        "apis.design"
+      ],
+      "practice": [
+        {
+          "questionId": "q-apis-versioning-l1-a",
+          "prompt": "What is the safest default evolution strategy?",
+          "scenario": "You need to rename a response field that many production clients already parse."
+        },
+        {
+          "questionId": "q-apis-versioning-l1-b",
+          "prompt": "Which assumption about API versioning is incorrect?",
+          "scenario": "You need to rename a response field that many production clients already parse."
+        }
+      ]
+    },
+    "apis.pagination": {
+      "what": "Pagination bounds list responses. Cursors survive inserts better than offsets. Filters should run in the store.",
+      "why": "Unbounded lists dump tables and time out. Offset pages skip or repeat rows when data moves.",
+      "good": {
+        "l1": "Never return an unbounded collection.",
+        "l2": "Prefer cursors for changing data; push filters down.",
+        "l3": "Fix a list API: cap page size, add a cursor, then index the filter."
+      },
+      "wrongTurns": [
+        "Dump entire tables.",
+        "Filter in the client after fetching everything."
+      ],
+      "dependsOn": [
+        "apis.design",
+        "databases.indexing"
+      ],
+      "practice": [
+        {
+          "questionId": "q-apis-pagination-l1-a",
+          "prompt": "Which pagination approach scales best as the table grows?",
+          "scenario": "An admin “list users” endpoint returns 2 million rows in one response and sometimes times out."
+        },
+        {
+          "questionId": "q-apis-pagination-l1-b",
+          "prompt": "Which assumption about OFFSET pagination is incorrect?",
+          "scenario": "An admin “list users” endpoint returns 2 million rows in one response and sometimes times out."
+        }
+      ]
+    },
+    "security.authn": {
+      "what": "Authentication proves identity with sessions or tokens. Credentials must be unguessable, stored carefully, and revocable.",
+      "why": "Tokens in localStorage and sequential session IDs turn XSS or enumeration into account takeover.",
+      "good": {
+        "l1": "Separate identity proof from permission checks.",
+        "l2": "Prefer short-lived credentials and a revocation path.",
+        "l3": "Harden login: protect tokens, rotate, then revoke on logout."
+      },
+      "wrongTurns": [
+        "Use predictable sequential session IDs.",
+        "Store long-lived bearer tokens where scripts can read them."
+      ],
+      "dependsOn": [
+        "apis.design"
+      ],
+      "practice": [
+        {
+          "questionId": "q-security-authn-l1-a",
+          "prompt": "Which authentication practice best reduces that risk?",
+          "scenario": "A SPA stores a long-lived bearer token in localStorage with no rotation; XSS could steal lasting account access."
+        },
+        {
+          "questionId": "q-security-authn-l1-b",
+          "prompt": "Which assumption about authentication is incorrect?",
+          "scenario": "A SPA stores a long-lived bearer token in localStorage with no rotation; XSS could steal lasting account access."
+        }
+      ]
+    },
+    "security.authz": {
+      "what": "Authorization decides what an authenticated caller may do. Least privilege beats a shared admin role.",
+      "why": "Checking login but not ownership lets any user read another user's records.",
+      "good": {
+        "l1": "Check permission on every sensitive action.",
+        "l2": "Enforce RBAC/ABAC on the server, not only in the UI.",
+        "l3": "Implement authz: default deny, scope to the resource, then audit."
+      },
+      "wrongTurns": [
+        "Grant admin to everyone for convenience.",
+        "Trust a client-sent role flag."
+      ],
+      "dependsOn": [
+        "security.authn"
+      ],
+      "practice": [
+        {
+          "questionId": "q-security-authz-l1-a",
+          "prompt": "Where must authorization be enforced?",
+          "scenario": "The UI hides the “Delete user” button for non-admins, but the API still accepts delete from any authenticated caller."
+        },
+        {
+          "questionId": "q-security-authz-l1-b",
+          "prompt": "Which assumption about authorization is incorrect?",
+          "scenario": "The UI hides the “Delete user” button for non-admins, but the API still accepts delete from any authenticated caller."
+        }
+      ]
+    },
+    "security.threats": {
+      "what": "Threat modeling lists abuse cases: injection, data exposure, and confused-deputy calls.",
+      "why": "Internal APIs still see hostile input when a browser or partner can reach them.",
+      "good": {
+        "l1": "Name injection and data exposure as first-class risks.",
+        "l2": "Validate input and redact secrets in logs.",
+        "l3": "Run a pre-launch pass: assets, abuse cases, then controls."
+      },
+      "wrongTurns": [
+        "Skip validation because the API is internal.",
+        "Log tokens while debugging auth."
+      ],
+      "dependsOn": [
+        "security.authz"
+      ],
+      "practice": [
+        {
+          "questionId": "q-security-threats-l1-a",
+          "prompt": "What is the point of threat modeling first?",
+          "scenario": "Before launch, nobody listed how attackers could inject queries, abuse uploads, or scrape private data."
+        },
+        {
+          "questionId": "q-security-threats-l1-b",
+          "prompt": "Which assumption about security controls is incorrect?",
+          "scenario": "Before launch, nobody listed how attackers could inject queries, abuse uploads, or scrape private data."
+        }
+      ]
+    },
+    "observability.metrics": {
+      "what": "Metrics are numeric time series. SLIs measure user-facing success; SLOs set the target. High-cardinality labels explode cost.",
+      "why": "A dashboard of unique user-id labels will fall over before it helps an incident.",
+      "good": {
+        "l1": "Pick SLIs that match user pain (latency, errors).",
+        "l2": "Bound label cardinality.",
+        "l3": "Build an SLO plan: SLI, target, burn alerts, then review."
+      },
+      "wrongTurns": [
+        "Label every request with a user id.",
+        "Alert on CPU only and ignore error rate."
+      ],
+      "dependsOn": [
+        "reliability.redundancy"
+      ],
+      "practice": [
+        {
+          "questionId": "q-observability-metrics-l1-a",
+          "prompt": "Why is that label cardinality dangerous?",
+          "scenario": "On-call wants an SLO for checkout success, but someone proposed a metric label for every user ID."
+        },
+        {
+          "questionId": "q-observability-metrics-l1-b",
+          "prompt": "Which assumption about metrics is incorrect?",
+          "scenario": "On-call wants an SLO for checkout success, but someone proposed a metric label for every user ID."
+        }
+      ]
+    },
+    "observability.logging": {
+      "what": "Logs record events. Structured fields beat free text. Secrets and tokens do not belong in log lines.",
+      "why": "Unstructured logs cannot be queried; password logs become a breach.",
+      "good": {
+        "l1": "Prefer structured fields and a request id.",
+        "l2": "Redact credentials and personal data.",
+        "l3": "Improve logs: schema, redaction, then retention."
+      },
+      "wrongTurns": [
+        "Log plaintext passwords.",
+        "Log only a sentence with no request id."
+      ],
+      "dependsOn": [
+        "observability.metrics"
+      ],
+      "practice": [
+        {
+          "questionId": "q-observability-logging-l1-a",
+          "prompt": "Which logging approach is appropriate for production?",
+          "scenario": "Debug logs currently print raw authorization headers and customer emails as free-form text."
+        },
+        {
+          "questionId": "q-observability-logging-l1-b",
+          "prompt": "Which assumption about logging is incorrect?",
+          "scenario": "Debug logs currently print raw authorization headers and customer emails as free-form text."
+        }
+      ]
+    },
+    "observability.tracing": {
+      "what": "Traces follow one request across services as spans. The critical path shows where time went.",
+      "why": "Without a propagated trace id, a slow checkout cannot be pinned to a hop.",
+      "good": {
+        "l1": "Propagate a trace id across hops.",
+        "l2": "Sample enough to debug tails without tracing every health check.",
+        "l3": "Roll out tracing: inject ids, cover the critical path, then use spans in incidents."
+      },
+      "wrongTurns": [
+        "Drop trace IDs at every hop.",
+        "Trace only the edge and ignore downstream calls."
+      ],
+      "dependsOn": [
+        "observability.logging"
+      ],
+      "practice": [
+        {
+          "questionId": "q-observability-tracing-l1-a",
+          "prompt": "What does distributed tracing add here?",
+          "scenario": "Checkout latency is high across five microservices; host CPU graphs look fine on each box alone."
+        },
+        {
+          "questionId": "q-observability-tracing-l1-b",
+          "prompt": "Which assumption about tracing is incorrect?",
+          "scenario": "Checkout latency is high across five microservices; host CPU graphs look fine on each box alone."
+        }
+      ]
+    },
+    "cdn-edge.caching": {
+      "what": "Edge caches store responses near users. Cache keys and Vary headers decide who shares a copy.",
+      "why": "A key that ignores cookies can serve one user's HTML to another. A key that includes everything never hits.",
+      "good": {
+        "l1": "Explain cache key and hit ratio.",
+        "l2": "Keep private responses out of shared caches.",
+        "l3": "Fix edge correctness: key, vary, then purge on publish."
+      },
+      "wrongTurns": [
+        "Serve private HTML on a URL-only key.",
+        "Cache authenticated pages as public."
+      ],
+      "dependsOn": [
+        "caching.placement"
+      ],
+      "practice": [
+        {
+          "questionId": "q-cdn-edge-caching-l1-a",
+          "prompt": "What is wrong with that cache key?",
+          "scenario": "Authenticated HTML that includes a user’s name is being cached at the CDN keyed only on the URL path."
+        },
+        {
+          "questionId": "q-cdn-edge-caching-l1-b",
+          "prompt": "Which assumption about edge caching is incorrect?",
+          "scenario": "Authenticated HTML that includes a user’s name is being cached at the CDN keyed only on the URL path."
+        }
+      ]
+    },
+    "cdn-edge.geo": {
+      "what": "Geo distribution places PoPs near users and fails over when a region is unhealthy.",
+      "why": "Hairpinning every user to one distant origin wastes the edge and concentrates risk.",
+      "good": {
+        "l1": "Serve from a nearby healthy PoP when possible.",
+        "l2": "Fail over regionally instead of pinning to one origin.",
+        "l3": "Improve geo: map latency, add failover, then test a PoP loss."
+      },
+      "wrongTurns": [
+        "Send all users to one distant unhealthy origin.",
+        "Assume DNS alone handles regional failure."
+      ],
+      "dependsOn": [
+        "cdn-edge.caching"
+      ],
+      "practice": [
+        {
+          "questionId": "q-cdn-edge-geo-l1-a",
+          "prompt": "What does geo distribution primarily buy?",
+          "scenario": "Users in Asia see 300ms+ latency to a single US origin; there is no regional failover plan."
+        },
+        {
+          "questionId": "q-cdn-edge-geo-l1-b",
+          "prompt": "Which assumption about geo distribution is incorrect?",
+          "scenario": "Users in Asia see 300ms+ latency to a single US origin; there is no regional failover plan."
+        }
+      ]
+    },
+    "cdn-edge.dynamic": {
+      "what": "Dynamic edge runs code near users for personalization or auth checks. Secrets and origin data still need a home.",
+      "why": "Copying database credentials to every PoP widens the blast radius.",
+      "good": {
+        "l1": "Keep personalized or secret work off a shared cache.",
+        "l2": "Run only the latency-sensitive slice at the edge.",
+        "l3": "Adopt edge compute: pick the function, bound secrets, then fall back to origin."
+      },
+      "wrongTurns": [
+        "Duplicate database credentials to every PoP.",
+        "Put the whole monolith on the edge with no origin fallback."
+      ],
+      "dependsOn": [
+        "cdn-edge.caching"
+      ],
+      "practice": [
+        {
+          "questionId": "q-cdn-edge-dynamic-l1-a",
+          "prompt": "Where should each concern run?",
+          "scenario": "Product wants A/B banners personalized at the edge, but checkout charges must stay strongly consistent at origin."
+        },
+        {
+          "questionId": "q-cdn-edge-dynamic-l1-b",
+          "prompt": "Which assumption about edge compute is incorrect?",
+          "scenario": "Product wants A/B banners personalized at the edge, but checkout charges must stay strongly consistent at origin."
+        }
+      ]
+    },
+    "cost-capacity.unit-economics": {
+      "what": "Unit economics is cost per request or per user. Egress, idle capacity, and chatty retries often dominate.",
+      "why": "A design that looks cheap on compute can lose money on cross-region bytes.",
+      "good": {
+        "l1": "Name cost per request as a design metric.",
+        "l2": "Include egress and retries, not only instance price.",
+        "l3": "Review cost: measure the unit, find waste, then change the hot path."
+      },
+      "wrongTurns": [
+        "Ignore egress because compute looks cheap.",
+        "Optimize a cold path while the hot path fans out."
+      ],
+      "dependsOn": [
+        "scalability.horizontal"
+      ],
+      "practice": [
+        {
+          "questionId": "q-cost-capacity-unit-economics-l1-a",
+          "prompt": "What should you track to explain efficiency?",
+          "scenario": "The monthly AWS bill rose 40%, but nobody can say whether cost per checkout went up or traffic did."
+        },
+        {
+          "questionId": "q-cost-capacity-unit-economics-l1-b",
+          "prompt": "Which assumption about cloud spend is incorrect?",
+          "scenario": "The monthly AWS bill rose 40%, but nobody can say whether cost per checkout went up or traffic did."
+        }
+      ]
+    },
+    "cost-capacity.quotas": {
+      "what": "Quotas and rate limits protect shared capacity and keep one tenant from starving others.",
+      "why": "An unlimited expensive API is both an outage risk and a cost risk.",
+      "good": {
+        "l1": "Put limits on expensive or unbounded operations.",
+        "l2": "Return a clear retry-after instead of timing out.",
+        "l3": "Introduce quotas: pick the key, set burst vs sustain, then monitor rejects."
+      },
+      "wrongTurns": [
+        "Leave the most expensive APIs unlimited.",
+        "Limit only anonymous users and ignore partner keys."
+      ],
+      "dependsOn": [
+        "apis.design"
+      ],
+      "practice": [
+        {
+          "questionId": "q-cost-capacity-quotas-l1-a",
+          "prompt": "What should quotas accomplish here?",
+          "scenario": "One noisy tenant’s batch job saturated a shared API and starved everyone else’s interactive traffic."
+        },
+        {
+          "questionId": "q-cost-capacity-quotas-l1-b",
+          "prompt": "Which assumption about rate limits is incorrect?",
+          "scenario": "One noisy tenant’s batch job saturated a shared API and starved everyone else’s interactive traffic."
+        }
+      ]
+    },
+    "cost-capacity.rightsizing": {
+      "what": "Rightsizing matches provisioned capacity to real load. Always-max instances waste money; too-small ones miss SLOs.",
+      "why": "Idle peak capacity is a silent bill. Blind downsizing during a sale is an outage.",
+      "good": {
+        "l1": "Compare provisioned vs used capacity.",
+        "l2": "Use on-demand or autoscaling for spiky load.",
+        "l3": "Run a rightsizing pass: measure headroom, cut idle, then watch SLOs."
+      },
+      "wrongTurns": [
+        "Pay for always-max capacity with no review.",
+        "Cut replicas without checking peak."
+      ],
+      "dependsOn": [
+        "cost-capacity.unit-economics"
+      ],
+      "practice": [
+        {
+          "questionId": "q-cost-capacity-rightsizing-l1-a",
+          "prompt": "What does rightsizing mean here?",
+          "scenario": "Fleet average CPU is 8% on oversized instances that run 24/7 “just in case.”"
+        },
+        {
+          "questionId": "q-cost-capacity-rightsizing-l1-b",
+          "prompt": "Which assumption about instance size is incorrect?",
+          "scenario": "Fleet average CPU is 8% on oversized instances that run 24/7 “just in case.”"
+        }
+      ]
+    }
+  }
+}
