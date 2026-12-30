@@ -5,7 +5,7 @@
 | Command | Coverage |
 | --- | --- |
 | `npm test` | Vitest: engine, contracts, migrations structure, question bank, frontend session helpers |
-| `npm run validate:questions` | 210-question bank structure / types / levels |
+| `npm run validate:questions` | 252-question bank structure / types / levels / metadata |
 | `npm run validate:migrations` | Offline SQL/RLS/RPC assertions |
 | `npm run test:e2e` | Playwright: landing, setup/run/exit/resume, privacy, auth error path, history/results/study (seeded), mobile landing |
 | `npm run build` | `tsc -b` + Vite production build |

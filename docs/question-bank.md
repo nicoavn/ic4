@@ -5,18 +5,20 @@
 | Path | Role |
 | --- | --- |
 | `content/question-bank/packs.json` | Hand-authored interview-style packs (scenario + stems/options per topic) |
-| `content/question-bank/generate.mjs` | Builds 210 questions from packs.json |
+| `content/question-bank/generate.mjs` | Builds 252 questions, curriculum seed, frontend concepts, and public notes |
 | `content/question-bank/bank.json` | Generated payload including evaluation (validator / seed source) |
 | `content/question-bank/public-bank.json` | Public-only copy (no evaluation) |
 | `src/data/public-bank.json` | Browser-safe mirror of public-bank (no answer keys) |
-| `content/question-bank/curriculum.ts` | Group/subconcept IDs aligned with `seed.sql` |
+| `content/question-bank/curriculum.ts` | Group/subconcept IDs |
+| `content/question-bank/curriculum-meta.json` | Priorities, descriptions, dependencies (source of truth) |
+| `content/question-bank/notes.json` | Original public study notes |
 | `seeds/question-bank.sql` | Idempotent SQL for `public.question` + `private.question_evaluation` |
-| `scripts/validate-question-bank.ts` | Structure, IDs, types, levels, no placeholders |
+| `scripts/validate-question-bank.ts` | Structure, mirrors, metadata, passability, ranking start, letter diversity |
 
 ## Counts
 
-- 14 groups × 3 subconcepts × 5 questions = **210**
-- Per subconcept: L1×2, L2×2, L3×1
+- 14 groups × 3 subconcepts × 6 questions = **252**
+- Per subconcept: L1×2, L2×2, L3×2
 - All six types present (`single`, `incorrect_assumption`, `multi_select`, `trade_off`, `consequence`, `ranking`)
 
 ## Commands
