@@ -21,6 +21,7 @@ export const BankQuestionSchema = z.object({
   prompt: z.string().min(24),
   scenario: z.string().min(16),
   options: z.array(BankOptionSchema).min(4).max(6),
+  rankStart: z.array(z.string()).optional(),
   bankVersion: z.string().min(1),
   evaluation: z.object({
     correctOptionIds: z.array(z.string()),
@@ -33,7 +34,7 @@ export const BankQuestionSchema = z.object({
 
 export type BankQuestion = z.infer<typeof BankQuestionSchema>
 
-export const BANK_VERSION = '1.1.0'
-export const EXPECTED_QUESTION_COUNT = 210
+export const BANK_VERSION = '1.2.0'
+export const EXPECTED_QUESTION_COUNT = 252
 export const EXPECTED_GROUPS = 14
 export const EXPECTED_SUBCONCEPTS = 42

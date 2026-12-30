@@ -1,6 +1,6 @@
 # Known issues
 
-Last updated **2026-12-12** (America/Santo Domingo) — Stage 7 handoff.
+Last updated **2026-12-30** (America/Santo Domingo) — study-guide and seeded-content pass.
 
 ## Blockers for cloud deploy
 
@@ -14,8 +14,8 @@ Last updated **2026-12-12** (America/Santo Domingo) — Stage 7 handoff.
 
 | Issue | Notes |
 | --- | --- |
-| Local-demo scoring is non-authoritative | Used when Amplify env is absent. Answer keys never ship to the browser. |
-| Server history UI is summary-only | Local history is full; remote attempts are counted when signed in. |
+| Local-demo scoring is non-authoritative | Used when Amplify env is absent. Answer keys never ship to the browser. Demo scores ignore keys. |
+| Server history UI is still mostly local | Study guide can load `assessment_attempt.summary` by id when signed in; History still lists local completions. |
 | Playwright e2e does not require Docker backend | Demo-mode UI paths. Full authz needs `local run`. |
 | Main JS chunk large (~680 kB) | Amplify client packages; code-splitting deferred. |
 | Cloud preview URL not in `trustedOrigins` yet | Add after first successful deploy; see [handoff.md](./handoff.md). |

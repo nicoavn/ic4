@@ -53,7 +53,8 @@ export function AssessmentRunPage() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-xs uppercase tracking-[0.16em] text-[var(--muted)]">
-            {attempt.mode} · {attempt.targetLevel} · {attempt.scoringMode}
+            {attempt.mode} · {attempt.targetLevel} ·{' '}
+            {attempt.scoringMode === 'local-demo' ? 'local demo (not authoritative)' : 'server scoring'}
           </p>
           <h1 className="text-2xl font-semibold tracking-tight">
             {attempt.state.activeSubconceptId
@@ -118,7 +119,13 @@ export function AssessmentRunPage() {
       ) : null}
 
       {question ? (
-        <QuestionPanel key={panelKey} question={question} onSubmit={onSubmit} disabled={busy} />
+        <QuestionPanel
+          key={panelKey}
+          question={question}
+          attemptId={attempt.localId}
+          onSubmit={onSubmit}
+          disabled={busy}
+        />
       ) : (
         <p className="text-[var(--muted)]">No question selected. Attempt may be complete.</p>
       )}

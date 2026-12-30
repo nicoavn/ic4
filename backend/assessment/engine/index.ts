@@ -8,6 +8,7 @@ export type {
   ProgressionState,
   QuestionEvaluation,
   QuestionType,
+  RecBucket,
   ResultSummary,
   StudyRecommendation,
   SubconceptProgress,
@@ -33,6 +34,7 @@ export {
 export { computeConfidence } from './confidence'
 
 export {
+  diagnosticQuickQueue,
   emptySubconceptProgress,
   listSubconceptIds,
   modeQueueLimit,
@@ -40,7 +42,7 @@ export {
   selectNextQuestion,
 } from './selection'
 
-export { buildResultSummary, deriveRecommendations, summarizeAttempt } from './recommendations'
+export { buildResultSummary, deriveRecommendations, summarizeAttempt, targetCeiling } from './recommendations'
 
 export {
   applyScoredAnswer,

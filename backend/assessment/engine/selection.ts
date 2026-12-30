@@ -1,5 +1,6 @@
 import {
   MAX_QUESTIONS_PER_SUBCONCEPT,
+  type ConceptMeta,
   type EngineQuestion,
   type Level,
   type ProgressionState,
@@ -36,7 +37,7 @@ function unusedAtLevel(
  * Pick next question for a subconcept:
  * - Start / continue at L1 → confirm → L2 → confirm → L3
  * - Alternatives for confirmation use a different unused question at same level
- * - No repeats; stop at max 5 / subconcept
+ * - No repeats; stop at max 6 / subconcept
  */
 export function selectNextForSubconcept(
   state: ProgressionState,
@@ -101,8 +102,31 @@ export function selectNextQuestion(
   return { question: null, activeSubconceptId: null, completed: true }
 }
 
-export function modeQueueLimit(mode: ProgressionState['mode'], allSubconcepts: string[]): string[] {
-  if (mode === 'quick') return allSubconcepts.slice(0, Math.min(6, allSubconcepts.length))
+/** Six foundational subconcepts, one per group, ordered by group studyPriority. */
+export function diagnosticQuickQueue(concepts: ConceptMeta[], limit = 6): string[] {
+  const groups = concepts
+    .filter((c) => c.kind === 'group')
+    .sort((a, b) => a.studyPriority - b.studyPriority || a.id.localeCompare(b.id))
+  const picked: string[] = []
+  for (const group of groups) {
+    const subs = concepts
+      .filter((c) => c.kind === 'subconcept' && c.parentId === group.id)
+      .sort((a, b) => a.studyPriority - b.studyPriority || a.id.localeCompare(b.id))
+    if (subs[0]) picked.push(subs[0].id)
+    if (picked.length >= limit) break
+  }
+  return picked
+}
+
+export function modeQueueLimit(
+  mode: ProgressionState['mode'],
+  allSubconcepts: string[],
+  concepts?: ConceptMeta[],
+): string[] {
+  if (mode === 'quick') {
+    if (concepts?.length) return diagnosticQuickQueue(concepts)
+    return allSubconcepts.slice(0, Math.min(6, allSubconcepts.length))
+  }
   if (mode === 'comprehensive') return allSubconcepts
   return allSubconcepts
 }

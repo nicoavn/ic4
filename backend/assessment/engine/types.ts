@@ -73,6 +73,8 @@ export type ProgressionState = {
   completed: boolean
 }
 
+export type RecBucket = 'study' | 'thin' | 'unassessed' | 'solid'
+
 export type ConceptMeta = {
   id: string
   parentId: string | null
@@ -80,16 +82,22 @@ export type ConceptMeta = {
   title: string
   studyPriority: number
   dependencies: string[]
+  description?: string
+  focus?: string
 }
 
 export type StudyRecommendation = {
   subconceptId: string
   title: string
+  /** Higher urgency sorts first. */
   priority: number
   reason: string
   mastery: number
   confidence: number
   dependsOn: string[]
+  bucket?: RecBucket
+  ceiling?: number
+  asked?: number
 }
 
 export type ResultSummary = {
@@ -107,5 +115,5 @@ export type ResultSummary = {
 }
 
 export const ENGINE_VERSION = '0.1.0-stage3'
-export const MAX_QUESTIONS_PER_SUBCONCEPT = 5
+export const MAX_QUESTIONS_PER_SUBCONCEPT = 6
 export const PASS_THRESHOLD = 0.7

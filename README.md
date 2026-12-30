@@ -1,6 +1,6 @@
 # System Design Assessment
 
-Adaptive System Design self-assessment MVP: React/Vite front end with **AWS Amplify Gen 3** (PostgreSQL + RLS), a 210-question bank (later), server-side evaluation, study recommendations, and auth/history.
+Adaptive System Design self-assessment MVP: React/Vite front end with **AWS Amplify Gen 3** (PostgreSQL + RLS), a 252-question bank, server-side evaluation, study recommendations, and auth/history.
 
 ## Status
 

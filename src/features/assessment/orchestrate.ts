@@ -107,6 +107,7 @@ export async function beginAttempt(input: {
     targetLevel: input.targetLevel,
     bank,
     queue,
+    concepts: CONCEPTS,
   })
   state = startAttempt(state, bank)
 

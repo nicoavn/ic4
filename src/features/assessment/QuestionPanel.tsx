@@ -1,19 +1,31 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import type { AnswerResponse } from '@backend/assessment/engine'
 import type { PublicQuestion } from '@backend/assessment/types'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { presentedOptionIds, rankingStartOrder } from './presentation'
 
 type Props = {
   question: PublicQuestion
+  attemptId: string
   onSubmit: (response: AnswerResponse) => void
   disabled?: boolean
 }
 
-export function QuestionPanel({ question, onSubmit, disabled }: Props) {
+const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F']
+
+export function QuestionPanel({ question, attemptId, onSubmit, disabled }: Props) {
+  const optionKey = question.options.map((o) => o.id).join('|')
+  const displayIds = useMemo(
+    () => presentedOptionIds(optionKey.split('|'), attemptId, question.id),
+    [attemptId, question.id, optionKey],
+  )
+  const optionIds = optionKey.split('|')
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [selectedIds, setSelectedIds] = useState<string[]>([])
-  const [ranking, setRanking] = useState<string[]>(() => question.options.map((o) => o.id))
+  const [ranking, setRanking] = useState<string[]>(() =>
+    rankingStartOrder(optionIds, attemptId, question.id, question.rankStart),
+  )
 
   const isMulti = question.type === 'multi_select'
   const isRank = question.type === 'ranking'
@@ -43,6 +55,7 @@ export function QuestionPanel({ question, onSubmit, disabled }: Props) {
   }
 
   const canSubmit = isRank || (isMulti ? selectedIds.length > 0 : Boolean(selectedId))
+  const byId = new Map(question.options.map((o) => [o.id, o]))
 
   return (
     <div className="space-y-6">
@@ -59,7 +72,7 @@ export function QuestionPanel({ question, onSubmit, disabled }: Props) {
       {isRank ? (
         <ol className="space-y-2">
           {ranking.map((id, index) => {
-            const opt = question.options.find((o) => o.id === id)
+            const opt = byId.get(id)
             if (!opt) return null
             return (
               <li
@@ -87,7 +100,9 @@ export function QuestionPanel({ question, onSubmit, disabled }: Props) {
         </ol>
       ) : (
         <ul className="space-y-2">
-          {question.options.map((opt) => {
+          {displayIds.map((id, index) => {
+            const opt = byId.get(id)
+            if (!opt) return null
             const active = isMulti ? selectedIds.includes(opt.id) : selectedId === opt.id
             return (
               <li key={opt.id}>
@@ -110,7 +125,7 @@ export function QuestionPanel({ question, onSubmit, disabled }: Props) {
                       : 'border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-strong)]',
                   )}
                 >
-                  <span className="mr-2 font-semibold text-[var(--accent)]">{opt.id.toUpperCase()}.</span>
+                  <span className="mr-2 font-semibold text-[var(--accent)]">{LETTERS[index] ?? index + 1}.</span>
                   {opt.label}
                 </button>
               </li>

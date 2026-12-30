@@ -10,14 +10,14 @@ import { demoScore, parseRecordedAnswerResult } from '@/features/assessment/orch
 
 describe('frontend session helpers', () => {
   it('loads public bank without evaluation keys', () => {
-    expect(PUBLIC_QUESTIONS.length).toBe(210)
+    expect(PUBLIC_QUESTIONS.length).toBe(252)
     const sample = JSON.stringify(PUBLIC_QUESTIONS[0])
     expect(sample).not.toMatch(/correctOptionIds|rankingIdeal|explanation/)
   })
 
   it('advances a quick attempt with demo scores', () => {
     const bank = toEngineBank()
-    let state = createInitialState({ mode: 'quick', targetLevel: 'senior', bank })
+    let state = createInitialState({ mode: 'quick', targetLevel: 'senior', bank, concepts: CONCEPTS })
     state = startAttempt(state, bank)
     expect(state.currentQuestionId).toBeTruthy()
 

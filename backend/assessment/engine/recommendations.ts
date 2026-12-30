@@ -1,12 +1,17 @@
 import type {
   ConceptMeta,
   ProgressionState,
+  RecBucket,
   ResultSummary,
   StudyRecommendation,
 } from './types'
 import { capacityForCeiling, normalizeMasteryDisplay } from './mastery'
 
 const INSUFFICIENT_ASKED = 2
+
+export function targetCeiling(targetLevel: ProgressionState['targetLevel']): 2 | 3 {
+  return targetLevel === 'staff' ? 3 : 2
+}
 
 export function buildResultSummary(
   state: ProgressionState,
@@ -76,56 +81,97 @@ export function buildResultSummary(
     strengths,
     weaknesses,
     insufficientEvidence,
-    recommendations: deriveRecommendations(concepts, bySubconcept),
+    recommendations: deriveRecommendations(concepts, bySubconcept, state.targetLevel),
   }
+}
+
+function urgency(
+  meta: ConceptMeta,
+  mastery: number,
+  ceiling: number,
+  need: number,
+  bucket: RecBucket,
+): number {
+  const masteryGap = Math.round((1 - Math.min(mastery, 45) / 45) * 40)
+  const ceilingGap = Math.max(0, need - ceiling) * 8
+  const foundational = Math.max(0, 20 - Math.min(meta.studyPriority, 20))
+  const bucketBoost = bucket === 'study' ? 20 : bucket === 'thin' ? 8 : bucket === 'unassessed' ? 4 : 0
+  return masteryGap + ceilingGap + foundational + bucketBoost
 }
 
 export function deriveRecommendations(
   concepts: ConceptMeta[],
   bySubconcept: ResultSummary['bySubconcept'],
+  targetLevel: ProgressionState['targetLevel'] = 'senior',
 ): StudyRecommendation[] {
-  const byId = new Map(concepts.map((c) => [c.id, c]))
+  const need = targetCeiling(targetLevel)
   const recs: StudyRecommendation[] = []
 
-  for (const [subId, stats] of Object.entries(bySubconcept)) {
-    const meta = byId.get(subId)
-    if (!meta || meta.kind !== 'subconcept') continue
-
+  for (const meta of concepts) {
+    if (meta.kind !== 'subconcept') continue
+    const stats = bySubconcept[meta.id]
+    let bucket: RecBucket
     let reason = ''
-    if (stats.insufficientEvidence) {
-      reason = 'Insufficient evidence — revisit after more practice questions.'
-    } else if (stats.ceiling === 0) {
-      reason = 'No demonstrated pass at level 1 yet.'
-    } else if (stats.mastery < 20) {
-      reason = 'Low mastery relative to 20/35/45 capacity.'
-    } else if (stats.confidence < 0.45) {
-      reason = 'Mastery signals are inconsistent (low confidence).'
-    } else if (stats.ceiling < 2) {
-      reason = 'Knowledge ceiling stopped at level 1 — deepen with level 2 topics.'
+    let mastery = 0
+    let confidence = 0
+    let ceiling = 0
+    let asked = 0
+
+    if (!stats) {
+      bucket = 'unassessed'
+      reason = 'Not assessed in this attempt — include it in a later run or study it directly.'
     } else {
-      continue
+      mastery = stats.mastery
+      confidence = stats.confidence
+      ceiling = stats.ceiling
+      asked = stats.asked
+      if (stats.insufficientEvidence) {
+        bucket = 'thin'
+        reason = 'Insufficient evidence — revisit after more practice questions.'
+      } else if (stats.ceiling === 0) {
+        bucket = 'study'
+        reason = 'No demonstrated pass at level 1 yet.'
+      } else if (stats.mastery < 20) {
+        bucket = 'study'
+        reason = 'Low mastery relative to 20/35/45 capacity.'
+      } else if (stats.confidence < 0.45) {
+        bucket = 'study'
+        reason = 'Mastery signals are inconsistent (low confidence).'
+      } else if (stats.ceiling < need) {
+        bucket = 'study'
+        reason =
+          need >= 3
+            ? 'Target is Staff — deepen through level 3 after a solid level 2.'
+            : 'Knowledge ceiling stopped at level 1 — deepen with level 2 topics.'
+      } else {
+        bucket = 'solid'
+        reason = 'Evidence meets the target for this attempt.'
+      }
     }
 
-    const priority =
-      meta.studyPriority +
-      Math.round((1 - Math.min(stats.mastery, 45) / 45) * 40) +
-      (stats.insufficientEvidence ? 10 : 0)
-
     recs.push({
-      subconceptId: subId,
+      subconceptId: meta.id,
       title: meta.title,
-      priority,
+      priority: urgency(meta, mastery, ceiling, need, bucket),
       reason,
-      mastery: stats.mastery,
-      confidence: stats.confidence,
+      mastery,
+      confidence,
       dependsOn: meta.dependencies,
+      bucket,
+      ceiling,
+      asked,
     })
   }
 
+  const bucketRank: Record<RecBucket, number> = { study: 0, thin: 1, unassessed: 2, solid: 3 }
   recs.sort((a, b) => {
+    const ba = bucketRank[a.bucket ?? 'study']
+    const bb = bucketRank[b.bucket ?? 'study']
+    if (ba !== bb) return ba - bb
+    if (a.mastery !== b.mastery) return a.mastery - b.mastery
     const depBias = a.dependsOn.length - b.dependsOn.length
     if (depBias !== 0) return depBias
-    return a.priority - b.priority
+    return b.priority - a.priority
   })
 
   return recs

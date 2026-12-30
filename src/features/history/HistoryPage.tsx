@@ -60,7 +60,7 @@ export function HistoryPage() {
                 <Link className="underline" to={`/results/${h.id}`}>
                   Results
                 </Link>
-                <Link className="underline" to="/study-guide" state={{ summary: h.summary }}>
+                <Link className="underline" to={`/study-guide/${h.id}`}>
                   Study guide
                 </Link>
               </div>
