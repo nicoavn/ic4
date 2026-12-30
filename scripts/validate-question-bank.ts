@@ -11,6 +11,7 @@ import {
   BANK_VERSION,
   BankQuestionSchema,
   EXPECTED_GROUPS,
+  EXPECTED_PER_LEVEL,
   EXPECTED_QUESTION_COUNT,
   EXPECTED_SUBCONCEPTS,
 } from '../content/question-bank/types.ts'
@@ -176,8 +177,8 @@ if (multiKeys.size < 3) errors.push(`multi-select keys lack set diversity: ${[..
 for (const s of subs) {
   const b = perSub.get(s.id)
   if (!b) errors.push(`missing questions for ${s.id}`)
-  else if (b.l1 !== 2 || b.l2 !== 2 || b.l3 !== 2) {
-    errors.push(`${s.id} level counts ${JSON.stringify(b)} want l1:2 l2:2 l3:2`)
+  else if (b.l1 !== EXPECTED_PER_LEVEL || b.l2 !== EXPECTED_PER_LEVEL || b.l3 !== EXPECTED_PER_LEVEL) {
+    errors.push(`${s.id} level counts ${JSON.stringify(b)} want l1:${EXPECTED_PER_LEVEL} l2:${EXPECTED_PER_LEVEL} l3:${EXPECTED_PER_LEVEL}`)
   }
   if (!notes[s.id]) errors.push(`missing study notes for ${s.id}`)
 }

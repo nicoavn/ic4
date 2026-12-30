@@ -7,7 +7,7 @@ Stage 3 implements a deterministic adaptive engine under `backend/assessment/eng
 | Module | Responsibility |
 | --- | --- |
 | `evaluation.ts` | Six question types: single, multi_select formula, incorrect_assumption, trade_off/consequence weights, ranking distance |
-| `selection.ts` | L1→L2→L3, confirmation alternatives, no repeats, max 6/subconcept |
+| `selection.ts` | L1→L2→L3, confirmation alternatives, no repeats, max 6/subconcept; `itemSeed` rotates unused items; Staff prefers deeper `-c` items |
 | `mastery.ts` | Knowledge ceiling; mastery on 20/35/45 capacity normalized over evidence |
 | `confidence.ts` | Consistency/evidence metric separate from mastery |
 | `recommendations.ts` | Derived study guide from results + concept priorities/dependencies (no AI, no study_plans tables) |

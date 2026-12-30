@@ -41,7 +41,7 @@ TypeScript wrappers: `backend/assessment/api.ts`. Client leak guard: `assertNoEv
 
 ## Seed
 
-`seed.sql` upserts **14 concept groups × 3 subconcepts** (42). It does **not** insert the 252-question bank.
+`seed.sql` upserts **14 concept groups and 53 subconcepts**. It does **not** insert the 477-question bank.
 
 ```bash
 aws amplifygen3 local backend seed

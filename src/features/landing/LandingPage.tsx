@@ -36,7 +36,7 @@ export function LandingPage() {
         <div>
           <h2 className="text-lg font-semibold">What</h2>
           <p className="mt-2 text-sm text-[var(--muted)]">
-            14 concept groups, adaptive L1→L3 questions, mastery and confidence as separate metrics.
+            14 concept groups and 53 subconcepts, adaptive L1→L3 questions, mastery and confidence as separate metrics.
           </p>
         </div>
         <div>

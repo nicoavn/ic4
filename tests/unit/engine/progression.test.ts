@@ -95,6 +95,45 @@ describe('selection + progression', () => {
     expect(selectNextForSubconcept(state, 'caching.placement', bank)).toBeNull()
   })
 
+  it('lets Staff prefer deeper unused items and rotates pools with itemSeed', () => {
+    const deepBank = [
+      ...bank,
+      {
+        id: 'q-place-l1-c',
+        conceptGroupId: 'caching',
+        subconceptId: 'caching.placement',
+        level: 1 as const,
+        type: 'single' as const,
+        optionIds: ['a', 'b', 'c', 'd'],
+      },
+    ]
+    let staff = createInitialState({
+      mode: 'comprehensive',
+      targetLevel: 'staff',
+      bank: deepBank,
+      queue: ['caching.placement'],
+    })
+    staff = startAttempt(staff, deepBank)
+    expect(staff.currentQuestionId).toBe('q-place-l1-c')
+
+    const seen = new Set<string>()
+    for (const seed of ['attempt-a', 'attempt-b', 'attempt-c', 'attempt-d', 'attempt-e', 'attempt-f']) {
+      const started = startAttempt(
+        createInitialState({
+          mode: 'comprehensive',
+          targetLevel: 'senior',
+          bank: deepBank,
+          queue: ['caching.placement'],
+          itemSeed: seed,
+        }),
+        deepBank,
+      )
+      expect(['q-place-l1-a', 'q-place-l1-b', 'q-place-l1-c']).toContain(started.currentQuestionId)
+      if (started.currentQuestionId) seen.add(started.currentQuestionId)
+    }
+    expect(seen.size).toBeGreaterThan(1)
+  })
+
   it('completes attempt and builds summary without evaluation leaks', () => {
     let state = createInitialState({
       mode: 'quick',

@@ -26,6 +26,7 @@ export function createInitialState(input: {
   bank: EngineQuestion[]
   queue?: string[]
   concepts?: ConceptMeta[]
+  itemSeed?: string
 }): ProgressionState {
   const all = listSubconceptIds(input.bank)
   const queue = input.queue?.length
@@ -43,6 +44,7 @@ export function createInitialState(input: {
     currentQuestionId: null,
     queue,
     completed: false,
+    itemSeed: input.itemSeed,
   }
 }
 

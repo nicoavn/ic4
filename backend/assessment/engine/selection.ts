@@ -33,6 +33,34 @@ function unusedAtLevel(
   )
 }
 
+function hashSeed(input: string): number {
+  let h = 2166136261
+  for (let i = 0; i < input.length; i += 1) {
+    h ^= input.charCodeAt(i)
+    h = Math.imul(h, 16777619)
+  }
+  return h >>> 0
+}
+
+function orderUnused(candidates: EngineQuestion[], state: ProgressionState, subconceptId: string, level: Level): EngineQuestion[] {
+  let ordered = [...candidates]
+  if (state.itemSeed) {
+    ordered.sort((a, b) => {
+      const ha = hashSeed(`${state.itemSeed}::${subconceptId}::${level}::${a.id}`)
+      const hb = hashSeed(`${state.itemSeed}::${subconceptId}::${level}::${b.id}`)
+      return ha - hb || a.id.localeCompare(b.id)
+    })
+  }
+  if (state.targetLevel === 'staff') {
+    const deeper = ordered.filter((q) => q.id.endsWith('-c'))
+    if (deeper.length) {
+      const rest = ordered.filter((q) => !q.id.endsWith('-c'))
+      ordered = [...deeper, ...rest]
+    }
+  }
+  return ordered
+}
+
 /**
  * Pick next question for a subconcept:
  * - Start / continue at L1 → confirm → L2 → confirm → L3
@@ -51,8 +79,13 @@ export function selectNextForSubconcept(
 
   if (progress.pendingConfirmation) {
     const level = progress.pendingConfirmation.level
-    const alts = unusedAtLevel(bank, subconceptId, level, answered).filter(
-      (q) => q.id !== progress.pendingConfirmation!.firstQuestionId,
+    const alts = orderUnused(
+      unusedAtLevel(bank, subconceptId, level, answered).filter(
+        (q) => q.id !== progress.pendingConfirmation!.firstQuestionId,
+      ),
+      state,
+      subconceptId,
+      level,
     )
     return alts[0] ?? null
   }
@@ -65,7 +98,12 @@ export function selectNextForSubconcept(
 
   // Need evidence at nextLevel (or L1 if ceiling 0).
   const targetLevel: Level = progress.ceiling === 0 ? 1 : nextLevel
-  const candidates = unusedAtLevel(bank, subconceptId, targetLevel, answered)
+  const candidates = orderUnused(
+    unusedAtLevel(bank, subconceptId, targetLevel, answered),
+    state,
+    subconceptId,
+    targetLevel,
+  )
   return candidates[0] ?? null
 }
 

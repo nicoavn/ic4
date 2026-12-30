@@ -11,6 +11,6 @@ describe('question bank validator', () => {
       cwd: root,
       encoding: 'utf8',
     })
-    expect(out).toMatch(/OK: 252 questions/)
+    expect(out).toMatch(/OK: 477 questions/)
   })
 })

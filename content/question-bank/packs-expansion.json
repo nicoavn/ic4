@@ -1,0 +1,706 @@
+[
+  {
+    "id": "networking.realtime",
+    "groupId": "networking",
+    "title": "Realtime transports",
+    "context": "A support inbox must show new messages within a second; most agents keep the tab open for hours, and mobile clients drop networks often.",
+    "single": {
+      "prompt": "Which default transport fits live inbox updates for always-open agent tabs?",
+      "correct": "A server-push channel such as WebSockets or SSE, with reconnect and catch-up after drops.",
+      "wrongs": [
+        "Short HTTP polling every 50ms from every tab, because polling is the only reliable browser API.",
+        "Email delivery of each chat line, because SMTP already retries until the agent reads it.",
+        "A nightly batch export, because inbox freshness can wait until the next warehouse load."
+      ],
+      "expl": "Always-open tabs want server push; polling at 50ms wastes connections, and batch or email is not live."
+    },
+    "assumption": {
+      "prompt": "Which claim about live updates is incorrect?",
+      "bad": "Long polling is free at any scale because idle requests consume no server memory.",
+      "goods": [
+        "SSE is a good fit when the server mostly pushes and the client rarely sends.",
+        "WebSockets keep a duplex connection that proxies and load balancers must idle-timeout carefully.",
+        "Clients still need a resume cursor so a dropped socket does not skip messages."
+      ],
+      "expl": "Idle long-polls still occupy connections and memory; they are not free at inbox scale."
+    },
+    "multi": {
+      "prompt": "A support inbox must show new messages within a second; most agents keep the tab open for hours, and mobile clients drop networks often. Which design choices belong in the live path?",
+      "goods": [
+        "Heartbeat or ping so dead sockets are detected before the next user message",
+        "A per-inbox resume token so reconnects fetch only missed events",
+        "Backoff on reconnect so a region blip does not stampede the gateway"
+      ],
+      "bad": "Opening a new WebSocket for every keystroke and never closing the old one",
+      "expl": "Heartbeats, resume tokens, and reconnect backoff keep live delivery honest after drops."
+    },
+    "weighted": {
+      "prompt": "Agents need sub-second inbox updates, but a few dashboards only refresh a badge count every 15 seconds. Which split should you prioritize?",
+      "best": "Push live threads over WebSockets or SSE; keep the slow badge on cheap polling.",
+      "good": "Use SSE for badge counts too, then add WebSockets later if agents must type on the same socket.",
+      "weak": "Poll every dashboard and every inbox at 200ms so one code path covers both.",
+      "bad": "Disable reconnects so a dropped socket silently stops updates until the agent reloads.",
+      "expl": "Match the transport to freshness: push for the live thread, cheaper polling for a slow badge."
+    },
+    "rank": {
+      "prompt": "A support inbox must show new messages within a second; most agents keep the tab open for hours, and mobile clients drop networks often. Order the work to ship live updates.",
+      "steps": [
+        "Write the freshness target and who may miss a message",
+        "Pick push vs poll from that target and client constraints",
+        "Add resume, heartbeat, and reconnect backoff",
+        "Load-test idle sockets and reconnect storms"
+      ],
+      "expl": "Target first, then transport, then resume/heartbeat, then idle and storm tests."
+    },
+    "rankAlt": {
+      "prompt": "Order a follow-up after mobile agents miss inbox messages on flaky networks.",
+      "steps": [
+        "Confirm whether drops lose events or only delay them",
+        "Persist a per-inbox cursor the client can replay from",
+        "Tune gateway idle timeouts to match heartbeats",
+        "Verify a reconnect delivers the missed messages once"
+      ],
+      "expl": "Separate loss from delay, persist a cursor, align timeouts, then prove replay."
+    }
+  },
+  {
+    "id": "databases.modeling",
+    "groupId": "databases",
+    "title": "Data modeling",
+    "context": "A marketplace stores listings as nested JSON blobs; the home feed now joins seller rating, price, and inventory on every request and p95 is climbing.",
+    "single": {
+      "prompt": "What modeling change most directly helps this hot feed?",
+      "correct": "Give the feed a read model with the seller rating, price, and stock it actually displays.",
+      "wrongs": [
+        "Keep one giant listing document and scan every blob in application memory on each request.",
+        "Store only seller IDs in a CSV on the API host and join by opening the file per request.",
+        "Drop inventory from storage so the feed never has to read stock again."
+      ],
+      "expl": "Hot feeds want a read shape that already contains the displayed fields, not a full blob scan."
+    },
+    "assumption": {
+      "prompt": "Which modeling assumption is incorrect?",
+      "bad": "A document store removes the need to decide entities, keys, and which reads must be cheap.",
+      "goods": [
+        "Normalized SQL helps when many writers update shared facts such as seller rating.",
+        "Embedding related fields can speed a read if those fields change together.",
+        "A hot path may denormalize even when the system of record stays normalized."
+      ],
+      "expl": "Document storage still needs entity and access-pattern design; it does not erase modeling."
+    },
+    "multi": {
+      "prompt": "A marketplace stores listings as nested JSON blobs; the home feed now joins seller rating, price, and inventory on every request and p95 is climbing. Which modeling questions should you answer first?",
+      "goods": [
+        "Which entities change independently (listing, seller, inventory)",
+        "Which reads are hot enough to deserve a denormalized projection",
+        "Which writes must stay consistent across those entities"
+      ],
+      "bad": "Whether the JSON keys should be renamed to match the mobile theme colors",
+      "expl": "Independent entities, hot read shapes, and write consistency drive the model; cosmetics do not."
+    },
+    "weighted": {
+      "prompt": "Seller ratings change often, but the home feed reads rating with every listing. Which modeling trade-off should you prioritize?",
+      "best": "Keep rating on the seller record and publish a feed projection that updates when rating changes.",
+      "good": "Embed a cached rating on each listing and accept a short lag after seller updates.",
+      "weak": "Join seller rating at read time from the nested listing blob with no projection.",
+      "bad": "Duplicate rating into every listing and never update those copies.",
+      "expl": "A maintained projection or bounded-lag embed beats joining blobs or freezing stale copies."
+    },
+    "rank": {
+      "prompt": "A marketplace stores listings as nested JSON blobs; the home feed now joins seller rating, price, and inventory on every request and p95 is climbing. Order a modeling pass.",
+      "steps": [
+        "List entities and the reads/writes each one serves",
+        "Mark the hot feed fields that are currently joined ad hoc",
+        "Choose normalized writes plus a feed projection or embed",
+        "Measure feed p95 after the new read model ships"
+      ],
+      "expl": "Entities first, then hot fields, then the read model, then measure."
+    },
+    "rankAlt": {
+      "prompt": "Order a follow-up when inventory on the feed disagrees with checkout.",
+      "steps": [
+        "Identify which store is the system of record for stock",
+        "Trace how the feed projection is updated after a sale",
+        "Tighten the update path or show a bounded-stale stock hint",
+        "Recheck checkout vs feed on a sold-out listing"
+      ],
+      "expl": "Name the source of truth, trace the projection, then bound or fix staleness."
+    }
+  },
+  {
+    "id": "databases.search",
+    "groupId": "databases",
+    "title": "Search indexes",
+    "context": "Shoppers type partial product names; a SQL LIKE '%term%' scan on 40 million rows now times out, and ranking by newest listing hides better matches.",
+    "single": {
+      "prompt": "Which structure is the usual fit for this text query?",
+      "correct": "An inverted index from tokens to document IDs, with a ranking function on top.",
+      "wrongs": [
+        "A B-tree on the full title only, because leading-wildcard LIKE already uses it well.",
+        "A Redis list of every product title scanned linearly in the API process.",
+        "A CDN cache of the homepage HTML, which also answers arbitrary search strings."
+      ],
+      "expl": "Partial text search wants an inverted index and ranking, not a leading-wildcard table scan."
+    },
+    "assumption": {
+      "prompt": "Which search assumption is incorrect?",
+      "bad": "An inverted index automatically ranks results by business quality with no extra signals.",
+      "goods": [
+        "Tokenization and analyzers decide which strings match a query.",
+        "Search indexes are often updated asynchronously from the system of record.",
+        "Filters such as in-stock can be applied beside the text match."
+      ],
+      "expl": "Text match is not the same as ranking; quality signals still have to be designed."
+    },
+    "multi": {
+      "prompt": "Shoppers type partial product names; a SQL LIKE '%term%' scan on 40 million rows now times out, and ranking by newest listing hides better matches. Which pieces belong in the search design?",
+      "goods": [
+        "Analyzers that split titles into searchable tokens",
+        "A ranking mix of text match, availability, and popularity",
+        "A catch-up path so index lag after catalog writes is bounded"
+      ],
+      "bad": "Deleting the catalog database once the first index build finishes",
+      "expl": "Tokens, ranking, and bounded index lag are the search path; the catalog stays the source of truth."
+    },
+    "weighted": {
+      "prompt": "Catalog writes must not wait on search indexing, but shoppers complain about missing new SKUs for ten minutes. Which trade-off should you prioritize?",
+      "best": "Keep writes on the catalog and tighten the indexer so new SKUs appear within a stated lag.",
+      "good": "Show a short 'indexing' state in admin while the storefront lag SLO is measured.",
+      "weak": "Block every catalog write until the search cluster acknowledges the document.",
+      "bad": "Stop indexing updates and tell shoppers to browse categories only.",
+      "expl": "Search can lag writes if the lag is bounded and visible; blocking writes or freezing the index is worse."
+    },
+    "rank": {
+      "prompt": "Shoppers type partial product names; a SQL LIKE '%term%' scan on 40 million rows now times out, and ranking by newest listing hides better matches. Order the search rollout.",
+      "steps": [
+        "Capture query types, filters, and acceptable index lag",
+        "Build an inverted index with analyzers for those queries",
+        "Add ranking signals beyond recency",
+        "Measure timeout rate and click quality after cutover"
+      ],
+      "expl": "Queries and lag first, then index, then ranking, then measure."
+    },
+    "rankAlt": {
+      "prompt": "Order a follow-up when new SKUs miss search for ten minutes.",
+      "steps": [
+        "Measure indexer delay from catalog commit to searchable",
+        "Find the slow hop: queue, bulk, or refresh interval",
+        "Shorten that hop without blocking catalog writes",
+        "Confirm new SKUs appear inside the lag SLO"
+      ],
+      "expl": "Measure lag, find the hop, shorten it, then recheck the SLO."
+    }
+  },
+  {
+    "id": "databases.unique-ids",
+    "groupId": "databases",
+    "title": "Unique IDs",
+    "context": "Order IDs are autoincrement integers on one primary; a second write region is coming, and support already leaks order volume from sequential IDs in URLs.",
+    "single": {
+      "prompt": "Which ID plan fits multi-region writes without a single counter?",
+      "correct": "A coordinated unique ID such as a snowflake-style value or a random UUID, not one region's sequence.",
+      "wrongs": [
+        "Keep autoincrement on region A and let region B insert the same integers.",
+        "Use the customer's email as the order ID so two regions cannot collide.",
+        "Assign IDs from each API host's process ID concatenated with a loop counter that resets on restart."
+      ],
+      "expl": "Multi-region writes need IDs that stay unique without one shared autoincrement primary."
+    },
+    "assumption": {
+      "prompt": "Which ID assumption is incorrect?",
+      "bad": "Any UUID is time-sortable and always clusters inserts on the rightmost B-tree leaf.",
+      "goods": [
+        "Random UUIDs avoid a central counter but can fragment indexes.",
+        "Time-ordered IDs help range scans and debugging recent rows.",
+        "Public sequential IDs can leak volume and invite enumeration."
+      ],
+      "expl": "Random UUIDs are unique but not time-sortable and often hurt insert locality."
+    },
+    "multi": {
+      "prompt": "Order IDs are autoincrement integers on one primary; a second write region is coming, and support already leaks order volume from sequential IDs in URLs. Which ID requirements matter?",
+      "goods": [
+        "Uniqueness across both write regions without a cross-region lock on every insert",
+        "Enough opacity that a URL does not reveal daily order volume",
+        "A format the database and logs can store and compare cheaply"
+      ],
+      "bad": "Choosing IDs whose string length matches the marketing site's headline",
+      "expl": "Cross-region uniqueness, opacity, and cheap storage matter; headline length does not."
+    },
+    "weighted": {
+      "prompt": "You must add a second write region and stop leaking order volume in URLs. Which ID choice should you prioritize?",
+      "best": "Issue time-ordered unique IDs with a node or region shard so inserts stay unique and roughly sortable.",
+      "good": "Use random UUIDs for public URLs and keep an internal sortable key for storage.",
+      "weak": "Keep autoincrement and prefix the region letter only in the URL, not in the database.",
+      "bad": "Reuse yesterday's max ID plus one on each host with no coordination.",
+      "expl": "Sharded time-ordered IDs or opaque public IDs beat a single sequence or uncoordinated counters."
+    },
+    "rank": {
+      "prompt": "Order IDs are autoincrement integers on one primary; a second write region is coming, and support already leaks order volume from sequential IDs in URLs. Order the ID migration.",
+      "steps": [
+        "List uniqueness, sort, and opacity requirements",
+        "Pick a generator that works with two write regions",
+        "Dual-write or backfill public IDs without breaking old URLs",
+        "Verify no collisions and that volume is no longer obvious"
+      ],
+      "expl": "Requirements, generator, compatible rollout, then collision and leak checks."
+    },
+    "rankAlt": {
+      "prompt": "Order a follow-up after two regions mint the same order ID.",
+      "steps": [
+        "Freeze the colliding generator and capture both rows",
+        "Find whether clocks, node IDs, or counters overlapped",
+        "Repair uniqueness and fence the bad generator",
+        "Replay a collision test across both regions"
+      ],
+      "expl": "Stop the generator, find the overlap, repair, then retest both regions."
+    }
+  },
+  {
+    "id": "load-balancing.consistent-hashing",
+    "groupId": "load-balancing",
+    "title": "Consistent hashing",
+    "context": "A cache cluster hashes keys with modulo N; adding one node remaps almost every key and the origin melts during the refill.",
+    "single": {
+      "prompt": "Why does modulo-N hashing hurt this resize?",
+      "correct": "Almost every key's node changes when N changes, so the cluster misses and refills at once.",
+      "wrongs": [
+        "Modulo-N hashing never uses the new node, so capacity stays flat after the add.",
+        "Modulo-N hashing stores keys in sorted order, which CDNs cannot cache.",
+        "Modulo-N hashing requires sticky sessions, which always remap every key hourly."
+      ],
+      "expl": "Modulo N remaps most keys when membership changes; consistent hashing limits that churn."
+    },
+    "assumption": {
+      "prompt": "Which hashing assumption is incorrect?",
+      "bad": "Consistent hashing guarantees every node holds exactly the same number of keys with no virtual nodes.",
+      "goods": [
+        "A hash ring maps keys to the next node clockwise.",
+        "Virtual nodes spread load when physical nodes are few.",
+        "Removing one node should move mostly that node's keys, not the whole map."
+      ],
+      "expl": "Without virtual nodes, a ring can still skew; equal load is not automatic."
+    },
+    "multi": {
+      "prompt": "A cache cluster hashes keys with modulo N; adding one node remaps almost every key and the origin melts during the refill. Which consistent-hashing practices help?",
+      "goods": [
+        "Place virtual nodes so a new physical node takes a slice, not the whole map",
+        "Warm or throttle refill so remapped keys do not stampede the origin",
+        "Track key distribution after membership changes"
+      ],
+      "bad": "Rehash with a new random seed on every request so nodes stay 'fresh'",
+      "expl": "Virtual nodes, refill control, and distribution checks limit remap damage."
+    },
+    "weighted": {
+      "prompt": "You must add two cache nodes this weekend without melting the origin. Which plan should you prioritize?",
+      "best": "Move to consistent hashing with virtual nodes and add capacity while limiting refill concurrency.",
+      "good": "Keep modulo N this weekend but add nodes only with a planned dual-read window.",
+      "weak": "Double every node's memory and keep modulo N so the hash never changes.",
+      "bad": "Flush the entire cache at the moment the new nodes join.",
+      "expl": "Consistent hashing plus controlled refill is the resize path; flushing the cache recreates the stampede."
+    },
+    "rank": {
+      "prompt": "A cache cluster hashes keys with modulo N; adding one node remaps almost every key and the origin melts during the refill. Order the hashing change.",
+      "steps": [
+        "Measure how many keys move on a modulo-N resize",
+        "Introduce a ring with virtual nodes",
+        "Add a node and confirm only a slice of keys move",
+        "Throttle origin refill and watch hit ratio"
+      ],
+      "expl": "Measure remap, introduce the ring, add a node, then control refill."
+    },
+    "rankAlt": {
+      "prompt": "Order a follow-up when one cache node holds far more keys than the others.",
+      "steps": [
+        "Plot keys per physical node and per virtual node",
+        "Add or rebalance virtual nodes for the heavy host",
+        "Move only the affected slice, not the whole ring",
+        "Confirm origin load stays flat during the rebalance"
+      ],
+      "expl": "Measure skew, fix virtual nodes, move a slice, watch origin load."
+    }
+  },
+  {
+    "id": "scalability.hot-keys",
+    "groupId": "scalability",
+    "title": "Hot keys & fan-out",
+    "context": "A celebrity posts once and 20 million followers load the home feed; one cache key and one timeline shard pin CPU while other shards sit idle.",
+    "single": {
+      "prompt": "What is the core problem in this incident?",
+      "correct": "A hot key concentrates celebrity reads onto one shard and one cache entry.",
+      "wrongs": [
+        "The cluster has too many shards, so every follower hashes to a different empty node.",
+        "Feed reads are CPU-light, so idle shards prove the celebrity post never landed.",
+        "Hot keys only appear in batch warehouses, never on online cache or shard paths."
+      ],
+      "expl": "Celebrity traffic is a hot-key problem: one key absorbs a huge share of reads."
+    },
+    "assumption": {
+      "prompt": "Which fan-out assumption is incorrect?",
+      "bad": "Fan-out on write is always cheaper because follower counts never grow.",
+      "goods": [
+        "Fan-out on write copies a post into follower inboxes at publish time.",
+        "Fan-out on read builds the feed when the follower opens the app.",
+        "Celebrity accounts often need a hybrid: write fan-out for most users, read fan-out for huge follower sets."
+      ],
+      "expl": "Write fan-out cost grows with followers; celebrities can make it explode."
+    },
+    "multi": {
+      "prompt": "A celebrity posts once and 20 million followers load the home feed; one cache key and one timeline shard pin CPU while other shards sit idle. Which mitigations belong on this path?",
+      "goods": [
+        "Replicate or split the celebrity cache key so reads are not pinned to one entry",
+        "Avoid writing 20 million inbox copies on the celebrity publish path",
+        "Shed or coalesce duplicate feed reads during the spike"
+      ],
+      "bad": "Pin every follower timeline to the celebrity's shard so joins stay local",
+      "expl": "Split the hot key, skip huge write fan-out, and coalesce reads; pinning everyone to that shard worsens it."
+    },
+    "weighted": {
+      "prompt": "Most users follow under 500 accounts; a few celebrities have tens of millions of followers. Which fan-out choice should you prioritize?",
+      "best": "Fan-out on write for ordinary authors; assemble celebrity posts at read time from a dedicated store.",
+      "good": "Fan-out on read for everyone, with a short cache of each follower's assembled feed.",
+      "weak": "Fan-out on write for celebrities first, because their posts matter most.",
+      "bad": "Write every post into every user inbox in the product, including inactive accounts.",
+      "expl": "Hybrid fan-out keeps ordinary publishes cheap and celebrity publishes from writing tens of millions of rows."
+    },
+    "rank": {
+      "prompt": "A celebrity posts once and 20 million followers load the home feed; one cache key and one timeline shard pin CPU while other shards sit idle. Order the incident response.",
+      "steps": [
+        "Confirm the hot key and the idle shards beside it",
+        "Shed or cache the celebrity read so the shard can breathe",
+        "Split or replicate that key and stop huge write fan-out",
+        "Watch shard CPU and feed p95 on the next celebrity post"
+      ],
+      "expl": "Confirm the hot key, protect the shard, split fan-out, then watch the next spike."
+    },
+    "rankAlt": {
+      "prompt": "Order a design pass for home feeds with mixed follower counts.",
+      "steps": [
+        "Measure follower distribution and publish vs read rates",
+        "Pick write fan-out, read fan-out, or a hybrid cutoff",
+        "Place celebrity posts on a path that does not pin one shard",
+        "Load-test a celebrity publish plus a follower read storm"
+      ],
+      "expl": "Measure the mix, choose fan-out, isolate celebrities, then storm-test."
+    }
+  },
+  {
+    "id": "consistency.locks",
+    "groupId": "consistency",
+    "title": "Distributed locks",
+    "context": "Two billing workers sometimes charge the same invoice; a Redis lock with a 2-second TTL expires while the first worker is still calling the card processor.",
+    "single": {
+      "prompt": "Why can both workers still charge after taking the lock?",
+      "correct": "The lock TTL expired, so the second worker entered while the first was still in the critical section.",
+      "wrongs": [
+        "Redis locks always allow two holders, which is why billing needs them.",
+        "The card processor ignores duplicate charges, so the lock is only decorative.",
+        "TTL expiry unlocks only read-only keys; write locks never expire."
+      ],
+      "expl": "A short TTL without fencing lets a second worker proceed after the first lock silently expires."
+    },
+    "assumption": {
+      "prompt": "Which lock assumption is incorrect?",
+      "bad": "Holding a lock is enough; downstream systems can ignore fencing tokens or idempotency.",
+      "goods": [
+        "A lease must be renewed or the holder must finish before expiry.",
+        "Fencing tokens let storage reject a stale lock holder.",
+        "Locks across processes fail if the lock service itself is partitioned without a plan."
+      ],
+      "expl": "A lock without fencing or idempotency cannot stop a paused holder from writing later."
+    },
+    "multi": {
+      "prompt": "Two billing workers sometimes charge the same invoice; a Redis lock with a 2-second TTL expires while the first worker is still calling the card processor. Which controls belong on this path?",
+      "goods": [
+        "An idempotency key at the card processor for each invoice",
+        "A lock TTL longer than the worst-case processor call, plus renewal",
+        "A fencing token or invoice state check before capture"
+      ],
+      "bad": "Deleting the lock key from application logs so the race is harder to see",
+      "expl": "Idempotency, honest TTLs, and fencing stop double capture; hiding logs does not."
+    },
+    "weighted": {
+      "prompt": "Invoice capture can take up to 8 seconds; the current lock TTL is 2 seconds. Which fix should you prioritize?",
+      "best": "Make capture idempotent and fence stale holders; then set the lease from measured latency.",
+      "good": "Raise the TTL above 8 seconds and renew while the processor call is in flight.",
+      "weak": "Keep the 2-second TTL and retry the whole charge when the lock is lost.",
+      "bad": "Remove the lock so workers run faster and accept occasional double charges.",
+      "expl": "Idempotency and fencing are the real safety; TTL tuning helps but is not sufficient alone."
+    },
+    "rank": {
+      "prompt": "Two billing workers sometimes charge the same invoice; a Redis lock with a 2-second TTL expires while the first worker is still calling the card processor. Order the repair.",
+      "steps": [
+        "Measure processor latency against the lock TTL",
+        "Add invoice idempotency at the payment API",
+        "Fence or state-check so a stale worker cannot capture",
+        "Retest two workers on the same invoice"
+      ],
+      "expl": "Measure TTL vs work, add idempotency, fence stale holders, then retest."
+    },
+    "rankAlt": {
+      "prompt": "Order a follow-up when a paused worker writes after its lease expired.",
+      "steps": [
+        "Confirm the write arrived with an old fencing token",
+        "Reject stale tokens at the store that owns the invoice",
+        "Shorten pause windows or renew leases during long calls",
+        "Replay the pause test and confirm one capture"
+      ],
+      "expl": "Prove the stale write, reject old tokens, reduce pauses, then retest."
+    }
+  },
+  {
+    "id": "consistency.cap",
+    "groupId": "consistency",
+    "title": "CAP trade-offs",
+    "context": "During a network partition between two regions, checkout must not charge twice, but the product page can show a slightly stale price.",
+    "single": {
+      "prompt": "Which CAP choice fits checkout during that partition?",
+      "correct": "Prefer consistency for the charge path: refuse or queue writes that cannot be coordinated.",
+      "wrongs": [
+        "Prefer availability for charges in both regions and reconcile double charges later by email.",
+        "Ignore partitions because CAP only applies to single-disk laptops.",
+        "Serve checkout from a CDN cache of the last successful payment form."
+      ],
+      "expl": "Money movement during a partition should not stay available in both sides if that can double-charge."
+    },
+    "assumption": {
+      "prompt": "Which CAP assumption is incorrect?",
+      "bad": "A system can be fully consistent, fully available, and partition-tolerant at the same time during a split.",
+      "goods": [
+        "When a partition happens, a design chooses to reject some requests or risk divergence.",
+        "Different operations in one product can make different CAP choices.",
+        "Partition tolerance is not optional on a multi-region network."
+      ],
+      "expl": "During a partition you cannot keep both full consistency and full availability."
+    },
+    "multi": {
+      "prompt": "During a network partition between two regions, checkout must not charge twice, but the product page can show a slightly stale price. Which statements match an explicit CAP choice?",
+      "goods": [
+        "Checkout writes wait for coordination or fail closed",
+        "Product-page reads may stay available with bounded staleness",
+        "The runbook names which APIs shed vs which APIs diverge"
+      ],
+      "bad": "Both regions accept charges independently and hope nightly jobs delete extras",
+      "expl": "Fail closed on charges, allow stale catalog reads, and document the split behavior."
+    },
+    "weighted": {
+      "prompt": "A partition isolates region B. Shoppers in B can still browse, but payment coordination with region A is down. Which response should you prioritize?",
+      "best": "Keep catalog reads available in B; stop or queue checkout until coordination returns.",
+      "good": "Allow checkout in B only against a local ledger that region A will not also charge.",
+      "weak": "Keep both regions charging so availability metrics stay green.",
+      "bad": "Take the whole product offline in both regions, including static help pages.",
+      "expl": "Split the choice: available stale reads, consistent charges. Dual charging or a full blackout is worse."
+    },
+    "rank": {
+      "prompt": "During a network partition between two regions, checkout must not charge twice, but the product page can show a slightly stale price. Order the CAP design.",
+      "steps": [
+        "Classify each API as must-coordinate or may-stale",
+        "Write the partition behavior for each class",
+        "Implement fail-closed charges and available catalog reads",
+        "Game-day the partition and check for double charges"
+      ],
+      "expl": "Classify APIs, write partition behavior, implement, then game-day."
+    },
+    "rankAlt": {
+      "prompt": "Order a follow-up after region B accepted checkouts during a split.",
+      "steps": [
+        "Count charges that landed on both sides",
+        "Stop the available charge path until coordination is back",
+        "Reconcile duplicates with a single ledger owner",
+        "Change the runbook so checkout fails closed next time"
+      ],
+      "expl": "Count duplicates, stop dual charges, reconcile, then fix the runbook."
+    }
+  },
+  {
+    "id": "messaging.streams",
+    "groupId": "messaging",
+    "title": "Streams vs queues",
+    "context": "Fraud review needs to re-read yesterday's payment events; the current queue deletes a message as soon as the billing consumer acks it.",
+    "single": {
+      "prompt": "Which messaging shape fits replay for fraud review?",
+      "correct": "A retained stream with consumer offsets, so a second reader can start from yesterday.",
+      "wrongs": [
+        "The same destructive queue, because ack already stores a permanent copy for every consumer.",
+        "A single in-memory list on the billing host, which fraud can read after a restart.",
+        "Emailing each payment event to the fraud team as the system of record."
+      ],
+      "expl": "Replay needs retained log + offsets; a queue that deletes on ack cannot re-read yesterday."
+    },
+    "assumption": {
+      "prompt": "Which streams-vs-queues assumption is incorrect?",
+      "bad": "A queue and a stream are the same once both deliver at least once.",
+      "goods": [
+        "Queues typically remove or hide a message after a successful consume.",
+        "Streams keep an ordered log that multiple consumer groups can read.",
+        "Replay requires retention, not only delivery."
+      ],
+      "expl": "At-least-once delivery does not give replay; retention and independent offsets do."
+    },
+    "multi": {
+      "prompt": "Fraud review needs to re-read yesterday's payment events; the current queue deletes a message as soon as the billing consumer acks it. Which stream properties matter?",
+      "goods": [
+        "Retention long enough to cover the fraud review window",
+        "Independent offsets so billing and fraud do not steal each other's messages",
+        "A documented replay procedure that does not rewind billing"
+      ],
+      "bad": "Ack-and-delete as soon as the first consumer sees the event",
+      "expl": "Retention, independent offsets, and safe replay matter; first-ack delete blocks fraud."
+    },
+    "weighted": {
+      "prompt": "Billing must process each payment once; fraud must rebuild features from the last 7 days. Which design should you prioritize?",
+      "best": "Publish payments to a retained stream; billing and fraud keep separate offsets.",
+      "good": "Keep the billing queue and copy events into a 7-day archive fraud can scan.",
+      "weak": "Let fraud read the billing queue and hope billing has not acked yet.",
+      "bad": "Turn off acks so messages stay in the queue forever for everyone.",
+      "expl": "A retained stream with two consumer groups, or an explicit archive, beats sharing a destructive queue."
+    },
+    "rank": {
+      "prompt": "Fraud review needs to re-read yesterday's payment events; the current queue deletes a message as soon as the billing consumer acks it. Order the messaging change.",
+      "steps": [
+        "Write who must consume and how far back replay must go",
+        "Choose a retained stream or an explicit event archive",
+        "Give billing and fraud independent consume positions",
+        "Replay yesterday into fraud without duplicating captures"
+      ],
+      "expl": "Consumers and retention first, then the log, then offsets, then a safe replay."
+    },
+    "rankAlt": {
+      "prompt": "Order a follow-up when fraud replay also re-triggers billing.",
+      "steps": [
+        "Stop the shared consume path that both teams ack",
+        "Split consumer groups or restore billing from its own offset",
+        "Make billing idempotent on payment ID",
+        "Replay fraud again and confirm billing does not recapture"
+      ],
+      "expl": "Stop shared acks, split offsets, keep billing idempotent, then replay fraud only."
+    }
+  },
+  {
+    "id": "apis.requirements",
+    "groupId": "apis",
+    "title": "Requirements & NFRs",
+    "context": "Leadership asks for 'a URL shortener' with no traffic, latency, durability, or abuse numbers; engineering already started picking a database.",
+    "single": {
+      "prompt": "What should happen before the database choice?",
+      "correct": "Write functional scope and measurable NFRs: QPS, latency, durability, and abuse limits.",
+      "wrongs": [
+        "Pick the database from the last project so requirements can be written to match it.",
+        "Skip NFRs because interview designs only grade the entity diagram.",
+        "Ask marketing for a color palette and treat that as the availability target."
+      ],
+      "expl": "Scope and measurable NFRs come before storage; otherwise every later trade-off is guesswork."
+    },
+    "assumption": {
+      "prompt": "Which requirements assumption is incorrect?",
+      "bad": "Non-functional targets are optional if the functional API list is complete.",
+      "goods": [
+        "Create vs redirect paths can have different latency and availability needs.",
+        "Durability and abuse limits change whether a cache or a queue is enough.",
+        "Out-of-scope items should be named so the design does not silently grow."
+      ],
+      "expl": "A complete API list without NFRs still leaves capacity, consistency, and abuse undefined."
+    },
+    "multi": {
+      "prompt": "Leadership asks for 'a URL shortener' with no traffic, latency, durability, or abuse numbers; engineering already started picking a database. Which requirements belong in the first pass?",
+      "goods": [
+        "Create-link vs redirect as separate functional paths",
+        "Peak redirect QPS, p99 latency, and durability of mappings",
+        "Abuse cases such as open redirects and scrape floods"
+      ],
+      "bad": "The brand font used on the marketing landing page",
+      "expl": "Paths, measurable NFRs, and abuse belong in scoping; brand fonts do not."
+    },
+    "weighted": {
+      "prompt": "Stakeholders want custom aliases, analytics, and a 99.99% redirect SLO, but the first release is two weeks away. Which scoping move should you prioritize?",
+      "best": "Ship create+redirect with stated SLOs; park analytics and custom aliases as explicit later scope.",
+      "good": "Keep custom aliases if they do not threaten the redirect SLO; delay analytics.",
+      "weak": "Build analytics first because dashboards make the design look complete.",
+      "bad": "Promise every requested feature and leave latency and durability unstated.",
+      "expl": "Cut scope against the SLO and timeline; unstated NFRs plus unbounded features fail the design."
+    },
+    "rank": {
+      "prompt": "Leadership asks for 'a URL shortener' with no traffic, latency, durability, or abuse numbers; engineering already started picking a database. Order the scoping pass.",
+      "steps": [
+        "List users and the create vs redirect jobs",
+        "Set QPS, latency, durability, and abuse targets",
+        "Mark out-of-scope features for this release",
+        "Only then choose storage and cache from those numbers"
+      ],
+      "expl": "Jobs, NFRs, out-of-scope, then storage."
+    },
+    "rankAlt": {
+      "prompt": "Order a follow-up when the team already picked a database with no numbers.",
+      "steps": [
+        "Pause the storage debate and write the missing NFRs",
+        "Check whether the chosen store can meet redirect QPS and durability",
+        "Change the store or add a cache if the numbers fail",
+        "Record the decision against the written targets"
+      ],
+      "expl": "Write NFRs, test the chosen store against them, then adjust and record."
+    }
+  },
+  {
+    "id": "cost-capacity.estimation",
+    "groupId": "cost-capacity",
+    "title": "Capacity estimation",
+    "context": "A photo app expects 5 million daily users uploading one 2 MB image; the design still assumes a single disk and no egress budget.",
+    "single": {
+      "prompt": "Which estimate most clearly changes this design?",
+      "correct": "Daily ingest is about 10 TB, so storage, replication, and egress must be planned, not left on one disk.",
+      "wrongs": [
+        "Five million users fit in one process heap, so disk and network can be ignored.",
+        "Image bytes only matter for CSS, not for storage capacity.",
+        "Egress is free if the origin is in the same cloud account as the bucket."
+      ],
+      "expl": "5e6 × 2 MB is ~10 TB/day of ingest; that number forces storage and bandwidth design."
+    },
+    "assumption": {
+      "prompt": "Which estimation assumption is incorrect?",
+      "bad": "Peak QPS equals daily users divided by 86,400, with no burst factor.",
+      "goods": [
+        "Read QPS and write QPS should be estimated separately.",
+        "Storage estimates need object size, retention, and replication factor.",
+        "Bandwidth estimates should include peak, not only daily average."
+      ],
+      "expl": "Traffic is bursty; average daily QPS understates peak capacity needs."
+    },
+    "multi": {
+      "prompt": "A photo app expects 5 million daily users uploading one 2 MB image; the design still assumes a single disk and no egress budget. Which estimates should you write down?",
+      "goods": [
+        "Peak upload QPS and resulting ingest bandwidth",
+        "Retained storage after replication and thumbnails",
+        "Read/egress volume if most photos are viewed many times"
+      ],
+      "bad": "The number of sticky notes used in the planning workshop",
+      "expl": "Ingest, retained storage, and read egress change the design; workshop notes do not."
+    },
+    "weighted": {
+      "prompt": "Uploads are 10 TB/day, but views are 20× uploads. Which estimation use should you prioritize?",
+      "best": "Size storage from retained uploads and size CDN/egress from the view multiplier.",
+      "good": "Start with ingest bandwidth, then add a view estimate before buying origin NICs.",
+      "weak": "Size only the upload API CPU and ignore stored bytes and egress.",
+      "bad": "Assume views equal uploads so one number covers disk and CDN.",
+      "expl": "Uploads drive retained storage; views drive egress. One number cannot size both."
+    },
+    "rank": {
+      "prompt": "A photo app expects 5 million daily users uploading one 2 MB image; the design still assumes a single disk and no egress budget. Order the estimation pass.",
+      "steps": [
+        "Write daily users, object size, and view multiplier",
+        "Convert those into peak QPS, ingest TB, and egress",
+        "Apply retention and replication to storage",
+        "Change the design where a single disk or NIC cannot hold the peak"
+      ],
+      "expl": "Inputs, QPS/bytes, retention/replication, then design changes."
+    },
+    "rankAlt": {
+      "prompt": "Order a follow-up when measured uploads are 3× the first estimate.",
+      "steps": [
+        "Replace the guessed daily users or size with measurements",
+        "Recompute storage, bandwidth, and origin QPS",
+        "Add capacity or caching where the new peak breaks SLO",
+        "Record the new numbers next to the design"
+      ],
+      "expl": "Update inputs, recompute, fix the broken hop, record the numbers."
+    }
+  }
+]
