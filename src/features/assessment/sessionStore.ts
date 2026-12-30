@@ -58,18 +58,34 @@ export function loadHistory(): HistoryEntry[] {
   return readJson<HistoryEntry[]>(HISTORY_KEY, [])
 }
 
+export function findHistoryEntry(attemptId: string): HistoryEntry | undefined {
+  return loadHistory().find(
+    (h) => h.id === attemptId || String(h.remoteAttemptId ?? '') === attemptId,
+  )
+}
+
 export function pushHistory(entry: HistoryEntry): void {
   const next = [entry, ...loadHistory().filter((h) => h.id !== entry.id)].slice(0, 40)
   localStorage.setItem(HISTORY_KEY, JSON.stringify(next))
+}
+
+function doneKey(attemptId: string, subconceptId: string): string {
+  return `${attemptId}::${subconceptId}`
 }
 
 export function loadStudyComplete(): Record<string, boolean> {
   return readJson<Record<string, boolean>>(STUDY_DONE_KEY, {})
 }
 
-export function toggleStudyComplete(subconceptId: string): Record<string, boolean> {
+export function isStudyComplete(attemptId: string, subconceptId: string): boolean {
   const cur = loadStudyComplete()
-  const next = { ...cur, [subconceptId]: !cur[subconceptId] }
+  return Boolean(cur[doneKey(attemptId, subconceptId)])
+}
+
+export function toggleStudyComplete(attemptId: string, subconceptId: string): Record<string, boolean> {
+  const cur = loadStudyComplete()
+  const key = doneKey(attemptId, subconceptId)
+  const next = { ...cur, [key]: !cur[key] }
   localStorage.setItem(STUDY_DONE_KEY, JSON.stringify(next))
   return next
 }

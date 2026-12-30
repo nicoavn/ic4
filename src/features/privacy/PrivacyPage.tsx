@@ -19,7 +19,9 @@ export function PrivacyPage() {
         </li>
         <li>
           <strong className="text-[var(--foreground)]">Local demo:</strong> this browser may keep attempt
-          history and study-guide checkmarks in <code>localStorage</code> only on this device.
+          history and study-guide checkmarks in <code>localStorage</code> only on this device. Demo
+          scores ignore answer keys and are not authoritative. Checkmarks are keyed by attempt and
+          subconcept.
         </li>
         <li>
           <strong className="text-[var(--foreground)]">Answer keys:</strong> evaluation metadata stays on

@@ -24,6 +24,7 @@ export function App() {
             <Route path="results/:attemptId" element={<ResultsPage />} />
             <Route path="results" element={<Navigate to="/history" replace />} />
             <Route path="study-guide" element={<StudyGuidePage />} />
+            <Route path="study-guide/:attemptId" element={<StudyGuidePage />} />
             <Route path="history" element={<HistoryPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>

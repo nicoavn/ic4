@@ -43,8 +43,8 @@ export function ResultsPage() {
         </p>
         {noPassYet ? (
           <p className="mt-3 max-w-2xl text-sm text-[var(--muted)]">
-            No level-1 pass yet across covered topics, so overall mastery stays at 0.0. Use the study
-            guide below for what to practice next.
+            No level-1 pass yet across covered topics, so overall mastery stays at 0.0. Open the study
+            guide for what to practice next.
           </p>
         ) : null}
         {thinCoverage ? (
@@ -81,7 +81,8 @@ export function ResultsPage() {
         <div>
           <h2 className="text-lg font-semibold">What drove these scores</h2>
           <p className="mt-1 text-sm text-[var(--muted)]">
-            Derived from mastery, ceiling, and evidence counts — not AI prose.
+            Short weakness snapshot (up to 8). The study guide lists study-now, thin evidence, and
+            unassessed topics for the target level — not AI prose.
           </p>
           <ul className="mt-3 space-y-2">
             {summary.recommendations.slice(0, 8).map((r) => (
@@ -110,8 +111,7 @@ export function ResultsPage() {
 
       <div className="flex flex-wrap gap-3">
         <Link
-          to="/study-guide"
-          state={{ summary }}
+          to={attemptId ? `/study-guide/${attemptId}` : '/study-guide'}
           className="inline-flex h-10 items-center rounded-md bg-[var(--accent)] px-4 text-sm font-medium text-[var(--accent-foreground)]"
         >
           Open study guide

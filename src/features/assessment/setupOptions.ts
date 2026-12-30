@@ -2,7 +2,7 @@ export type AssessmentMode = 'quick' | 'comprehensive' | 'custom'
 export type TargetLevel = 'mid' | 'senior' | 'staff'
 
 export const MODE_OPTIONS: { id: AssessmentMode; title: string; blurb: string }[] = [
-  { id: 'quick', title: 'Quick', blurb: 'Six subconcepts — a short diagnostic.' },
+  { id: 'quick', title: 'Quick', blurb: 'Six foundational subconcepts across groups — a short diagnostic.' },
   {
     id: 'comprehensive',
     title: 'Comprehensive',
