@@ -6,6 +6,7 @@ import { getPublicQuestion } from '@/data/publicQuestions'
 import { Button } from '@/components/ui/button'
 import { QuestionPanel } from './QuestionPanel'
 import { submitCurrentAnswer } from './orchestrate'
+import { runProgress } from './runProgress'
 import { loadActiveAttempt, saveActiveAttempt, type ActiveAttempt } from './sessionStore'
 
 export function AssessmentRunPage() {
@@ -24,8 +25,7 @@ export function AssessmentRunPage() {
     return id ? getPublicQuestion(id) : undefined
   }, [attempt])
 
-  const answered = attempt?.state.answeredQuestionIds.length ?? 0
-  const queueLen = attempt?.state.queue.length ?? 0
+  const progress = attempt ? runProgress(attempt.state) : null
 
   async function onSubmit(response: AnswerResponse) {
     if (!attempt) return
@@ -46,7 +46,7 @@ export function AssessmentRunPage() {
     }
   }
 
-  if (!attempt) return null
+  if (!attempt || !progress) return null
 
   return (
     <section className="mx-auto max-w-3xl space-y-6 pt-4">
@@ -83,19 +83,23 @@ export function AssessmentRunPage() {
         </div>
       </div>
 
-      <div
-        className="h-2 overflow-hidden rounded-full bg-[var(--track)]"
-        role="progressbar"
-        aria-valuemin={0}
-        aria-valuemax={Math.max(queueLen * 3, 1)}
-        aria-valuenow={answered}
-      >
+      <div className="space-y-2">
         <div
-          className="h-full bg-[var(--accent)] transition-all duration-500"
-          style={{ width: `${Math.min(100, (answered / Math.max(queueLen * 2.5, 1)) * 100)}%` }}
-        />
+          className="h-2 overflow-hidden rounded-full bg-[var(--track)]"
+          role="progressbar"
+          aria-label="Topics completed"
+          aria-valuemin={0}
+          aria-valuemax={Math.max(progress.topicsTotal, 1)}
+          aria-valuenow={progress.topicsCompleted}
+          aria-valuetext={progress.caption}
+        >
+          <div
+            className="h-full bg-[var(--accent)] transition-all duration-500"
+            style={{ width: `${progress.percent}%` }}
+          />
+        </div>
+        <p className="text-sm text-[var(--muted)]">{progress.caption}</p>
       </div>
-      <p className="text-sm text-[var(--muted)]">{answered} answers recorded</p>
 
       {attempt.lastSafeScore ? (
         <p className="text-sm text-[var(--muted)]" aria-live="polite">
