@@ -40,7 +40,7 @@ export function AssessmentSetupPage() {
         <h1 className="text-3xl font-semibold tracking-tight">Assessment setup</h1>
         <p className="mt-2 text-[var(--muted)]">
           Defaults: Comprehensive · Senior. Scoring uses the Amplify backend when available; otherwise a
-          local demo scorer (no answer keys in the browser).
+          local demo scorer that ignores answer keys and is not authoritative.
         </p>
         <p className="mt-2 text-sm text-[var(--muted)]">
           Backend: {hasBackendEnv() ? 'configured' : 'not detected — local demo mode'}

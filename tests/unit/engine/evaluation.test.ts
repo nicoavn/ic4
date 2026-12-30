@@ -33,8 +33,9 @@ describe('evaluation', () => {
 
   it('scores weighted trade-off / consequence', () => {
     const evaln = evaluations['q-place-l2-b']!
-    // Positive mass = 1.5 (a=1, b=0.5); selecting only a earns 1/1.5.
-    expect(evaluateWeighted({ selectedIds: ['a'] }, evaln)).toBeCloseTo(2 / 3)
+    // Denominator is max positive weight (1); selecting the best option scores 1.
+    expect(evaluateWeighted({ selectedIds: ['a'] }, evaln)).toBeCloseTo(1)
+    expect(evaluateWeighted({ selectedIds: ['b'] }, evaln)).toBeCloseTo(0.5)
     expect(evaluateWeighted({ selectedIds: ['a', 'b'] }, evaln)).toBeCloseTo(1)
     expect(evaluateWeighted({ selectedIds: ['d'] }, evaln)).toBe(0)
   })

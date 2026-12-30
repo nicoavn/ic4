@@ -17,6 +17,8 @@ export const PublicQuestionSchema = z.object({
   prompt: z.string().min(1),
   scenario: z.string().optional(),
   options: z.array(z.object({ id: z.string(), label: z.string() })).min(2),
+  /** Public ranking presentation order; never the ideal key. */
+  rankStart: z.array(z.string()).optional(),
 })
 
 export type PublicQuestion = z.infer<typeof PublicQuestionSchema>

@@ -69,8 +69,9 @@ export function evaluateMultiSelect(
 }
 
 /**
- * Weighted trade-off / consequence:
- * score = sum(weight[selected]) / sum(positive weights), clamped.
+ * Weighted trade-off / consequence (UI is single-select):
+ * score = sum(weight[selected]) / max(positive weights), clamped.
+ * Dividing by max positive weight lets the intended best option score 1.0.
  * Missing weights count as 0.
  */
 export function evaluateWeighted(
@@ -81,10 +82,11 @@ export function evaluateWeighted(
   if (selected.length === 0) return 0
 
   const weights = evaluation.weights
-  const positiveSum = Object.values(weights).filter((w) => w > 0).reduce((a, b) => a + b, 0)
+  const positives = Object.values(weights).filter((w) => w > 0)
+  const maxPositive = positives.length ? Math.max(...positives) : 0
   const denom =
-    positiveSum > 0
-      ? positiveSum
+    maxPositive > 0
+      ? maxPositive
       : Object.values(weights).reduce((a, b) => a + Math.abs(b), 0) || 1
 
   let earned = 0
