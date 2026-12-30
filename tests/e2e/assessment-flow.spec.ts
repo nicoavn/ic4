@@ -12,7 +12,11 @@ test.describe('assessment setup and run (local demo)', () => {
 
     await expect(page).toHaveURL(/\/assessment\/run/)
     await expect(page.getByRole('button', { name: 'Submit answer' })).toBeVisible()
-    await expect(page.getByText(/answers recorded/i)).toBeVisible()
+    await expect(page.getByRole('progressbar', { name: 'Topics completed' })).toHaveAttribute(
+      'aria-valuenow',
+      '0',
+    )
+    await expect(page.getByText(/0 of 3 topics complete · Question 1 · 0 answers recorded/i)).toBeVisible()
   })
 
   test('records an answer and shows mid-flow feedback', async ({ page }) => {
@@ -33,7 +37,12 @@ test.describe('assessment setup and run (local demo)', () => {
     await page.getByRole('button', { name: 'Submit answer' }).click()
 
     await expect(page.getByText(/Last answer (recorded|scored)/i)).toBeVisible({ timeout: 10_000 })
-    await expect(page.getByText(/1 answers recorded/i)).toBeVisible()
+    await expect(page.getByText(/1 answer recorded/i)).toBeVisible()
+    await expect(page.getByText(/0 of 3 topics complete · Question 2/i)).toBeVisible()
+    await expect(page.getByRole('progressbar', { name: 'Topics completed' })).toHaveAttribute(
+      'aria-valuenow',
+      '0',
+    )
   })
 
   test('exit returns to setup and offers resume', async ({ page }) => {
