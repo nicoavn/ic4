@@ -1,5 +1,7 @@
 # Frontend (Stage 5)
 
+Visual system: Drafting Desk tokens from the Stitch project **Study Guide Redesign** (`screens/design-system/`). Assessment run uses a topic queue rail plus quiz stage; the live question bank and scoring flows are unchanged.
+
 ## Routes
 
 | Path | Surface |

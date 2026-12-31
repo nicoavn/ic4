@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Radio — Drafting Desk — System Design Assessment</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface p-gutter-xl max-w-5xl mx-auto font-body">
+
+  <header class="mb-section pb-gutter-lg border-b border-outline-variant">
+    <h1 class="font-headline text-headline-lg text-primary mb-gutter-sm">Radio</h1>
+    <p class="font-body text-body-md text-on-surface-variant">
+      Full-width multiple-choice option rows with crisp lettered indices (A/B/C/D) and instant state feedback.
+    </p>
+  </header>
+
+  <section class="mb-section">
+    <h2 class="font-headline text-headline-sm text-on-surface mb-gutter-xs">card-radio</h2>
+    <p class="font-body text-body-md text-on-surface-variant mb-gutter-lg">
+      Use for multiple-choice quiz answers inside the active assessment stage.
+    </p>
+    <div class="flex flex-wrap items-center gap-gutter-md">
+      <!-- COMPONENT: radio-card -->
+      <fieldset
+        data-component-id="radio-card"
+        data-component-type="radio"
+        data-component-variant="card-radio"
+        class="w-full max-w-xl flex flex-col gap-gutter-sm"
+      >
+        <legend class="sr-only" data-design-text-token="label-lg">Select one answer</legend>
+        <label class="flex items-center gap-gutter-md p-gutter-md bg-secondary-container border border-primary rounded-sm cursor-pointer">
+          <input type="radio" name="mcq-demo" value="a" checked class="text-primary focus:ring-primary border-outline">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary uppercase">[A]</span>
+          <span data-design-text-token="body-md" class="font-body text-body-md text-on-secondary-container">Write-through caching</span>
+        </label>
+        <label class="flex items-center gap-gutter-md p-gutter-md bg-surface-container-lowest border border-outline-variant rounded-sm cursor-pointer transition-colors duration-state-change ease-state-change hover:bg-surface-container-low hover:border-primary">
+          <input type="radio" name="mcq-demo" value="b" class="text-primary focus:ring-primary border-outline">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant uppercase">[B]</span>
+          <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Write-behind (write-back) caching</span>
+        </label>
+      </fieldset>
+    </div>
+  </section>
+
+</body>
+</html>

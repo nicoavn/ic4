@@ -2,6 +2,7 @@ import { Link, useLocation, useParams } from 'react-router-dom'
 import type { ResultSummary } from '@backend/assessment/engine'
 import { conceptTitle } from '@/data/concepts'
 import { loadHistory } from '@/features/assessment/sessionStore'
+import { MetaLabel } from '@/components/MetaLabel'
 
 export function ResultsPage() {
   const { attemptId } = useParams()
@@ -12,13 +13,15 @@ export function ResultsPage() {
 
   if (!summary) {
     return (
-      <section className="pt-10">
-        <h1 className="text-2xl font-semibold">Results unavailable</h1>
-        <p className="mt-2 text-[var(--muted)]">
+      <section className="pt-gutter-md">
+        <h1 className="font-display text-headline-lg-mobile text-primary md:text-headline-lg">
+          Results unavailable
+        </h1>
+        <p className="mt-gutter-sm font-body text-body-md text-on-surface-variant">
           This attempt is only stored in this browser’s history (or the navigation handoff after
           finish). Complete an assessment here, or open one from History on the same device.
         </p>
-        <Link className="mt-6 inline-flex h-10 items-center underline" to="/assessment">
+        <Link className="mt-gutter-lg inline-flex font-label text-label-lg text-primary underline" to="/assessment">
           Start assessment
         </Link>
       </section>
@@ -31,36 +34,37 @@ export function ResultsPage() {
     Object.values(summary.bySubconcept).every((s) => s.ceiling === 0)
 
   return (
-    <section className="space-y-10 pt-6">
-      <header>
-        <h1 className="text-3xl font-semibold tracking-tight">Results</h1>
-        <p className="mt-2 max-w-2xl text-[var(--muted)]">
-          <strong className="font-medium text-[var(--foreground)]">Mastery</strong> is how much you
+    <section className="flex flex-col gap-section">
+      <header className="flex flex-col gap-gutter-sm">
+        <MetaLabel className="text-primary">[Results]</MetaLabel>
+        <h1 className="font-display text-headline-lg-mobile text-primary md:text-headline-lg">Results</h1>
+        <p className="max-w-2xl font-body text-body-md text-on-surface-variant">
+          <strong className="font-medium text-on-surface">Mastery</strong> is how much you
           demonstrated (0–1 normalized over the 20/35/45 level capacity).{' '}
-          <strong className="font-medium text-[var(--foreground)]">Confidence</strong> is how
+          <strong className="font-medium text-on-surface">Confidence</strong> is how
           consistent that evidence is — high confidence with low mastery means answers were
           consistently weak, not that you did well.
         </p>
         {noPassYet ? (
-          <p className="mt-3 max-w-2xl text-sm text-[var(--muted)]">
+          <p className="max-w-2xl font-body text-body-md text-on-surface-variant">
             No level-1 pass yet across covered topics, so overall mastery stays at 0.0. Open the study
             guide for what to practice next.
           </p>
         ) : null}
         {thinCoverage ? (
-          <p className="mt-3 max-w-2xl text-sm text-[var(--muted)]">
+          <p className="max-w-2xl font-body text-body-md text-on-surface-variant">
             Some topics have fewer than 2 answers — those are listed as insufficient evidence, not as
             weaknesses.
           </p>
         ) : (
-          <p className="mt-3 max-w-2xl text-sm text-[var(--muted)]">
+          <p className="max-w-2xl font-body text-body-md text-on-surface-variant">
             Each covered subconcept had at least 2 answers, so topics are judged as strengths or
             weaknesses rather than “not enough evidence yet.”
           </p>
         )}
       </header>
 
-      <div className="grid gap-6 sm:grid-cols-2">
+      <div className="grid gap-gutter-md sm:grid-cols-2">
         <Stat label="Overall mastery" value={summary.overallMastery.toFixed(1)} hint="0–1 display scale" />
         <Stat
           label="Overall confidence"
@@ -78,17 +82,17 @@ export function ResultsPage() {
       />
 
       {summary.recommendations.length > 0 ? (
-        <div>
-          <h2 className="text-lg font-semibold">What drove these scores</h2>
-          <p className="mt-1 text-sm text-[var(--muted)]">
+        <div className="rounded-sm border border-outline-variant bg-surface-container-lowest p-gutter-lg">
+          <h2 className="font-title text-title-md">What drove these scores</h2>
+          <p className="mt-gutter-xs font-body text-body-md text-on-surface-variant">
             Short weakness snapshot (up to 8). The study guide lists study-now, thin evidence, and
             unassessed topics for the target level — not AI prose.
           </p>
-          <ul className="mt-3 space-y-2">
+          <ul className="mt-gutter-md flex flex-col">
             {summary.recommendations.slice(0, 8).map((r) => (
-              <li key={r.subconceptId} className="border-b border-[var(--border)]/70 py-2 text-sm">
+              <li key={r.subconceptId} className="border-b border-dashed border-outline-variant py-gutter-sm font-body text-body-md">
                 <span className="font-medium">{r.title}</span>
-                <span className="text-[var(--muted)]"> — {r.reason}</span>
+                <span className="text-on-surface-variant"> — {r.reason}</span>
               </li>
             ))}
           </ul>
@@ -96,12 +100,15 @@ export function ResultsPage() {
       ) : null}
 
       <div>
-        <h2 className="text-lg font-semibold">By concept group</h2>
-        <ul className="mt-3 space-y-2">
+        <h2 className="font-title text-title-md">By concept group</h2>
+        <ul className="mt-gutter-md flex flex-col">
           {Object.entries(summary.byGroup).map(([id, g]) => (
-            <li key={id} className="flex justify-between gap-4 border-b border-[var(--border)]/70 py-2 text-sm">
+            <li
+              key={id}
+              className="flex justify-between gap-gutter-md border-b border-outline-variant py-gutter-sm font-body text-body-md"
+            >
               <span>{conceptTitle(id)}</span>
-              <span className="text-[var(--muted)]">
+              <span className="text-on-surface-variant">
                 mastery {g.mastery.toFixed(1)} · conf {g.confidence.toFixed(2)} · topics={g.evidence}
               </span>
             </li>
@@ -109,16 +116,16 @@ export function ResultsPage() {
         </ul>
       </div>
 
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap gap-gutter-sm">
         <Link
           to={attemptId ? `/study-guide/${attemptId}` : '/study-guide'}
-          className="inline-flex h-10 items-center rounded-md bg-[var(--accent)] px-4 text-sm font-medium text-[var(--accent-foreground)]"
+          className="inline-flex items-center rounded-sm border border-primary bg-primary px-gutter-lg py-gutter-sm font-label text-label-lg text-on-primary"
         >
           Open study guide
         </Link>
         <Link
           to="/assessment"
-          className="inline-flex h-10 items-center rounded-md border border-[var(--border)] px-4 text-sm font-medium"
+          className="inline-flex items-center rounded-sm border border-outline-variant bg-surface-container-lowest px-gutter-lg py-gutter-sm font-label text-label-lg text-primary"
         >
           New assessment
         </Link>
@@ -129,10 +136,10 @@ export function ResultsPage() {
 
 function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div>
-      <p className="text-xs uppercase tracking-[0.14em] text-[var(--muted)]">{label}</p>
-      <p className="mt-1 text-4xl font-semibold tracking-tight">{value}</p>
-      {hint ? <p className="mt-1 text-xs text-[var(--muted)]">{hint}</p> : null}
+    <div className="rounded-sm border border-outline-variant bg-surface-container-lowest p-gutter-lg">
+      <MetaLabel>{label}</MetaLabel>
+      <p className="mt-gutter-sm font-display text-headline-lg text-primary">{value}</p>
+      {hint ? <p className="mt-gutter-xs font-body text-body-md text-on-surface-variant">{hint}</p> : null}
     </div>
   )
 }
@@ -140,11 +147,11 @@ function Stat({ label, value, hint }: { label: string; value: string; hint?: str
 function ResultList({ title, ids, empty }: { title: string; ids: string[]; empty: string }) {
   return (
     <div>
-      <h2 className="text-lg font-semibold">{title}</h2>
+      <h2 className="font-title text-title-md">{title}</h2>
       {ids.length === 0 ? (
-        <p className="mt-2 text-sm text-[var(--muted)]">{empty}</p>
+        <p className="mt-gutter-sm font-body text-body-md text-on-surface-variant">{empty}</p>
       ) : (
-        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
+        <ul className="mt-gutter-sm list-disc space-y-1 pl-5 font-body text-body-md">
           {ids.map((id) => (
             <li key={id}>{conceptTitle(id)}</li>
           ))}

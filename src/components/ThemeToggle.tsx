@@ -9,7 +9,7 @@ export function ThemeToggle() {
   return (
     <Button
       type="button"
-      variant="ghost"
+      variant="outline"
       size="sm"
       onClick={toggle}
       aria-label={`Switch to ${next} theme`}

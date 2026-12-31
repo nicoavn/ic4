@@ -10,6 +10,7 @@ import {
 } from '@/lib/auth'
 import { hasBackendEnv } from '@/lib/backend'
 import { Button } from '@/components/ui/button'
+import { MetaLabel } from '@/components/MetaLabel'
 
 type Tab = 'signin' | 'signup' | 'reset'
 
@@ -72,18 +73,19 @@ export function AuthPage() {
   }
 
   return (
-    <section className="mx-auto max-w-md space-y-6 pt-8">
-      <header>
-        <h1 className="text-3xl font-semibold tracking-tight">Account</h1>
-        <p className="mt-2 text-sm text-[var(--muted)]">
+    <section className="mx-auto flex max-w-md flex-col gap-gutter-lg">
+      <header className="flex flex-col gap-gutter-sm">
+        <MetaLabel className="text-primary">[Account]</MetaLabel>
+        <h1 className="font-display text-headline-lg-mobile text-primary md:text-headline-lg">Account</h1>
+        <p className="font-body text-body-md text-on-surface-variant">
           Email/password via Amplify Gen 3. Assessments can run in local demo mode without sign-in;
           history sync needs auth + backend.
         </p>
       </header>
 
       {sessionEmail ? (
-        <div className="space-y-3 rounded-md border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
-          <p className="text-sm">Signed in as {sessionEmail}</p>
+        <div className="flex flex-col gap-gutter-md rounded-sm border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-md">
+          <p className="font-body text-body-md">Signed in as {sessionEmail}</p>
           <Button
             variant="outline"
             onClick={async () => {
@@ -96,12 +98,12 @@ export function AuthPage() {
         </div>
       ) : null}
 
-      <div className="flex gap-2 text-sm">
+      <div className="flex gap-gutter-sm font-body text-body-md">
         {(['signin', 'signup', 'reset'] as Tab[]).map((t) => (
           <button
             key={t}
             type="button"
-            className={tab === t ? 'font-semibold text-[var(--accent)]' : 'text-[var(--muted)]'}
+            className={tab === t ? 'font-semibold text-primary' : 'text-on-surface-variant'}
             onClick={() => setTab(t)}
           >
             {t === 'signin' ? 'Sign in' : t === 'signup' ? 'Sign up' : 'Reset'}
@@ -109,12 +111,12 @@ export function AuthPage() {
         ))}
       </div>
 
-      <form className="space-y-3" onSubmit={onSubmit}>
+      <form className="flex flex-col gap-gutter-md" onSubmit={onSubmit}>
         {tab !== 'reset' || !token ? (
-          <label className="block text-sm">
+          <label className="block font-body text-body-md">
             Email
             <input
-              className="mt-1 w-full rounded-md border border-[var(--border)] bg-[var(--card)] px-3 py-2"
+              className="mt-gutter-xs w-full rounded-sm border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm"
               type="email"
               required
               value={email}
@@ -124,10 +126,10 @@ export function AuthPage() {
           </label>
         ) : null}
         {(tab !== 'reset' || token) && (
-          <label className="block text-sm">
+          <label className="block font-body text-body-md">
             Password
             <input
-              className="mt-1 w-full rounded-md border border-[var(--border)] bg-[var(--card)] px-3 py-2"
+              className="mt-gutter-xs w-full rounded-sm border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm"
               type="password"
               required={tab !== 'reset' || Boolean(token)}
               minLength={8}
@@ -138,17 +140,17 @@ export function AuthPage() {
           </label>
         )}
         {tab === 'reset' && token ? (
-          <p className="text-xs text-[var(--muted)]">Using reset token from the link.</p>
+          <p className="font-mono text-mono-sm text-on-surface-variant">Using reset token from the link.</p>
         ) : null}
         <Button type="submit" disabled={busy}>
           {busy ? 'Working…' : tab === 'signin' ? 'Sign in' : tab === 'signup' ? 'Create account' : token ? 'Set password' : 'Send reset link'}
         </Button>
       </form>
 
-      {message ? <p className="text-sm text-[var(--accent)]">{message}</p> : null}
-      {error ? <p className="text-sm text-red-700">{error}</p> : null}
+      {message ? <p className="font-body text-body-md text-primary">{message}</p> : null}
+      {error ? <p className="font-body text-body-md text-error">{error}</p> : null}
 
-      <p className="text-sm text-[var(--muted)]">
+      <p className="font-body text-body-md text-on-surface-variant">
         <Link className="underline" to="/privacy">
           Privacy notice
         </Link>

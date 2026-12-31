@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { listAssessmentAttempts } from '@backend/assessment/api'
 import { hasBackendEnv, backend } from '@/lib/backend'
 import { getSessionEmail } from '@/lib/auth'
+import { MetaLabel } from '@/components/MetaLabel'
 import { loadActiveAttempt, loadHistory, type HistoryEntry } from '@/features/assessment/sessionStore'
 
 export function HistoryPage() {
@@ -20,20 +21,21 @@ export function HistoryPage() {
   }, [])
 
   return (
-    <section className="space-y-8 pt-6">
-      <header>
-        <h1 className="text-3xl font-semibold tracking-tight">History</h1>
-        <p className="mt-2 text-[var(--muted)]">
+    <section className="flex flex-col gap-section">
+      <header className="flex flex-col gap-gutter-sm">
+        <MetaLabel className="text-primary">[History]</MetaLabel>
+        <h1 className="font-display text-headline-lg-mobile text-primary md:text-headline-lg">History</h1>
+        <p className="font-body text-body-md text-on-surface-variant">
           Local completions stay in this browser. Server history requires Amplify auth.
         </p>
-        <p className="mt-1 text-sm text-[var(--muted)]">
+        <p className="font-body text-body-md text-on-surface-variant">
           Session: {email ?? 'signed out'}
           {remoteNote ? ` · ${remoteNote}` : ''}
         </p>
       </header>
 
       {active && !active.state.completed ? (
-        <div className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm">
+        <div className="rounded-sm border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-md font-body text-body-md">
           In progress ({active.mode} / {active.targetLevel}).{' '}
           <Link className="underline" to="/assessment/run">
             Resume
@@ -42,21 +44,24 @@ export function HistoryPage() {
       ) : null}
 
       {local.length === 0 ? (
-        <p className="text-[var(--muted)]">No local completions yet.</p>
+        <p className="font-body text-body-md text-on-surface-variant">No local completions yet.</p>
       ) : (
-        <ul className="space-y-3">
+        <ul className="flex flex-col gap-gutter-sm">
           {local.map((h) => (
-            <li key={h.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)]/70 py-3">
+            <li
+              key={h.id}
+              className="flex flex-wrap items-center justify-between gap-gutter-md rounded-sm border border-outline-variant bg-surface-container-lowest p-gutter-md"
+            >
               <div>
-                <div className="font-medium">
+                <div className="font-title text-title-md">
                   {h.mode} · {h.targetLevel}
                 </div>
-                <div className="text-sm text-[var(--muted)]">
+                <div className="font-body text-body-md text-on-surface-variant">
                   {new Date(h.completedAt).toLocaleString()} · mastery {h.overallMastery.toFixed(1)} ·
                   conf {h.overallConfidence.toFixed(2)} · {h.scoringMode}
                 </div>
               </div>
-              <div className="flex gap-3 text-sm">
+              <div className="flex gap-gutter-md font-body text-body-md">
                 <Link className="underline" to={`/results/${h.id}`}>
                   Results
                 </Link>
@@ -71,7 +76,7 @@ export function HistoryPage() {
 
       <button
         type="button"
-        className="text-sm text-[var(--muted)] underline"
+        className="self-start font-body text-body-md text-on-surface-variant underline"
         onClick={() => setLocal(loadHistory())}
       >
         Refresh local list

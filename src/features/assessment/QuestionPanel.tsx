@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import type { AnswerResponse } from '@backend/assessment/engine'
 import type { PublicQuestion } from '@backend/assessment/types'
 import { Button } from '@/components/ui/button'
+import { MetaLabel } from '@/components/MetaLabel'
 import { cn } from '@/lib/utils'
 import { presentedOptionIds, rankingStartOrder } from './presentation'
 
@@ -58,30 +59,31 @@ export function QuestionPanel({ question, attemptId, onSubmit, disabled }: Props
   const byId = new Map(question.options.map((o) => [o.id, o]))
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-gutter-lg">
       {question.scenario ? (
-        <p className="rounded-md border border-[var(--border)]/80 bg-[var(--surface)] px-4 py-3 text-sm text-[var(--muted)]">
+        <p className="rounded-sm border border-dashed border-outline-variant bg-surface-container-low px-gutter-md py-gutter-md font-body text-body-md text-on-surface-variant">
           {question.scenario}
         </p>
       ) : null}
-      <h2 className="text-xl font-semibold tracking-tight md:text-2xl">{question.prompt}</h2>
-      <p className="text-xs uppercase tracking-[0.16em] text-[var(--muted)]">
-        {question.type.replaceAll('_', ' ')} · L{question.level}
-      </p>
+      <div className="flex flex-wrap items-center gap-gutter-sm">
+        <MetaLabel className="text-primary">[{question.type.replaceAll('_', ' ')}]</MetaLabel>
+        <MetaLabel>[L{question.level}]</MetaLabel>
+      </div>
+      <h2 className="font-body text-headline-sm text-on-surface text-pretty">{question.prompt}</h2>
 
       {isRank ? (
-        <ol className="space-y-2">
+        <ol className="flex flex-col gap-gutter-sm">
           {ranking.map((id, index) => {
             const opt = byId.get(id)
             if (!opt) return null
             return (
               <li
                 key={id}
-                className="flex items-center gap-3 rounded-md border border-[var(--border)] bg-[var(--surface-strong)] px-3 py-2"
+                className="flex items-center gap-gutter-md rounded-sm border border-outline-variant bg-surface-container-lowest p-gutter-md"
               >
-                <span className="w-6 text-sm font-semibold text-[var(--accent)]">{index + 1}</span>
-                <span className="flex-1 text-sm">{opt.label}</span>
-                <div className="flex gap-1">
+                <span className="w-6 font-mono text-mono-sm text-primary">{index + 1}</span>
+                <span className="flex-1 font-body text-body-md">{opt.label}</span>
+                <div className="flex gap-gutter-xs">
                   <Button size="sm" variant="outline" onClick={() => moveRank(id, -1)} disabled={disabled || index === 0}>
                     Up
                   </Button>
@@ -99,39 +101,41 @@ export function QuestionPanel({ question, attemptId, onSubmit, disabled }: Props
           })}
         </ol>
       ) : (
-        <ul className="space-y-2">
+        <fieldset className="flex w-full flex-col gap-gutter-sm">
+          <legend className="sr-only">Select one answer</legend>
           {displayIds.map((id, index) => {
             const opt = byId.get(id)
             if (!opt) return null
             const active = isMulti ? selectedIds.includes(opt.id) : selectedId === opt.id
             return (
-              <li key={opt.id}>
-                <button
-                  type="button"
-                  disabled={disabled}
-                  onClick={() => {
-                    if (isMulti) {
-                      setSelectedIds((prev) =>
-                        prev.includes(opt.id) ? prev.filter((x) => x !== opt.id) : [...prev, opt.id],
-                      )
-                    } else if (isSingleLike) {
-                      setSelectedId(opt.id)
-                    }
-                  }}
-                  className={cn(
-                    'w-full rounded-md border px-4 py-3 text-left text-sm transition-colors',
-                    active
-                      ? 'border-[var(--accent)] bg-[var(--accent)]/10'
-                      : 'border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-strong)]',
-                  )}
-                >
-                  <span className="mr-2 font-semibold text-[var(--accent)]">{LETTERS[index] ?? index + 1}.</span>
-                  {opt.label}
-                </button>
-              </li>
+              <button
+                key={opt.id}
+                type="button"
+                disabled={disabled}
+                onClick={() => {
+                  if (isMulti) {
+                    setSelectedIds((prev) =>
+                      prev.includes(opt.id) ? prev.filter((x) => x !== opt.id) : [...prev, opt.id],
+                    )
+                  } else if (isSingleLike) {
+                    setSelectedId(opt.id)
+                  }
+                }}
+                className={cn(
+                  'flex w-full items-center gap-gutter-md rounded-sm border p-gutter-md text-left transition-colors duration-100 ease-out',
+                  active
+                    ? 'border-primary bg-secondary-container text-on-secondary-container'
+                    : 'border-outline-variant bg-surface-container-lowest text-on-surface hover:border-primary hover:bg-surface-container-low',
+                )}
+              >
+                <span className="font-mono text-mono-sm uppercase text-primary">
+                  {LETTERS[index] ?? index + 1}.
+                </span>
+                <span className="font-body text-body-md">{opt.label}</span>
+              </button>
             )
           })}
-        </ul>
+        </fieldset>
       )}
 
       <Button onClick={submit} disabled={disabled || !canSubmit}>

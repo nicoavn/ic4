@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chip — Drafting Desk — System Design Assessment</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface p-gutter-xl max-w-5xl mx-auto font-body">
+
+  <header class="mb-section pb-gutter-lg border-b border-outline-variant">
+    <h1 class="font-headline text-headline-lg text-primary mb-gutter-sm">Chip</h1>
+    <p class="font-body text-body-md text-on-surface-variant">
+      Compact monospace-labeled filter and difficulty chips for switching topic drills or filtering question sets.
+    </p>
+  </header>
+
+  <section class="mb-section">
+    <h2 class="font-headline text-headline-sm text-on-surface mb-gutter-xs">filter</h2>
+    <p class="font-body text-body-md text-on-surface-variant mb-gutter-lg">
+      Use in the topic drill bar or difficulty selector; toggles aria-pressed between resting and selected teal fill.
+    </p>
+    <div class="flex flex-wrap items-center gap-gutter-md">
+      <!-- COMPONENT: chip-filter -->
+      <button
+        data-component-id="chip-filter"
+        data-component-type="chip"
+        data-component-variant="filter"
+        aria-pressed="false"
+        type="button"
+        class="inline-flex items-center px-gutter-md py-gutter-xs bg-surface-container-lowest text-on-surface border border-outline-variant rounded-sm font-mono text-mono-sm uppercase transition-colors duration-state-change ease-state-change hover:border-primary hover:bg-surface-container-low"
+      >
+        <span data-design-text-token="mono-sm">[SHARDING]</span>
+      </button>
+
+      <!-- COMPONENT: chip-filter-selected -->
+      <button
+        data-component-id="chip-filter-selected"
+        data-component-type="chip"
+        data-component-variant="filter"
+        aria-pressed="true"
+        type="button"
+        class="inline-flex items-center px-gutter-md py-gutter-xs bg-primary text-on-primary border border-primary rounded-sm font-mono text-mono-sm uppercase"
+      >
+        <span data-design-text-token="mono-sm">[CACHING]</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="mb-section">
+    <h2 class="font-headline text-headline-sm text-on-surface mb-gutter-xs">with-icon</h2>
+    <p class="font-body text-body-md text-on-surface-variant mb-gutter-lg">
+      Use for quick-action study toggles such as revealing all answers or resetting a drill.
+    </p>
+    <div class="flex flex-wrap items-center gap-gutter-md">
+      <!-- COMPONENT: chip-with-icon -->
+      <button
+        data-component-id="chip-with-icon"
+        data-component-type="chip"
+        data-component-variant="with-icon"
+        type="button"
+        class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs bg-surface-container-low text-on-surface border border-outline-variant rounded-sm font-mono text-mono-sm uppercase transition-colors duration-state-change ease-state-change hover:border-primary"
+      >
+        <span class="material-symbols-outlined text-body-md" aria-hidden="true">visibility</span>
+        <span data-design-text-token="mono-sm">Show All Answers</span>
+      </button>
+    </div>
+  </section>
+
+</body>
+</html>

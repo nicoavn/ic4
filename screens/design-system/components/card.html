@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Card — Drafting Desk — System Design Assessment</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface p-gutter-xl max-w-5xl mx-auto font-body">
+
+  <header class="mb-section pb-gutter-lg border-b border-outline-variant">
+    <h1 class="font-headline text-headline-lg text-primary mb-gutter-sm">Card</h1>
+    <p class="font-body text-body-md text-on-surface-variant">
+      Flat, hairline-bordered blueprint cells with zero cast shadows for question stages and topic drill selectors.
+    </p>
+  </header>
+
+  <section class="mb-section">
+    <h2 class="font-headline text-headline-sm text-on-surface mb-gutter-xs">outlined</h2>
+    <p class="font-body text-body-md text-on-surface-variant mb-gutter-lg">
+      Use for primary question containers and study-mode answer panels on the paper ground.
+    </p>
+    <div class="flex flex-wrap items-center gap-gutter-md">
+      <!-- COMPONENT: card-outlined -->
+      <article
+        data-component-id="card-outlined"
+        data-component-type="card"
+        data-component-variant="outlined"
+        class="w-full max-w-xl bg-surface-container-lowest border border-outline-variant rounded-sm p-gutter-lg flex flex-col gap-gutter-md"
+      >
+        <header class="flex items-center justify-between border-b border-dashed border-outline-variant pb-gutter-sm">
+          <h3 data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant uppercase">[Q 01 / 10] • [CACHING]</h3>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary uppercase">[1 PT]</span>
+        </header>
+        <div>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface">Which eviction policy removes the least recently accessed item when a cache reaches capacity?</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="mb-section">
+    <h2 class="font-headline text-headline-sm text-on-surface mb-gutter-xs">action</h2>
+    <p class="font-body text-body-md text-on-surface-variant mb-gutter-lg">
+      Use for topic drill summary cards that carry a dedicated launch or resume button in the footer.
+    </p>
+    <div class="flex flex-wrap items-center gap-gutter-md">
+      <!-- COMPONENT: card-action -->
+      <article
+        data-component-id="card-action"
+        data-component-type="card"
+        data-component-variant="action"
+        class="w-full max-w-sm bg-surface-container-low border border-outline-variant rounded-sm p-gutter-md flex flex-col gap-gutter-sm"
+      >
+        <header class="flex items-center justify-between">
+          <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Caching &amp; CDNs</h3>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant uppercase">[12 Qs]</span>
+        </header>
+        <div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Write-through, write-back, LRU eviction, and edge invalidation patterns.</p>
+        </div>
+        <footer class="pt-gutter-xs">
+          <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs bg-primary text-on-primary rounded-sm font-label text-label-lg">
+            <span data-design-text-token="label-lg">Start Drill</span>
+          </button>
+        </footer>
+      </article>
+    </div>
+  </section>
+
+  <section class="mb-section">
+    <h2 class="font-headline text-headline-sm text-on-surface mb-gutter-xs">interactive</h2>
+    <p class="font-body text-body-md text-on-surface-variant mb-gutter-lg">
+      Use for selectable topic rail items that switch the active quiz drill on click.
+    </p>
+    <div class="flex flex-wrap items-center gap-gutter-md">
+      <!-- COMPONENT: card-interactive-2 -->
+      <div
+        role="button"
+        tabindex="0"
+        data-component-id="card-interactive-2"
+        data-component-type="card"
+        data-component-variant="interactive"
+        class="w-full max-w-sm bg-surface-container-lowest border border-outline-variant rounded-sm p-gutter-md flex flex-col gap-gutter-xs cursor-pointer transition-colors duration-state-change ease-state-change hover:bg-surface-container-low hover:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      >
+        <header class="flex items-center justify-between">
+          <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Load Balancing</h3>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary uppercase">[ACTIVE]</span>
+        </header>
+        <div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">L4 vs L7 routing, consistent hashing, and health checks.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</body>
+</html>
