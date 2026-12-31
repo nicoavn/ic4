@@ -102,12 +102,14 @@ export async function beginAttempt(input: {
   const bank = toEngineBank()
   const queue =
     input.mode === 'custom' ? subconceptsForGroups(input.groupFilter) : undefined
+  const localId = newLocalId()
   let state = createInitialState({
     mode: input.mode,
     targetLevel: input.targetLevel,
     bank,
     queue,
     concepts: CONCEPTS,
+    itemSeed: localId,
   })
   state = startAttempt(state, bank)
 
@@ -130,7 +132,7 @@ export async function beginAttempt(input: {
   }
 
   const active: ActiveAttempt = {
-    localId: newLocalId(),
+    localId,
     remoteAttemptId,
     mode: input.mode,
     targetLevel: input.targetLevel,

@@ -460,5 +460,126 @@
     },
     "wrongTurns": ["Pay for always-max capacity with no review.", "Cut replicas without checking peak."],
     "dependsOn": ["cost-capacity.unit-economics"]
+  },
+  "networking.realtime": {
+    "what": "Realtime transports push or poll live updates. WebSockets are duplex; SSE is server-to-client; polling trades freshness for simplicity.",
+    "why": "Inbox and blotter products fail when every tab polls too hard, or when a dropped socket never resumes missed events.",
+    "good": {
+      "l1": "Match push vs poll to the freshness target.",
+      "l2": "Add heartbeat, resume cursor, and reconnect backoff.",
+      "l3": "Order the work: freshness target, transport, resume, then idle-socket and reconnect-storm tests."
+    },
+    "wrongTurns": ["Poll every client at 50ms because push looks hard.", "Treat a dropped socket as 'the client will refresh later' with no cursor."],
+    "dependsOn": ["networking.protocols", "networking.connection-management"]
+  },
+  "databases.modeling": {
+    "what": "Data modeling picks entities, keys, and read shapes. SQL vs document is secondary to which reads must be cheap and which writes must stay consistent.",
+    "why": "Hot feeds and badges fail when nested blobs are scanned on every request, or when ratings are copied and never updated.",
+    "good": {
+      "l1": "Name entities and the hot read that is currently joined ad hoc.",
+      "l2": "Denormalize or project the hot path while keeping a system of record.",
+      "l3": "Order a modeling pass: entities, hot fields, projection, then measure p95."
+    },
+    "wrongTurns": ["Assume a document store removes the need to model access.", "Duplicate fields onto every row and never update them."],
+    "dependsOn": ["databases.indexing"]
+  },
+  "databases.search": {
+    "what": "Search uses an inverted index from tokens to documents, plus ranking and filters. It is usually not the system of record.",
+    "why": "Leading-wildcard SQL scans time out, and recency-only ranking hides better matches.",
+    "good": {
+      "l1": "Pick an inverted index for partial text, not LIKE '%term%'.",
+      "l2": "Bound index lag and mix ranking signals beyond newest-first.",
+      "l3": "Roll out search: queries and lag SLO, index, ranking, then measure timeouts and quality."
+    },
+    "wrongTurns": ["Block every catalog write on search indexing.", "Delete the catalog after the first index build."],
+    "dependsOn": ["databases.indexing", "databases.modeling"]
+  },
+  "databases.unique-ids": {
+    "what": "Unique IDs must stay unique across writers. Sequential IDs leak volume; random UUIDs scatter inserts; time-ordered IDs help range scans.",
+    "why": "A second write region plus sequential URLs is both a collision risk and an enumeration leak.",
+    "good": {
+      "l1": "Reject a single-region autoincrement once two writers exist.",
+      "l2": "Trade locality, sort order, and opacity on purpose.",
+      "l3": "Migrate IDs: requirements, generator, compatible URLs, then collision tests."
+    },
+    "wrongTurns": ["Let each host do max(id)+1 with no coordination.", "Use email or amount as the primary key."],
+    "dependsOn": ["databases.transactions"]
+  },
+  "load-balancing.consistent-hashing": {
+    "what": "Consistent hashing maps keys onto a ring so membership changes move a slice of keys, not almost all of them. Virtual nodes spread load.",
+    "why": "Modulo-N cache clusters stampede the origin when a node is added, because nearly every key remaps.",
+    "good": {
+      "l1": "Explain why modulo N remaps most keys when N changes.",
+      "l2": "Use virtual nodes and control refill after a remap.",
+      "l3": "Resize a ring: measure remap, add a node, confirm only a slice moves, watch origin load."
+    },
+    "wrongTurns": ["Flush the whole cache when a node joins.", "Assume a ring equalizes load with one token per node."],
+    "dependsOn": ["load-balancing.algorithms"]
+  },
+  "scalability.hot-keys": {
+    "what": "Hot keys concentrate traffic on one shard or cache entry. Fan-out on write copies a post to followers; fan-out on read builds the feed at open. Celebrities often need a hybrid.",
+    "why": "One celebrity post can pin a shard while other shards sit idle, or write tens of millions of inbox rows.",
+    "good": {
+      "l1": "Spot a hot key from one saturated shard beside idle ones.",
+      "l2": "Split celebrity reads and avoid huge write fan-out.",
+      "l3": "Design feeds: measure follower mix, pick hybrid fan-out, isolate celebrities, storm-test."
+    },
+    "wrongTurns": ["Fan-out celebrity posts on write to every follower.", "Pin every timeline to the celebrity shard."],
+    "dependsOn": ["databases.sharding", "caching.placement"]
+  },
+  "consistency.locks": {
+    "what": "Distributed locks are leases. TTL expiry, pauses, and missing fencing tokens let two workers enter the same critical section.",
+    "why": "Billing and payout jobs double-charge when a lock expires while the first worker is still in a downstream call.",
+    "good": {
+      "l1": "Explain how TTL expiry plus a slow holder creates overlap.",
+      "l2": "Combine idempotency, honest TTLs, and fencing tokens.",
+      "l3": "Repair a lock path: measure latency vs TTL, fence stale holders, pause-test two workers."
+    },
+    "wrongTurns": ["Trust the lock alone with no idempotency.", "Set a 2-second TTL on an 8-second payment call."],
+    "dependsOn": ["consistency.consensus"]
+  },
+  "consistency.cap": {
+    "what": "During a partition, a design chooses consistency or availability for each operation. Different APIs in one product can choose differently.",
+    "why": "Checkout that stays writable in two regions double-charges; catalog pages can often stay available with stale prices.",
+    "good": {
+      "l1": "Name the partition choice for a charge vs a catalog read.",
+      "l2": "Fail closed on money movement; allow bounded-stale reads.",
+      "l3": "Classify APIs, write partition behavior, game-day the split, check for double charges."
+    },
+    "wrongTurns": ["Keep both regions charging to protect availability metrics.", "Claim a system is fully consistent and fully available during a split."],
+    "dependsOn": ["consistency.models"]
+  },
+  "messaging.streams": {
+    "what": "Queues usually hide or delete a message after ack. Streams retain an ordered log so several consumer groups can read and replay with their own offsets.",
+    "why": "Fraud and analytics cannot rebuild yesterday if billing already acked a destructive queue.",
+    "good": {
+      "l1": "Contrast replayable retention with ack-and-delete.",
+      "l2": "Give each consumer group its own offset and a retention window.",
+      "l3": "Change the bus: consumers and replay window, retained log, independent offsets, safe replay."
+    },
+    "wrongTurns": ["Let a second team read the first team's queue.", "Disable acks so messages linger for everyone."],
+    "dependsOn": ["messaging.queues", "messaging.ordering"]
+  },
+  "apis.requirements": {
+    "what": "Requirements turn a prompt into functional jobs and measurable NFRs: QPS, latency, durability, and abuse limits. Out-of-scope items are named.",
+    "why": "Teams pick databases before they know redirect QPS or durability, then every later trade-off is guesswork.",
+    "good": {
+      "l1": "Split functional paths from NFRs before choosing storage.",
+      "l2": "Cut scope against the SLO and timeline.",
+      "l3": "Order scoping: jobs, numbers, out-of-scope, then storage."
+    },
+    "wrongTurns": ["Pick the store first and write requirements to match it.", "Leave latency and durability unstated while promising every feature."],
+    "dependsOn": ["apis.design"]
+  },
+  "cost-capacity.estimation": {
+    "what": "Capacity estimation turns users, object size, and read/write mix into peak QPS, storage, and bandwidth. Those numbers decide whether one disk or origin can work.",
+    "why": "FinOps rightsizing is not the same as discovering that uploads are 10 TB/day and views multiply egress.",
+    "good": {
+      "l1": "Convert daily users and object size into ingest volume.",
+      "l2": "Separate write ingest from read egress; apply a burst factor to peak QPS.",
+      "l3": "Estimate, then change the design where a single disk or NIC cannot hold the peak."
+    },
+    "wrongTurns": ["Use daily average QPS as peak.", "Size only login or compute and ignore stored bytes and egress."],
+    "dependsOn": ["scalability.bottlenecks"]
   }
 }

@@ -11,7 +11,7 @@ describe('migration validation', () => {
     expect(result.errors).toEqual([])
     expect(result.files.length).toBeGreaterThanOrEqual(2)
     expect(result.groups).toBeGreaterThanOrEqual(14)
-    expect(result.subconcepts).toBeGreaterThanOrEqual(42)
+    expect(result.subconcepts).toBeGreaterThanOrEqual(53)
   })
 
   it('keeps question_evaluation in private schema without client grants', () => {

@@ -1,0 +1,1645 @@
+{
+  "networking.latency-throughput": {
+    "context": "Search p99 doubled after a dependency started queuing, while completed searches per second stayed near the usual peak.",
+    "single": {
+      "prompt": "Which reading matches this search incident?",
+      "correct": "Each search is taking longer; the service is still finishing about the same number of searches.",
+      "wrongs": [
+        "Throughput collapsed to zero, so latency numbers are meaningless.",
+        "Only DNS TTL changes can raise p99 while completion rate stays flat.",
+        "A flat completion rate proves every search is faster than before."
+      ],
+      "expl": "Stable completions with a higher p99 is a latency problem, not a throughput collapse."
+    },
+    "weighted": {
+      "prompt": "Search p99 doubled while completed searches per second stayed near peak. Which next step should you prioritize?",
+      "best": "Split queue wait from service time on the slow dependency before adding search replicas.",
+      "good": "Add replicas only after confirming they are not blocked on the same queue.",
+      "weak": "Raise client timeouts and treat the p99 chart as noise.",
+      "bad": "Drop percentile metrics and watch only average CPU.",
+      "expl": "Find wait vs work first; cloning a queued dependency rarely cuts p99."
+    },
+    "rank": {
+      "prompt": "Order a retake diagnosis for search p99 rising at steady completions.",
+      "steps": [
+        "Confirm completion rate and error rate are still near peak",
+        "Compare p99 with queue depth on the slow dependency",
+        "Fix the queued hop without cutting peak search throughput",
+        "Remeasure p99 at the same completion rate"
+      ],
+      "expl": "Confirm load, inspect the queue, fix the hop, remeasure."
+    }
+  },
+  "networking.protocols": {
+    "context": "A multiplayer lobby sends tiny position ticks 20 times a second; a lost tick is better than a 200ms stall.",
+    "single": {
+      "prompt": "Which transport default fits these lobby ticks?",
+      "correct": "A UDP-style datagram path that prefers timely ticks over perfect delivery.",
+      "wrongs": [
+        "TCP with Nagle always on, because stalls never happen on reliable streams.",
+        "FTP, because file transfer already handles 20 messages per second.",
+        "SMTP, because mail retries guarantee every tick arrives in order."
+      ],
+      "expl": "Loss-tolerant ticks want datagrams; reliable streams can stall the lobby on one lost packet."
+    },
+    "weighted": {
+      "prompt": "Lobby ticks stay on UDP. The companion account API must cross browsers and corporate proxies. Which choice should you prioritize?",
+      "best": "Keep ticks on UDP; use HTTPS for the account API so browsers and proxies can speak it.",
+      "good": "Offer a WebSocket fallback for lobbies that cannot send UDP.",
+      "weak": "Force the account API onto raw UDP so both paths share one stack.",
+      "bad": "Disable TLS on the account API to match the UDP tick path.",
+      "expl": "Match protocol to the job: timely ticks vs browser-friendly account calls."
+    },
+    "rank": {
+      "prompt": "Order protocol work for lobby ticks plus the companion account API.",
+      "steps": [
+        "Separate loss-tolerant ticks from browser account calls",
+        "Pick datagram vs HTTPS from those constraints",
+        "Measure stall rate and proxy compatibility",
+        "Document the default path and the fallback"
+      ],
+      "expl": "Split the jobs, pick protocols, measure, then document."
+    }
+  },
+  "networking.connection-management": {
+    "context": "A worker fleet opens a fresh TLS session to the payments API on every job and handshakes dominate CPU at peak.",
+    "single": {
+      "prompt": "What change most directly cuts that handshake cost?",
+      "correct": "Reuse pooled keep-alive connections instead of a new TLS session per job.",
+      "wrongs": [
+        "Open even more connections so each job can handshake in parallel forever.",
+        "Disable TLS so handshakes become free and payments stay private.",
+        "Write payment payloads to disk and skip the network entirely."
+      ],
+      "expl": "Pooling and keep-alives avoid repeating TCP+TLS setup on every job."
+    },
+    "weighted": {
+      "prompt": "Workers must call payments at peak without exhausting the payments connection limit. Which pool policy should you prioritize?",
+      "best": "Cap the pool to the payments limit, reuse idle connections, and fail fast when the pool is empty.",
+      "good": "Share one process-wide pool and set idle timeouts below the payments idle close.",
+      "weak": "Give every thread an unbounded pool so waits never happen.",
+      "bad": "Close the pool after each job so every call handshakes again.",
+      "expl": "A bounded, reused pool respects the downstream limit; unbounded or per-job pools do not."
+    },
+    "rank": {
+      "prompt": "Order a retake fix for per-job TLS handshakes on the payments API.",
+      "steps": [
+        "Measure handshake rate vs payments connection limit",
+        "Introduce a bounded keep-alive pool",
+        "Align idle timeouts with the payments server",
+        "Confirm handshake CPU drops at the same job rate"
+      ],
+      "expl": "Measure, pool, align timeouts, then remeasure."
+    }
+  },
+  "storage.durability": {
+    "context": "Invoice PDFs are acknowledged after one local disk write; a host crash this morning lost 18 minutes of invoices.",
+    "single": {
+      "prompt": "What durability gap does this crash show?",
+      "correct": "The ack happened before a copy existed in an independent failure domain.",
+      "wrongs": [
+        "PDFs cannot be durable unless they are stored only in CPU cache.",
+        "A host crash cannot lose data if the disk is labeled enterprise.",
+        "Durability only applies to databases, never to object files."
+      ],
+      "expl": "A single local disk ack is not durable across host failure."
+    },
+    "weighted": {
+      "prompt": "Invoice PDFs must survive a host crash. Which durability plan should you prioritize?",
+      "best": "Ack only after the object is stored in two independent failure domains.",
+      "good": "Write locally, then replicate asynchronously, and tell finance the RPO.",
+      "weak": "Keep one disk and take hourly tarballs to the same host.",
+      "bad": "Ack immediately and restore from the crashed disk's page cache.",
+      "expl": "Independent copies before ack, or an honest async RPO; same-host copies are not enough."
+    },
+    "rank": {
+      "prompt": "Order a retake durability repair for invoice PDFs.",
+      "steps": [
+        "Stop acking writes that exist on only one host",
+        "Place copies in independent failure domains",
+        "Define the ack policy and RPO",
+        "Crash-test a host and restore a sample invoice"
+      ],
+      "expl": "Stop single-copy acks, place independent copies, set RPO, then crash-test."
+    }
+  },
+  "storage.access-patterns": {
+    "context": "Thumbnail generation reads many small random objects; the same bucket also stores large sequential master videos.",
+    "single": {
+      "prompt": "Which layout concern matters most for the thumbnail path?",
+      "correct": "Small random reads want different caching and request sizing than sequential masters.",
+      "wrongs": [
+        "All object reads are sequential, so thumbnails and masters share one I/O plan.",
+        "Random thumbnail reads are free if the bucket name is short.",
+        "Master videos should be stored as millions of 4K files to match thumbnails."
+      ],
+      "expl": "Random small reads and sequential large reads are different access patterns."
+    },
+    "weighted": {
+      "prompt": "Thumbnails are random and chatty; masters are large sequential reads. Which storage plan should you prioritize?",
+      "best": "Keep masters on sequential-friendly object storage; cache or pack thumbnails for random reads.",
+      "good": "Use one object store but add a thumbnail cache in front of the random path.",
+      "weak": "Force both paths through 4K random disk I/O to keep one code path.",
+      "bad": "Store thumbnails only in the video player's memory with no durable copy.",
+      "expl": "Match layout and cache to the access pattern instead of one I/O assumption."
+    },
+    "rank": {
+      "prompt": "Order a retake layout pass for thumbnails vs master videos.",
+      "steps": [
+        "Measure request size and random vs sequential mix",
+        "Separate the thumbnail read path from master streaming",
+        "Add cache or packing for the random thumbnail path",
+        "Remeasure thumbnail p95 and master throughput"
+      ],
+      "expl": "Measure the mix, split paths, cache random reads, remeasure."
+    }
+  },
+  "storage.replication": {
+    "context": "A catalog primary in region A acks writes immediately; region B applies them seconds later and is the only failover target.",
+    "single": {
+      "prompt": "What can a sudden region-A loss do to recent catalog writes?",
+      "correct": "Unreplicated writes can disappear; the failover RPO is the replica lag.",
+      "wrongs": [
+        "Async replicas always contain every acked write, so RPO is zero.",
+        "Region B lag only affects read latency, never data loss.",
+        "Failover cannot lose writes if DNS still points at region A."
+      ],
+      "expl": "Async replication can lose acked writes that never reached the replica."
+    },
+    "weighted": {
+      "prompt": "Catalog failover must not silently drop recent price changes. Which replication choice should you prioritize?",
+      "best": "State the lag RPO, fence the old primary, and promote B only after lag is understood.",
+      "good": "Use sync replication for price writes if the latency budget allows.",
+      "weak": "Promote B immediately while A still accepts writes.",
+      "bad": "Treat replica lag as a monitoring curiosity with no failover rule.",
+      "expl": "Fence and honor RPO, or sync the critical writes; dual primaries lose data."
+    },
+    "rank": {
+      "prompt": "Order a retake failover drill for the async catalog replica.",
+      "steps": [
+        "Measure replica lag and write a numeric RPO",
+        "Fence region A so it cannot accept writes",
+        "Promote region B and verify recent prices",
+        "Reopen writes and watch lag on the new replica"
+      ],
+      "expl": "Measure lag, fence, promote, then reopen writes."
+    }
+  },
+  "caching.placement": {
+    "context": "Anonymous help-center articles are identical for everyone; signed-in billing pages include account balances.",
+    "single": {
+      "prompt": "Where may the help-center HTML be cached safely?",
+      "correct": "On a shared CDN or reverse-proxy cache keyed without a user identity.",
+      "wrongs": [
+        "On a shared CDN keyed only by URL, including the signed-in billing HTML.",
+        "Only inside each database row, because browsers cannot cache documents.",
+        "Nowhere, because any cache makes help-center articles illegal to serve."
+      ],
+      "expl": "Identical anonymous pages can sit in a shared cache; private billing pages cannot share that key."
+    },
+    "weighted": {
+      "prompt": "Help-center traffic is huge; billing pages are private. Which placement should you prioritize?",
+      "best": "CDN-cache anonymous help articles; keep billing HTML private to the session.",
+      "good": "App-cache help articles if the CDN cannot vary correctly yet.",
+      "weak": "Cache billing HTML on the CDN to raise the overall hit ratio.",
+      "bad": "Disable all caches so private and public pages share one slow path.",
+      "expl": "Place a shared cache on the anonymous hot path; keep balances off shared keys."
+    },
+    "rank": {
+      "prompt": "Order a retake cache-placement pass for help vs billing pages.",
+      "steps": [
+        "Mark which responses are identical vs private",
+        "Put a shared cache only on the identical help path",
+        "Set cache keys that cannot mix billing into that path",
+        "Measure hit ratio and confirm no balance leaks"
+      ],
+      "expl": "Classify privacy, place the shared cache, lock the key, then verify."
+    }
+  },
+  "caching.invalidation": {
+    "context": "A coupon service caches eligibility for 10 minutes; support just disabled a viral coupon that shoppers can still apply.",
+    "single": {
+      "prompt": "Why can shoppers still apply the disabled coupon?",
+      "correct": "The eligibility cache still holds the old allow decision until TTL or purge.",
+      "wrongs": [
+        "Disabled coupons stay valid until every browser is reinstalled.",
+        "Caches ignore writes by design, so invalidation is impossible.",
+        "TTL only applies to images, never to eligibility decisions."
+      ],
+      "expl": "A cached allow decision stays until it expires or is explicitly invalidated."
+    },
+    "weighted": {
+      "prompt": "Disabling a coupon must take effect within seconds at checkout. Which invalidation plan should you prioritize?",
+      "best": "Purge or version the eligibility key on disable, and keep a short TTL as a backstop.",
+      "good": "Drop TTL to a few seconds if explicit purge cannot reach every cache.",
+      "weak": "Leave the 10-minute TTL and ask shoppers to wait.",
+      "bad": "Disable checkout caching entirely and also skip origin eligibility checks.",
+      "expl": "Explicit purge plus a short TTL beats waiting out a long cached allow."
+    },
+    "rank": {
+      "prompt": "Order a retake invalidation fix for the disabled viral coupon.",
+      "steps": [
+        "Confirm checkout is still reading a cached allow",
+        "Purge or version that eligibility key",
+        "Shorten TTL as a backstop",
+        "Retry checkout and confirm the coupon is rejected"
+      ],
+      "expl": "Confirm the stale allow, purge, shorten TTL, retest checkout."
+    }
+  },
+  "caching.stampede": {
+    "context": "A homepage fragment key expires at the top of the hour; every web node misses together and the renderer saturates.",
+    "single": {
+      "prompt": "What is the stampede in this homepage incident?",
+      "correct": "Many nodes miss the same expired key at once and all rebuild it on the origin.",
+      "wrongs": [
+        "A stampede is a single slow query with no concurrent misses.",
+        "Cache hits cause stampedes because hits always lock the origin.",
+        "Only DNS resolvers can stampede; application caches cannot."
+      ],
+      "expl": "Synchronized misses on one hot key stampede the origin."
+    },
+    "weighted": {
+      "prompt": "The homepage fragment expires on the hour and the renderer saturates. Which protection should you prioritize?",
+      "best": "Single-flight the rebuild and serve a slightly stale fragment while one worker refreshes.",
+      "good": "Jitter TTLs so nodes do not miss the key in the same second.",
+      "weak": "Add more web nodes so more misses hit the renderer together.",
+      "bad": "Disable the cache at the top of each hour to keep content fresh.",
+      "expl": "Coalesce rebuilds and jitter expiry; adding missers or disabling cache worsens the herd."
+    },
+    "rank": {
+      "prompt": "Order a retake stampede fix for the hourly homepage fragment.",
+      "steps": [
+        "Confirm many nodes miss the same key together",
+        "Add single-flight or stale-while-revalidate",
+        "Jitter TTLs on that fragment",
+        "Watch renderer saturation at the next hour boundary"
+      ],
+      "expl": "Confirm synchronized misses, coalesce, jitter, then watch the next hour."
+    }
+  },
+  "databases.indexing": {
+    "context": "Support search filters tickets by account_id and status; after a data import the query started scanning the whole table.",
+    "single": {
+      "prompt": "Which index most directly helps this ticket search?",
+      "correct": "A composite index that matches account_id and status, in the filter order the query uses.",
+      "wrongs": [
+        "An index on ticket title only, because text columns always speed status filters.",
+        "No index, because imports automatically rebuild every query plan.",
+        "A unique index on created_at, which also covers account_id filters."
+      ],
+      "expl": "The filter columns need a matching index; unrelated unique columns do not."
+    },
+    "weighted": {
+      "prompt": "Ticket search by account_id and status now scans the table. Which change should you prioritize?",
+      "best": "Add the composite index and confirm the plan uses it on production-like data.",
+      "good": "Check for stale statistics after the import before adding more indexes.",
+      "weak": "Add an index on every column and hope the planner picks one.",
+      "bad": "Force a sequential scan so the plan stays 'simple'.",
+      "expl": "Match the index to the filter and verify the plan; blanket indexes or forced scans miss the point."
+    },
+    "rank": {
+      "prompt": "Order a retake indexing pass for ticket search.",
+      "steps": [
+        "Capture the slow query and its current plan",
+        "Add a composite index on the filter columns",
+        "Refresh statistics if the import skewed them",
+        "Confirm the plan and p95 on production-like volume"
+      ],
+      "expl": "Plan, index, statistics, then verify."
+    }
+  },
+  "databases.transactions": {
+    "context": "A refund must credit a wallet and mark the invoice refunded; today those writes commit separately and sometimes diverge.",
+    "single": {
+      "prompt": "What transaction boundary does this refund need?",
+      "correct": "One atomic commit that credits the wallet and marks the invoice, or neither.",
+      "wrongs": [
+        "Two independent commits, because refunds never need atomicity.",
+        "A transaction that also calls the email provider before commit.",
+        "No writes at all, because refunds can live only in application logs."
+      ],
+      "expl": "Wallet credit and invoice state must commit together."
+    },
+    "weighted": {
+      "prompt": "Refunds also send email. Which transaction design should you prioritize?",
+      "best": "Commit wallet+invoice atomically; send email after commit with an idempotent retry.",
+      "good": "Write an outbox row in the same transaction, then deliver email from the outbox.",
+      "weak": "Call the email provider inside the open transaction and hold locks during SMTP.",
+      "bad": "Commit the wallet credit first and update the invoice in a cron job tomorrow.",
+      "expl": "Keep the money boundary atomic; side effects go after commit or through an outbox."
+    },
+    "rank": {
+      "prompt": "Order a retake transaction repair for refunds.",
+      "steps": [
+        "List the writes that must not diverge",
+        "Put wallet credit and invoice state in one commit",
+        "Move email outside that commit with retry",
+        "Inject a crash between writes and confirm no split refund"
+      ],
+      "expl": "Name the boundary, commit together, move email out, crash-test."
+    }
+  },
+  "databases.sharding": {
+    "context": "Chat messages are sharded by room_id; one viral room fills a single shard while others stay quiet.",
+    "single": {
+      "prompt": "What sharding problem is the viral room causing?",
+      "correct": "A hot partition: one room_id concentrates writes and reads on one shard.",
+      "wrongs": [
+        "Too many shards, which always makes one room slower.",
+        "Sharding by room_id guarantees even load for every room size.",
+        "Viral rooms cannot exist if the primary key is numeric."
+      ],
+      "expl": "A celebrity room_id is a hot shard key."
+    },
+    "weighted": {
+      "prompt": "Most rooms are small; a few viral rooms dominate one shard. Which sharding move should you prioritize?",
+      "best": "Keep room_id for ordinary rooms; split or isolate viral rooms onto their own capacity.",
+      "good": "Add a time bucket to the shard key for the hottest rooms only.",
+      "weak": "Reshard the whole cluster by message length.",
+      "bad": "Pin every room onto the viral room's shard so joins stay local.",
+      "expl": "Isolate the hot room; do not reshard blindly or pin everyone to the hotspot."
+    },
+    "rank": {
+      "prompt": "Order a retake hotspot repair for viral chat rooms.",
+      "steps": [
+        "Measure load per room_id shard",
+        "Identify rooms that dominate one shard",
+        "Split or isolate those rooms",
+        "Confirm other shards stay even after the next viral event"
+      ],
+      "expl": "Measure, identify hot rooms, isolate, then recheck."
+    }
+  },
+  "load-balancing.algorithms": {
+    "context": "Image uploads take 8 seconds; health pings take 5ms. Round-robin keeps sending uploads to a node already busy with uploads.",
+    "single": {
+      "prompt": "Which balancing signal fits this mixed workload better than round-robin?",
+      "correct": "Least-connections or outstanding-work, so busy upload nodes receive fewer new uploads.",
+      "wrongs": [
+        "Random node choice, because long uploads finish faster when assignment ignores load.",
+        "Sticky sessions by user agent, which equalize 8-second uploads.",
+        "Always the first node in the list, which drains upload queues automatically."
+      ],
+      "expl": "Long and short requests mix poorly under round-robin; outstanding work is a better signal."
+    },
+    "weighted": {
+      "prompt": "Uploads last seconds; pings last milliseconds. Which balancer policy should you prioritize?",
+      "best": "Balance on outstanding requests or least-connections, not equal request counts.",
+      "good": "Split upload and ping pools if one algorithm cannot serve both well.",
+      "weak": "Keep round-robin and raise every timeout to 8 seconds.",
+      "bad": "Send all traffic to the node with the highest CPU so the others stay cool.",
+      "expl": "Count in-flight work, or isolate the slow pool; round-robin request counts hide upload load."
+    },
+    "rank": {
+      "prompt": "Order a retake balancer change for mixed upload and ping traffic.",
+      "steps": [
+        "Measure in-flight uploads per node under round-robin",
+        "Switch to least-connections or split the pools",
+        "Confirm pings are not stuck behind uploads",
+        "Watch upload p95 and node saturation"
+      ],
+      "expl": "Measure imbalance, change the signal, protect pings, then watch p95."
+    }
+  },
+  "load-balancing.l4-l7": {
+    "context": "Clients speak TLS; the team must send `/ws/chat` to a socket pool and `/api/*` to HTTP services.",
+    "single": {
+      "prompt": "Which balancer layer can route on the URL path?",
+      "correct": "Layer 7, after it can read the HTTP request or upgraded path.",
+      "wrongs": [
+        "Layer 4 alone, because TCP ports already contain the URL path.",
+        "DNS round-robin, which inspects `/ws/chat` inside each packet.",
+        "A cable splitter, which parses Host headers without TLS."
+      ],
+      "expl": "Path routing needs L7 visibility; L4 only sees addresses and ports."
+    },
+    "weighted": {
+      "prompt": "TLS clients need `/ws/chat` and `/api/*` on different pools. Which termination plan should you prioritize?",
+      "best": "Terminate TLS at L7, route by path, and treat that proxy as a trust boundary.",
+      "good": "Use L4 to a TLS-terminating proxy pool that then routes by path.",
+      "weak": "Stay on L4 only and encode the path into the destination port by hand on every client.",
+      "bad": "Disable TLS so the L4 balancer can read URLs in cleartext.",
+      "expl": "Path routing needs L7; TLS must terminate where the path becomes visible."
+    },
+    "rank": {
+      "prompt": "Order a retake L4/L7 plan for chat sockets and HTTP APIs.",
+      "steps": [
+        "List which routes need path or header decisions",
+        "Place TLS termination where those decisions are visible",
+        "Split socket and HTTP pools behind that router",
+        "Verify a chat upgrade and an API call take the right pool"
+      ],
+      "expl": "List L7 needs, terminate TLS there, split pools, then verify."
+    }
+  },
+  "load-balancing.health-checks": {
+    "context": "New API pods pass a TCP check while migrations are still running; the balancer sends checkout traffic and those pods 500.",
+    "single": {
+      "prompt": "What is wrong with this health check?",
+      "correct": "TCP accept is not readiness; checkout needs a check that migrations and dependencies are ready.",
+      "wrongs": [
+        "Health checks should fail only after a pod has served errors for a day.",
+        "TCP checks already prove the database schema is current.",
+        "Readiness probes are only for batch workers, never for APIs."
+      ],
+      "expl": "Liveness/TCP is not the same as ready-to-serve checkout."
+    },
+    "weighted": {
+      "prompt": "Pods accept TCP before they can serve checkout. Which health-check change should you prioritize?",
+      "best": "Keep liveness cheap; add a readiness check that fails until migrations and DB connectivity succeed.",
+      "good": "Delay balancer registration until a startup probe passes.",
+      "weak": "Remove health checks so new pods get traffic immediately.",
+      "bad": "Mark every pod healthy even when checkout returns 500.",
+      "expl": "Readiness must match checkout dependencies; TCP accept is not enough."
+    },
+    "rank": {
+      "prompt": "Order a retake health-check fix for warming API pods.",
+      "steps": [
+        "Reproduce 500s on pods that already pass TCP checks",
+        "Add a readiness probe for migrations and DB",
+        "Keep new pods out of the pool until readiness passes",
+        "Roll a pod and confirm checkout stays clean"
+      ],
+      "expl": "Reproduce, add readiness, withhold traffic, then roll a pod."
+    }
+  },
+  "scalability.horizontal": {
+    "context": "Upload progress is stored in each API process; adding pods makes the progress bar jump backward when the next request lands elsewhere.",
+    "single": {
+      "prompt": "Why does horizontal scale break this progress bar?",
+      "correct": "Progress lives in local memory, so the next request can hit a pod that never saw the upload.",
+      "wrongs": [
+        "Horizontal scale always shares process memory across pods.",
+        "Progress bars fail only when the database is sharded.",
+        "Sticky sessions are required because HTTP cannot carry an upload ID."
+      ],
+      "expl": "Local session state makes pods non-interchangeable."
+    },
+    "weighted": {
+      "prompt": "Upload progress must survive adding pods. Which scale-out plan should you prioritize?",
+      "best": "Move progress to a shared store keyed by upload ID so any pod can serve the next poll.",
+      "good": "Use sticky sessions only as a temporary bridge while the shared store ships.",
+      "weak": "Keep progress in memory and never add a second pod.",
+      "bad": "Broadcast every progress byte to every pod with no upload ID.",
+      "expl": "Shared-nothing pods need shared progress state; stickiness is only a bridge."
+    },
+    "rank": {
+      "prompt": "Order a retake scale-out fix for upload progress.",
+      "steps": [
+        "Confirm progress is stored only in process memory",
+        "Move progress to a shared store keyed by upload ID",
+        "Make API pods interchangeable behind the balancer",
+        "Add a pod and confirm the progress bar stays monotonic"
+      ],
+      "expl": "Find local state, share it, make pods interchangeable, then scale."
+    }
+  },
+  "scalability.bottlenecks": {
+    "context": "Checkout latency rose; API CPU is 20%, but a single payment-gateway connection pool is 100% busy with waiters.",
+    "single": {
+      "prompt": "Where is the bottleneck in this checkout path?",
+      "correct": "The saturated payment-gateway pool, not the idle API CPU.",
+      "wrongs": [
+        "API CPU at 20% is always the limiting resource.",
+        "A full connection pool cannot bottleneck latency.",
+        "Bottlenecks only exist when every tier is above 90% CPU."
+      ],
+      "expl": "The limiting resource is the busy pool with waiters, even if API CPU is idle."
+    },
+    "weighted": {
+      "prompt": "API CPU is idle while the payment pool is saturated. Which action should you prioritize?",
+      "best": "Measure pool wait, then raise gateway capacity or shorten hold time on that pool.",
+      "good": "Shed non-checkout work that shares the same payment pool.",
+      "weak": "Add API pods even though they will queue on the same pool.",
+      "bad": "Ignore pool wait and tune garbage collection on the idle APIs.",
+      "expl": "Fix the saturated pool; cloning waiters does not raise checkout throughput."
+    },
+    "rank": {
+      "prompt": "Order a retake bottleneck hunt on checkout.",
+      "steps": [
+        "List each hop's saturation and wait time",
+        "Identify the payment pool as the limiter",
+        "Increase that hop's capacity or reduce hold time",
+        "Remeasure checkout p99 and pool wait"
+      ],
+      "expl": "Survey hops, name the limiter, fix it, remeasure."
+    }
+  },
+  "scalability.backpressure": {
+    "context": "A webhook receiver accepts every event into an unbounded memory queue; a partner retry storm OOMs the process.",
+    "single": {
+      "prompt": "What backpressure failure is this?",
+      "correct": "Ingress has no bound, so retries fill memory until the process dies.",
+      "wrongs": [
+        "Unbounded queues are required for at-least-once webhooks.",
+        "OOM means the partner sent too few events.",
+        "Backpressure only applies to disk, never to memory queues."
+      ],
+      "expl": "Without a bound or reject path, retries become memory growth."
+    },
+    "weighted": {
+      "prompt": "Webhook retries OOM an unbounded queue. Which protection should you prioritize?",
+      "best": "Bound the queue, reject or 429 when full, and make partner retries respect that signal.",
+      "good": "Spill to a durable queue with a consumer lag alert.",
+      "weak": "Double process memory and keep the unbounded queue.",
+      "bad": "Accept every retry and disable the OOM killer.",
+      "expl": "Bound and signal overload; more RAM only delays the crash."
+    },
+    "rank": {
+      "prompt": "Order a retake backpressure fix for the webhook receiver.",
+      "steps": [
+        "Measure queue depth during the retry storm",
+        "Set a hard bound and a reject/429 path",
+        "Ask partners to back off on that signal",
+        "Replay the storm and confirm memory stays bounded"
+      ],
+      "expl": "Measure, bound, signal, then replay the storm."
+    }
+  },
+  "reliability.redundancy": {
+    "context": "The login service runs four replicas, all in one rack; a top-of-rack switch failure logged everyone out.",
+    "single": {
+      "prompt": "Why did four replicas not save login?",
+      "correct": "They shared one failure domain: the rack and its switch.",
+      "wrongs": [
+        "Four replicas always survive any switch failure.",
+        "Redundancy only counts if replicas run on laptops.",
+        "Login cannot be redundant because it uses passwords."
+      ],
+      "expl": "Replica count is not redundancy if every copy shares a failure domain."
+    },
+    "weighted": {
+      "prompt": "Login must survive a rack or zone loss. Which redundancy plan should you prioritize?",
+      "best": "Spread replicas across zones and remove the shared rack switch as a single point.",
+      "good": "Keep multi-AZ login and drain a zone in a drill.",
+      "weak": "Add more replicas in the same rack.",
+      "bad": "Run one larger replica because fewer processes fail less often.",
+      "expl": "Independent failure domains matter more than replica count in one rack."
+    },
+    "rank": {
+      "prompt": "Order a retake redundancy repair for login.",
+      "steps": [
+        "Map replicas to racks and zones",
+        "Move copies into independent zones",
+        "Remove shared switch or power dependencies",
+        "Fail a zone in a drill and confirm login stays up"
+      ],
+      "expl": "Map domains, spread copies, remove shared fate, then drill."
+    }
+  },
+  "reliability.retry-timeout": {
+    "context": "Inventory calls time out at 2s; the checkout client retries 8 times immediately with no jitter or budget.",
+    "single": {
+      "prompt": "How can these retries make a small inventory blip worse?",
+      "correct": "Immediate stacked retries multiply load on an already slow dependency.",
+      "wrongs": [
+        "Retries always reduce load because failed calls disappear.",
+        "Timeouts without retries are the only cause of retry storms.",
+        "Jitter increases collisions, so retries should stay synchronized."
+      ],
+      "expl": "Tight retry loops amplify a slow dependency into a storm."
+    },
+    "weighted": {
+      "prompt": "Inventory is slow and checkout retries 8 times immediately. Which policy should you prioritize?",
+      "best": "Cap retries, add jittered backoff, and budget timeouts inside the checkout deadline.",
+      "good": "Retry only idempotent inventory reads; fail checkout closed on payment.",
+      "weak": "Retry forever until inventory answers, with no overall deadline.",
+      "bad": "Remove timeouts so calls wait until the browser gives up.",
+      "expl": "Bounded, jittered retries inside a deadline beat infinite immediate retries."
+    },
+    "rank": {
+      "prompt": "Order a retake retry-policy repair for checkout.",
+      "steps": [
+        "Measure timeout rate and retry amplification",
+        "Set a deadline, retry cap, and jittered backoff",
+        "Retry only safe operations",
+        "Inject inventory latency and confirm checkout load stays bounded"
+      ],
+      "expl": "Measure amplification, cap and jitter, limit to safe ops, then inject latency."
+    }
+  },
+  "reliability.disaster-recovery": {
+    "context": "Backups exist in another region, but nobody has restored them; leadership still claims a 15-minute RTO.",
+    "single": {
+      "prompt": "What is missing from this DR claim?",
+      "correct": "A tested restore: RTO is not real until a restore meets the clock.",
+      "wrongs": [
+        "Backups automatically prove RTO even if they have never been restored.",
+        "RTO only measures how fast DNS TTLs expire.",
+        "DR is complete once backups are copied, regardless of restore time."
+      ],
+      "expl": "Untested backups do not prove recovery time."
+    },
+    "weighted": {
+      "prompt": "Leadership wants a 15-minute RTO with untested regional backups. Which DR step should you prioritize?",
+      "best": "Run a restore drill, measure actual time, and fix the gap before promising 15 minutes.",
+      "good": "Document RPO from backup frequency while the restore drill is scheduled.",
+      "weak": "Print the 15-minute RTO on the status page with no drill.",
+      "bad": "Delete old backups to make the next restore faster.",
+      "expl": "Measure restore time; an untested RTO is a slogan."
+    },
+    "rank": {
+      "prompt": "Order a retake DR drill for regional backups.",
+      "steps": [
+        "Pick a restore target and start the clock",
+        "Restore backups into an isolated environment",
+        "Measure RPO and RTO against the claimed numbers",
+        "Fix the slow restore steps and repeat the drill"
+      ],
+      "expl": "Start the clock, restore, measure, then fix and repeat."
+    }
+  },
+  "consistency.models": {
+    "context": "A shopping cart can lag a second across devices, but a gift-card redeem must not spend the same balance twice.",
+    "single": {
+      "prompt": "Which consistency split fits cart vs gift-card redeem?",
+      "correct": "Eventual or session consistency for the cart; stronger coordination for redeem.",
+      "wrongs": [
+        "Both paths need the weakest model because carts and money are identical.",
+        "Gift-card redeem can be eventually consistent if the UI hides errors.",
+        "Carts require consensus across every region before showing an item count."
+      ],
+      "expl": "Money movement needs a stronger model than a slightly stale cart badge."
+    },
+    "weighted": {
+      "prompt": "Carts may lag; gift-card redeem must not double-spend. Which consistency plan should you prioritize?",
+      "best": "Keep redeem on a coordinated balance check; let cart reads be slightly stale.",
+      "good": "Use read-your-writes for the cart on the same device after an edit.",
+      "weak": "Make every cart read linearizable across regions.",
+      "bad": "Redeem from a cached balance with no check.",
+      "expl": "Spend the consistency budget on redeem, not on every cart badge."
+    },
+    "rank": {
+      "prompt": "Order a retake consistency split for cart vs gift-card redeem.",
+      "steps": [
+        "Classify cart vs redeem by the cost of a stale read",
+        "Put redeem on a coordinated balance path",
+        "Allow bounded cart staleness with read-your-writes where needed",
+        "Test a double-redeem and a cross-device cart lag"
+      ],
+      "expl": "Classify, coordinate redeem, bound cart lag, then test both."
+    }
+  },
+  "consistency.consensus": {
+    "context": "Five config servers must elect one writer; after a pause, two servers both believe they are leader.",
+    "single": {
+      "prompt": "What consensus failure is this split brain?",
+      "correct": "Two nodes accepted leadership without a lasting majority quorum.",
+      "wrongs": [
+        "Consensus requires every node to write at all times.",
+        "A pause cannot affect leadership if clocks are NTP-synced.",
+        "Split brain is safe if both leaders write the same filenames."
+      ],
+      "expl": "Leadership needs a majority; two leaders means the quorum rule failed."
+    },
+    "weighted": {
+      "prompt": "Two config servers both think they are leader. Which repair should you prioritize?",
+      "best": "Fence the stale leader and require a majority before any further metadata write.",
+      "good": "Use term or epoch numbers so old leaders cannot commit.",
+      "weak": "Let both leaders write and merge files by timestamp later.",
+      "bad": "Drop quorum to one node so elections finish faster.",
+      "expl": "Fence and majority-commit; dual writers or quorum-of-one recreate split brain."
+    },
+    "rank": {
+      "prompt": "Order a retake consensus repair after split brain.",
+      "steps": [
+        "Stop writes from both suspected leaders",
+        "Elect one leader with a majority quorum",
+        "Fence the stale leader with a new term",
+        "Confirm only one writer can commit metadata"
+      ],
+      "expl": "Stop writes, elect with majority, fence, then verify one writer."
+    }
+  },
+  "consistency.conflicts": {
+    "context": "Two warehouse scanners update the same SKU count offline; last-write-wins dropped a recount that happened earlier on a slow clock.",
+    "single": {
+      "prompt": "Why did last-write-wins lose the recount?",
+      "correct": "LWW trusted clocks, so a later timestamp overwrote a recount it never saw.",
+      "wrongs": [
+        "LWW always keeps both values and asks a human.",
+        "Offline scanners cannot conflict if SKUs are numeric.",
+        "Slow clocks always win under last-write-wins."
+      ],
+      "expl": "LWW can drop a real update when clocks disagree."
+    },
+    "weighted": {
+      "prompt": "Warehouse counts conflict after offline scans. Which merge plan should you prioritize?",
+      "best": "Keep both updates with versions or a CRDT counter, and reconcile counts instead of trusting clocks.",
+      "good": "Prompt a supervisor when two offline recounts disagree.",
+      "weak": "Keep LWW and hope every scanner clock is perfect.",
+      "bad": "Ignore the second scan so the first writer always wins.",
+      "expl": "Versioned or CRDT merges beat clock-based LWW for inventory counts."
+    },
+    "rank": {
+      "prompt": "Order a retake conflict repair for offline SKU counts.",
+      "steps": [
+        "Capture both conflicting recounts and their versions",
+        "Stop resolving inventory with wall-clock LWW",
+        "Merge with versions or a supervised reconcile",
+        "Replay two offline scans and confirm no silent drop"
+      ],
+      "expl": "Capture both, drop clock LWW, merge explicitly, then replay."
+    }
+  },
+  "messaging.queues": {
+    "context": "A shipping worker acks a message before writing the label; a crash after ack loses the shipment job.",
+    "single": {
+      "prompt": "What delivery bug does ack-before-write create?",
+      "correct": "The queue believes the job is done, so the shipment is never retried.",
+      "wrongs": [
+        "Ack-before-write is required for at-least-once delivery.",
+        "Crashes after ack automatically requeue the message.",
+        "Shipping labels cannot be written after an ack by design."
+      ],
+      "expl": "Acking before the side effect turns a crash into a lost job."
+    },
+    "weighted": {
+      "prompt": "Shipping must not lose jobs or print two labels for one order. Which consume plan should you prioritize?",
+      "best": "Write the label idempotently, then ack; retries must not create a second label.",
+      "good": "Ack after a durable 'label requested' row, then print from that row.",
+      "weak": "Ack first so the queue stays short, and hope crashes are rare.",
+      "bad": "Never ack, so every worker reprints the same label forever.",
+      "expl": "Side effect then ack, with idempotency, beats ack-before-work or never-ack."
+    },
+    "rank": {
+      "prompt": "Order a retake consume-path repair for shipping labels.",
+      "steps": [
+        "Confirm acks happen before the label write",
+        "Make label creation idempotent on order ID",
+        "Ack only after the durable write",
+        "Crash a worker mid-job and confirm one label"
+      ],
+      "expl": "Find early acks, make writes idempotent, ack after, crash-test."
+    }
+  },
+  "messaging.pubsub": {
+    "context": "A 'user.deleted' event must reach billing, search, and email; today the user service HTTP-calls each system inline.",
+    "single": {
+      "prompt": "Why is inline HTTP a poor fit for this fan-out?",
+      "correct": "The producer is coupled to every consumer's availability and latency.",
+      "wrongs": [
+        "Pub/sub cannot notify more than one consumer.",
+        "Inline HTTP is required if events have a type name.",
+        "Search cannot subscribe unless billing is called first."
+      ],
+      "expl": "Fan-out over pub/sub lets consumers fail independently of the producer."
+    },
+    "weighted": {
+      "prompt": "User deletion must notify billing, search, and email without blocking the delete API. Which design should you prioritize?",
+      "best": "Publish user.deleted once; each consumer subscribes and retries on its own.",
+      "good": "Keep a durable outbox on the user service, then publish from the outbox.",
+      "weak": "Call all three HTTP APIs inside the delete request.",
+      "bad": "Skip search and email so the delete API stays fast.",
+      "expl": "One published event plus independent consumers beats inline calls or dropped side effects."
+    },
+    "rank": {
+      "prompt": "Order a retake pub/sub cutover for user.deleted.",
+      "steps": [
+        "List every consumer that must see the deletion",
+        "Publish one durable event from the user service",
+        "Give each consumer its own subscription and retry",
+        "Delete a user and confirm all three consumers catch up"
+      ],
+      "expl": "List consumers, publish once, isolate retries, then verify catch-up."
+    }
+  },
+  "messaging.ordering": {
+    "context": "A wallet ledger consumes debit and credit events; two partitions processed a debit after a later credit and the balance went negative.",
+    "single": {
+      "prompt": "Which ordering rule would have kept this wallet consistent?",
+      "correct": "All events for one wallet ID must stay on one ordered partition.",
+      "wrongs": [
+        "Global order across every wallet is required for one balance.",
+        "Credits may always overtake debits if the consumer is fast.",
+        "Ordering only matters for chat, never for ledgers."
+      ],
+      "expl": "Per-wallet order is enough; splitting one wallet across partitions reorders money."
+    },
+    "weighted": {
+      "prompt": "Wallet events were split across partitions and a debit landed late. Which ordering fix should you prioritize?",
+      "best": "Partition by wallet ID and make the consumer apply events in that partition order.",
+      "good": "Reject or buffer out-of-order ledger events using a sequence number.",
+      "weak": "Add more partitions for the same wallet to raise throughput.",
+      "bad": "Ignore order and repair negative balances by hand each night.",
+      "expl": "One wallet, one ordered partition; more partitions for the same key worsen reordering."
+    },
+    "rank": {
+      "prompt": "Order a retake ordering repair for wallet ledger events.",
+      "steps": [
+        "Confirm debit and credit for one wallet hit different partitions",
+        "Repartition by wallet ID",
+        "Apply a sequence check in the consumer",
+        "Replay a debit/credit pair and confirm the balance never goes backward"
+      ],
+      "expl": "Prove the split, repartition, sequence-check, then replay."
+    }
+  },
+  "apis.design": {
+    "context": "A partner integration treats every 200 as success, including bodies that say `{\"ok\":false}`; retries then duplicate creates.",
+    "single": {
+      "prompt": "Which contract bug is hurting this partner?",
+      "correct": "HTTP status and body disagree, so clients cannot tell success from failure.",
+      "wrongs": [
+        "Partners must ignore status codes and parse English sentences only.",
+        "Creates should return 200 even when nothing was stored.",
+        "Error contracts are optional if the happy path works in staging."
+      ],
+      "expl": "Status and body must agree, or clients retry the wrong cases."
+    },
+    "weighted": {
+      "prompt": "Partners retry creates because failures return HTTP 200. Which API fix should you prioritize?",
+      "best": "Return 4xx/5xx for failures, a stable error body, and idempotency keys on create.",
+      "good": "Document the current quirk while the status-code fix ships.",
+      "weak": "Keep 200 for failures and ask partners to parse `ok`.",
+      "bad": "Remove error bodies entirely so retries stop.",
+      "expl": "Honest status codes plus idempotent creates stop duplicate retries."
+    },
+    "rank": {
+      "prompt": "Order a retake contract repair for partner creates.",
+      "steps": [
+        "List responses where status and body disagree",
+        "Return failure statuses with a stable error shape",
+        "Add idempotency keys on create",
+        "Replay partner retries and confirm no duplicate rows"
+      ],
+      "expl": "Find mismatches, fix statuses, add idempotency, replay retries."
+    }
+  },
+  "apis.versioning": {
+    "context": "Mobile clients still read `userName`; the API renamed it to `display_name` in place and old apps show blank profiles.",
+    "single": {
+      "prompt": "What versioning rule did this rename break?",
+      "correct": "A breaking field rename needs a compatible window or a new version, not an in-place swap.",
+      "wrongs": [
+        "Field names can change any day because JSON clients ignore unknown keys only on servers.",
+        "Old apps automatically learn new field names overnight.",
+        "Versioning applies only to URL paths, never to response fields."
+      ],
+      "expl": "In-place breaking renames strand clients that still read the old field."
+    },
+    "weighted": {
+      "prompt": "Old apps still need `userName`; new apps want `display_name`. Which versioning plan should you prioritize?",
+      "best": "Emit both fields for a deprecation window, then remove `userName` after clients move.",
+      "good": "Ship `/v2` with `display_name` and keep `/v1` unchanged.",
+      "weak": "Rename in place again and email users to update immediately.",
+      "bad": "Return blank profiles until every install upgrades.",
+      "expl": "Dual-emit or a new version beats another in-place break."
+    },
+    "rank": {
+      "prompt": "Order a retake versioning repair for the renamed profile field.",
+      "steps": [
+        "Restore a compatible response old apps can read",
+        "Publish the new field beside the old one or on v2",
+        "Announce a deprecation date",
+        "Remove the old field only after traffic on it is gone"
+      ],
+      "expl": "Restore compatibility, dual-publish, deprecate, then remove."
+    }
+  },
+  "apis.pagination": {
+    "context": "An activity feed uses offset pagination; new events arrive while a user pages, so items repeat and others vanish.",
+    "single": {
+      "prompt": "Why does offset paging misbehave on this live feed?",
+      "correct": "Inserts shift offsets, so page 2 can repeat or skip rows that moved.",
+      "wrongs": [
+        "Offsets are stable on live feeds because new rows append after the last page.",
+        "Cursors cannot work unless the feed is frozen.",
+        "Repeats mean the client forgot to send a limit."
+      ],
+      "expl": "Live inserts move offset windows; cursors anchored on a row stay stable."
+    },
+    "weighted": {
+      "prompt": "The activity feed is live and offset pages skip items. Which pagination change should you prioritize?",
+      "best": "Switch to a cursor on `(created_at, id)` so pages stay stable as new events arrive.",
+      "good": "Keep offset only for small admin tables that are not live-inserted.",
+      "weak": "Raise the page size to 10,000 and keep offsets.",
+      "bad": "Return the full feed on every request with no page token.",
+      "expl": "Cursors fit live feeds; huge offsets or full dumps do not."
+    },
+    "rank": {
+      "prompt": "Order a retake pagination change for the live activity feed.",
+      "steps": [
+        "Reproduce skips while inserting new events",
+        "Define a cursor from created_at and id",
+        "Index that cursor order",
+        "Page during inserts and confirm no skips or repeats"
+      ],
+      "expl": "Reproduce, define the cursor, index it, then page during inserts."
+    }
+  },
+  "security.authn": {
+    "context": "A mobile app keeps a refresh token in plaintext storage; a stolen backup can mint new access tokens for weeks.",
+    "single": {
+      "prompt": "What authentication weakness does the stolen backup show?",
+      "correct": "A long-lived refresh secret is stored where device backups can copy it.",
+      "wrongs": [
+        "Refresh tokens are safe in plaintext because they are not passwords.",
+        "Backups cannot include app storage, so theft is impossible.",
+        "Access-token expiry does not matter if a refresh token exists."
+      ],
+      "expl": "A stealable long-lived refresh token is lasting account access."
+    },
+    "weighted": {
+      "prompt": "Stolen device backups can mint access tokens for weeks. Which authn change should you prioritize?",
+      "best": "Store refresh tokens in OS-backed secret storage, rotate them, and revoke on theft.",
+      "good": "Shorten refresh lifetime and bind tokens to the device.",
+      "weak": "Keep plaintext refresh tokens and hope backups stay private.",
+      "bad": "Log refresh tokens to analytics so support can debug faster.",
+      "expl": "Protect, rotate, and revoke refresh tokens; plaintext plus logging extends the theft."
+    },
+    "rank": {
+      "prompt": "Order a retake authn repair for stolen refresh tokens.",
+      "steps": [
+        "Confirm backups contain the refresh secret",
+        "Move the secret into OS-backed storage",
+        "Rotate refresh tokens and add revocation",
+        "Steal a test backup and confirm it cannot mint tokens"
+      ],
+      "expl": "Prove the leak, protect storage, rotate/revoke, then retest theft."
+    }
+  },
+  "security.authz": {
+    "context": "A tenant admin API checks role in the UI; crafted requests from a normal user still export another tenant's invoices.",
+    "single": {
+      "prompt": "Where must authorization be enforced?",
+      "correct": "On the server for every export, using the caller's tenant, not the hidden button.",
+      "wrongs": [
+        "UI hiding is enough if the button is not in the HTML.",
+        "Any authenticated user may export any tenant because login already proved identity.",
+        "Authorization belongs only in the mobile app store review."
+      ],
+      "expl": "Authn is not authz; the API must check tenant scope on every export."
+    },
+    "weighted": {
+      "prompt": "Normal users can export another tenant's invoices by crafting requests. Which authz fix should you prioritize?",
+      "best": "Enforce tenant and role checks in the export handler before any invoice is read.",
+      "good": "Add an audit log of denied cross-tenant attempts.",
+      "weak": "Hide the export URL and keep the handler open.",
+      "bad": "Trust a tenant_id query parameter from the client with no server check.",
+      "expl": "Server-side tenant checks are the control; obscurity and client-supplied tenant IDs are not."
+    },
+    "rank": {
+      "prompt": "Order a retake authz repair for cross-tenant invoice export.",
+      "steps": [
+        "Reproduce the export with a normal user's token",
+        "Add server-side tenant and role checks on the handler",
+        "Stop trusting client-supplied tenant IDs",
+        "Retry the crafted request and confirm it is denied"
+      ],
+      "expl": "Reproduce, enforce server checks, distrust client tenant IDs, retest."
+    }
+  },
+  "security.threats": {
+    "context": "A file-upload endpoint stores original filenames and serves them from the app origin; a researcher uploaded an HTML file that ran as the victim.",
+    "single": {
+      "prompt": "Which threat did this upload path miss?",
+      "correct": "Stored content served from the app origin can become XSS or content-type confusion.",
+      "wrongs": [
+        "Uploads are safe if the filename looks like a photo.",
+        "Threat modeling is only for login forms.",
+        "HTML uploads cannot run if the bucket is named 'private'."
+      ],
+      "expl": "Serving attacker HTML from the app origin is a stored XSS path."
+    },
+    "weighted": {
+      "prompt": "Uploads can be served as HTML on the app origin. Which mitigation should you prioritize?",
+      "best": "Store objects off-origin, force a safe content type, and never execute uploaded HTML as the app.",
+      "good": "Allowlist extensions and scan content, still serving from a separate origin.",
+      "weak": "Keep serving uploads from the app origin if the filename ends in .png.",
+      "bad": "Disable authentication on upload so researchers stop testing.",
+      "expl": "Separate origin plus safe types beats trusting filenames or opening the endpoint."
+    },
+    "rank": {
+      "prompt": "Order a retake threat-model pass on the upload endpoint.",
+      "steps": [
+        "List how an uploaded file can run in a victim browser",
+        "Move serving to a separate origin with a safe content type",
+        "Allowlist types and reject executable content",
+        "Upload the HTML probe again and confirm it cannot run as the app"
+      ],
+      "expl": "List the XSS path, isolate origin, allowlist, then retest the probe."
+    }
+  },
+  "observability.metrics": {
+    "context": "A payments SLO uses a counter labeled with card BIN and user ID; the metrics bill exploded and queries timed out.",
+    "single": {
+      "prompt": "What metrics mistake caused this?",
+      "correct": "Unbounded labels created extreme cardinality on a hot counter.",
+      "wrongs": [
+        "SLOs require a unique time series per user ID.",
+        "Cardinality only matters for logs, never for metrics.",
+        "BIN labels are free because they are only three digits."
+      ],
+      "expl": "User ID labels explode cardinality and break SLO queries."
+    },
+    "weighted": {
+      "prompt": "The payments SLO query times out after high-cardinality labels. Which metrics change should you prioritize?",
+      "best": "Drop user ID and BIN from the SLO metric; keep a low-cardinality success/fail counter.",
+      "good": "Put high-cardinality detail in logs or traces, not in the SLO series.",
+      "weak": "Add more labels so dashboards can filter every field.",
+      "bad": "Turn off the SLO until the bill goes down.",
+      "expl": "SLO metrics need bounded labels; detail belongs in logs or traces."
+    },
+    "rank": {
+      "prompt": "Order a retake metrics repair for the payments SLO.",
+      "steps": [
+        "Measure series count on the SLO metric",
+        "Remove unbounded labels from that counter",
+        "Move BIN/user detail to logs or traces",
+        "Confirm the SLO query is fast and the bill drops"
+      ],
+      "expl": "Measure cardinality, drop bad labels, move detail, then recheck."
+    }
+  },
+  "observability.logging": {
+    "context": "Checkout logs print full card payloads 'for support'; a log sink now holds PAN data that PCI scope never included.",
+    "single": {
+      "prompt": "What logging failure is this?",
+      "correct": "Sensitive card data was written to logs that many systems can read.",
+      "wrongs": [
+        "Logs may contain PAN if the line also includes a request ID.",
+        "Support cannot debug checkout without full card numbers.",
+        "Log sinks are out of PCI scope by definition."
+      ],
+      "expl": "Card payloads in logs expand sensitive-data scope and leak risk."
+    },
+    "weighted": {
+      "prompt": "Checkout logs contain card payloads. Which logging change should you prioritize?",
+      "best": "Redact PAN/secrets at the logger, keep request IDs, and purge existing sink data.",
+      "good": "Restrict sink access while redaction ships.",
+      "weak": "Move the same payload logs to a different index name.",
+      "bad": "Add more card fields so support tickets close faster.",
+      "expl": "Redact and purge; renaming the index or adding fields keeps the leak."
+    },
+    "rank": {
+      "prompt": "Order a retake logging repair for card payloads.",
+      "steps": [
+        "Find every log line that prints card data",
+        "Redact those fields at emit time",
+        "Purge or lock down existing sink copies",
+        "Replay checkout and confirm logs keep IDs without PAN"
+      ],
+      "expl": "Find, redact, purge, then replay checkout."
+    }
+  },
+  "observability.tracing": {
+    "context": "Search p99 is high; each service's CPU looks fine, and traces show a 400ms gap between the API span and the shard span with no child work.",
+    "single": {
+      "prompt": "What does that 400ms trace gap most likely mean?",
+      "correct": "Time is spent waiting or in uninstrumented work between those spans.",
+      "wrongs": [
+        "Gaps in traces prove the user never sent a request.",
+        "CPU graphs already include every wait, so the gap is imaginary.",
+        "A missing child span means the shard finished in zero time."
+      ],
+      "expl": "A gap with no child span is wait, queue, or missing instrumentation."
+    },
+    "weighted": {
+      "prompt": "Traces show a 400ms gap between API and shard spans. Which tracing step should you prioritize?",
+      "best": "Instrument the hop in between and check queue wait vs network vs lock time.",
+      "good": "Propagate trace IDs across that hop if they currently drop.",
+      "weak": "Ignore the gap because each host CPU is fine.",
+      "bad": "Sample traces at 0% so the gap disappears from dashboards.",
+      "expl": "Fill the missing hop; host CPU and turning tracing off do not explain the wait."
+    },
+    "rank": {
+      "prompt": "Order a retake trace hunt for the 400ms search gap.",
+      "steps": [
+        "Confirm the gap appears on slow traces, not only one sample",
+        "Check whether trace context crosses the missing hop",
+        "Add spans for queue, network, or lock wait",
+        "Remeasure search p99 after the hop is visible"
+      ],
+      "expl": "Confirm the gap, check propagation, instrument the hop, remeasure."
+    }
+  },
+  "cdn-edge.caching": {
+    "context": "A personalized 'recently viewed' HTML fragment is cached at the edge under the bare URL; users see strangers' history.",
+    "single": {
+      "prompt": "Why did the edge serve the wrong history?",
+      "correct": "The cache key ignored the user, so one person's HTML was reused for others.",
+      "wrongs": [
+        "CDNs cannot cache HTML, so the leak must be a database bug.",
+        "Personalized fragments are safe on a shared URL key.",
+        "Vary headers only apply to images."
+      ],
+      "expl": "A shared URL key cannot hold per-user HTML."
+    },
+    "weighted": {
+      "prompt": "Recently-viewed HTML leaked across users at the CDN. Which cache-key fix should you prioritize?",
+      "best": "Stop caching personalized HTML on a shared key; cache only anonymous shells.",
+      "good": "If a fragment must be cached, key it by user and keep TTL tiny.",
+      "weak": "Keep the bare URL key and add a random query string on logout.",
+      "bad": "Cache the fragment longer so leaks are more consistent.",
+      "expl": "Personalized HTML does not belong on a shared edge key."
+    },
+    "rank": {
+      "prompt": "Order a retake edge-cache repair for recently-viewed HTML.",
+      "steps": [
+        "Confirm the leaked fragment was stored under a shared URL key",
+        "Mark personalized HTML uncacheable at the edge",
+        "Cache only the anonymous shell",
+        "Fetch as two users and confirm histories stay private"
+      ],
+      "expl": "Prove the shared key, uncache personalized HTML, cache the shell, retest."
+    }
+  },
+  "cdn-edge.geo": {
+    "context": "Users in South America hit a single EU origin; a transatlantic cut raises latency and there is no regional failover.",
+    "single": {
+      "prompt": "Which geo problem is this product facing?",
+      "correct": "Distance to one origin dominates latency, and a path failure has nowhere else to go.",
+      "wrongs": [
+        "Geo distribution only matters for email, never for HTTPS APIs.",
+        "A single origin is always fastest because routing is simpler.",
+        "Failover is unnecessary if the origin region has three disks."
+      ],
+      "expl": "One distant origin is both a latency tax and a geo single point of failure."
+    },
+    "weighted": {
+      "prompt": "South American users see high latency to one EU origin. Which geo plan should you prioritize?",
+      "best": "Put read-mostly content on a nearby PoP and plan origin failover if the EU path dies.",
+      "good": "Add a regional origin for dynamic reads that cannot be cached.",
+      "weak": "Keep one EU origin and raise client timeouts.",
+      "bad": "Disable TLS so packets travel faster.",
+      "expl": "Move bytes closer and plan failover; timeouts and weaker TLS do not fix distance."
+    },
+    "rank": {
+      "prompt": "Order a retake geo plan for South American users.",
+      "steps": [
+        "Measure latency and loss on the EU path",
+        "Cache or regionally serve the read-mostly content",
+        "Write a failover if that path or origin fails",
+        "Drill the failover and remeasure regional p95"
+      ],
+      "expl": "Measure, move reads closer, plan failover, then drill."
+    }
+  },
+  "cdn-edge.dynamic": {
+    "context": "Edge workers rewrite prices for an experiment; a bug showed sale prices on checkout and charged the wrong amount.",
+    "single": {
+      "prompt": "What went wrong with this edge personalization?",
+      "correct": "Price mutation ran at the edge on a path that must stay authoritative at origin.",
+      "wrongs": [
+        "Edge compute cannot change HTML, so checkout must have a CSS bug.",
+        "Experiments belong on the charge path so prices stay consistent with banners.",
+        "Origin pricing is optional if the edge cache hit ratio is high."
+      ],
+      "expl": "Checkout charges must not trust an edge rewrite of price."
+    },
+    "weighted": {
+      "prompt": "Edge experiments rewrote checkout prices. Which split should you prioritize?",
+      "best": "Keep experiments on non-charge pages; compute the charge only from origin prices.",
+      "good": "Allow edge banners, but sign or ignore any price the edge sends to checkout.",
+      "weak": "Let the edge keep rewriting prices and add more logging.",
+      "bad": "Move card capture to the edge worker as well.",
+      "expl": "Personalize presentation at the edge; keep money decisions at origin."
+    },
+    "rank": {
+      "prompt": "Order a retake repair after edge price rewrites hit checkout.",
+      "steps": [
+        "Stop edge mutation on checkout and charge APIs",
+        "Recompute charges from origin prices",
+        "Limit experiments to non-authoritative pages",
+        "Run the experiment again and confirm charges match origin"
+      ],
+      "expl": "Stop mutation, restore origin prices, limit experiments, retest charges."
+    }
+  },
+  "cost-capacity.unit-economics": {
+    "context": "A video feature doubled watch time; compute stayed flat, but cross-region egress and CDN overage now dominate the bill.",
+    "single": {
+      "prompt": "Which unit-economics signal matters most here?",
+      "correct": "Cost per watch-hour, including egress, not only instance price.",
+      "wrongs": [
+        "If compute is flat, the feature cannot have changed unit cost.",
+        "Egress is never part of unit economics.",
+        "Watch time only affects marketing, not infrastructure cost."
+      ],
+      "expl": "Watch time can raise egress even when compute is flat."
+    },
+    "weighted": {
+      "prompt": "Watch time doubled and egress now dominates cost. Which unit-economics move should you prioritize?",
+      "best": "Measure cost per watch-hour and cut cross-region bytes with cache or regional origins.",
+      "good": "Cap expensive preview autoplay if it drives egress without retention.",
+      "weak": "Buy more compute because the bill rose.",
+      "bad": "Ignore egress and optimize idle staging instances only.",
+      "expl": "Follow the unit that moved: egress per watch-hour, not unrelated compute."
+    },
+    "rank": {
+      "prompt": "Order a retake unit-economics review for the video feature.",
+      "steps": [
+        "Compute cost per watch-hour before and after the launch",
+        "Split compute vs egress vs CDN overage",
+        "Cut the dominant byte path",
+        "Confirm unit cost at the new watch time"
+      ],
+      "expl": "Measure the unit, split drivers, cut the dominant path, remeasure."
+    }
+  },
+  "cost-capacity.quotas": {
+    "context": "A partner API key ran an unbounded export; interactive users queued behind that export and checkout timed out.",
+    "single": {
+      "prompt": "Which quota failure is this?",
+      "correct": "One tenant's export had no limit, so it consumed shared interactive capacity.",
+      "wrongs": [
+        "Quotas only apply to anonymous browsers.",
+        "Partner keys should be unlimited because they pay invoices.",
+        "Checkout timeouts cannot be caused by another tenant's batch job."
+      ],
+      "expl": "Shared APIs need per-tenant limits so batch work cannot starve checkout."
+    },
+    "weighted": {
+      "prompt": "A partner export starved checkout. Which quota plan should you prioritize?",
+      "best": "Give interactive and export traffic separate budgets, and 429 the export when it exceeds its share.",
+      "good": "Cap concurrent exports per partner key.",
+      "weak": "Ask the partner to run exports at night with no technical limit.",
+      "bad": "Raise timeouts for everyone and leave the export unbounded.",
+      "expl": "Isolate and cap the noisy tenant; longer timeouts do not restore fairness."
+    },
+    "rank": {
+      "prompt": "Order a retake quota repair after the partner export.",
+      "steps": [
+        "Confirm checkout queued behind the export",
+        "Set a per-key export budget and concurrency cap",
+        "Return 429 with retry-after when the budget is gone",
+        "Replay the export and confirm checkout latency holds"
+      ],
+      "expl": "Prove starvation, cap the key, signal 429, replay."
+    }
+  },
+  "cost-capacity.rightsizing": {
+    "context": "A reporting cluster runs 32 large instances at 12% CPU overnight; weekday mornings spike to 70% for two hours.",
+    "single": {
+      "prompt": "What rightsizing opportunity does this pattern show?",
+      "correct": "Overnight capacity is oversized; mornings need burst capacity, not 32 always-on large boxes.",
+      "wrongs": [
+        "12% overnight CPU means the cluster is too small.",
+        "Rightsizing ignores time of day.",
+        "Spikes require permanently larger instances even if nights are idle."
+      ],
+      "expl": "Idle nights plus a short morning spike want smaller baseline plus burst, not always-max."
+    },
+    "weighted": {
+      "prompt": "Reporting is idle overnight and spikes for two morning hours. Which rightsizing plan should you prioritize?",
+      "best": "Shrink the overnight baseline and autoscale for the morning spike with SLO headroom.",
+      "good": "Move overnight jobs so the spike is flatter, then resize.",
+      "weak": "Keep 32 large instances because the morning spike exists.",
+      "bad": "Cut to two tiny instances and ignore the morning SLO.",
+      "expl": "Match baseline to idle and burst to the spike; always-max or reckless cuts both fail."
+    },
+    "rank": {
+      "prompt": "Order a retake rightsizing pass on the reporting cluster.",
+      "steps": [
+        "Chart overnight vs morning utilization",
+        "Set a smaller baseline with morning autoscale",
+        "Keep headroom for the real spike",
+        "Watch the next morning SLO after the cut"
+      ],
+      "expl": "Chart the pattern, resize baseline, keep headroom, watch SLO."
+    }
+  },
+  "networking.realtime": {
+    "context": "A trading blotter must push fills in under 300ms; some internal tools only need a badge refresh every 20 seconds.",
+    "single": {
+      "prompt": "Which transport split fits fills vs the slow badge?",
+      "correct": "Push fills over WebSockets or SSE; poll the slow badge on a cheap timer.",
+      "wrongs": [
+        "Poll fills every 20 seconds because badges and fills have the same freshness need.",
+        "Use nightly CSV drops for fills so sockets never have to reconnect.",
+        "Open a new TCP connection per fill and close it before the next badge poll."
+      ],
+      "expl": "Match transport to freshness: push for fills, cheap polling for a slow badge."
+    },
+    "weighted": {
+      "prompt": "Fills must arrive in 300ms; the badge can lag 20s. Which design should you prioritize?",
+      "best": "Give fills a push channel with resume; leave the badge on interval polling.",
+      "good": "Use SSE for fills if the blotter rarely sends on the same socket.",
+      "weak": "Poll fills at 50ms from every blotter tab.",
+      "bad": "Disable reconnect so a dropped fill socket stays silent.",
+      "expl": "Push plus resume for fills; aggressive polling or silent drops miss the freshness target."
+    },
+    "rank": {
+      "prompt": "Order a retake live-update plan for fills vs badge refresh.",
+      "steps": [
+        "Write freshness targets for fills and badges",
+        "Pick push for fills and polling for badges",
+        "Add resume and heartbeat on the fill channel",
+        "Drop the socket and confirm fills catch up"
+      ],
+      "expl": "Targets, transport split, resume, then a drop test."
+    }
+  },
+  "databases.modeling": {
+    "context": "An inbox stores threads as nested documents; the unread badge now scans every message in every thread on each poll.",
+    "single": {
+      "prompt": "Which model change most helps the unread badge?",
+      "correct": "Keep a per-user unread counter or projection instead of scanning nested messages.",
+      "wrongs": [
+        "Store messages only in the badge UI with no server entity.",
+        "Nest even more fields so the scan has more JSON to skip.",
+        "Drop thread IDs so unread state cannot be grouped."
+      ],
+      "expl": "A hot badge wants a maintained counter, not a nested scan."
+    },
+    "weighted": {
+      "prompt": "Unread badges poll constantly; messages still need a durable thread history. Which model should you prioritize?",
+      "best": "Keep messages as the system of record and maintain an unread projection for the badge.",
+      "good": "Embed unread counts on the thread if updates stay consistent with message writes.",
+      "weak": "Scan nested messages on every poll and add CPU.",
+      "bad": "Delete message history so the badge has nothing to count.",
+      "expl": "Durable history plus a badge projection beats scanning or deleting messages."
+    },
+    "rank": {
+      "prompt": "Order a retake modeling pass for unread badges.",
+      "steps": [
+        "Separate message history from the unread read path",
+        "Add a maintained unread projection or counter",
+        "Update that projection in the message write path",
+        "Poll the badge and confirm it no longer scans history"
+      ],
+      "expl": "Split paths, add a projection, maintain it, then stop scanning."
+    }
+  },
+  "databases.search": {
+    "context": "Support search must find tickets by partial error text; a prefix B-tree misses typos and mid-string matches.",
+    "single": {
+      "prompt": "Which index fits partial error-text search?",
+      "correct": "An inverted index over tokenized error text, not a prefix-only B-tree.",
+      "wrongs": [
+        "A B-tree on ticket ID, which already matches any substring.",
+        "A hash index on the full error string, which supports mid-string search.",
+        "No index, because support can export tickets to a spreadsheet."
+      ],
+      "expl": "Partial text needs tokens in an inverted index; ID and hash indexes do not."
+    },
+    "weighted": {
+      "prompt": "Support needs partial error-text search without blocking ticket writes. Which search plan should you prioritize?",
+      "best": "Index tokens asynchronously and state an acceptable search lag after a ticket write.",
+      "good": "Keep exact ID lookup on the primary store; send text queries to the search index.",
+      "weak": "Run LIKE '%text%' on the primary for every keystroke.",
+      "bad": "Block ticket writes until every search replica has the new tokens.",
+      "expl": "Async text index with bounded lag; primary LIKE and blocked writes both fail the path."
+    },
+    "rank": {
+      "prompt": "Order a retake search rollout for support tickets.",
+      "steps": [
+        "List the partial-text queries support actually types",
+        "Tokenize and build an inverted index for those queries",
+        "Keep ticket writes on the primary with bounded index lag",
+        "Search a new ticket and confirm it appears inside the lag SLO"
+      ],
+      "expl": "Queries, index, bounded lag, then verify a new ticket."
+    }
+  },
+  "databases.unique-ids": {
+    "context": "Invoice IDs are UUIDv4; finance wants time-ordered IDs for range queries, and inserts now scatter across the primary key.",
+    "single": {
+      "prompt": "What insert problem do random UUIDs cause here?",
+      "correct": "Random keys scatter inserts and make time-range scans harder.",
+      "wrongs": [
+        "UUIDv4 values collide on every insert by design.",
+        "Random IDs always cluster on the newest B-tree leaf.",
+        "Finance cannot store UUIDs, only sequential integers."
+      ],
+      "expl": "Random IDs hurt locality and time-ordered queries even when they stay unique."
+    },
+    "weighted": {
+      "prompt": "Finance needs time-ordered invoice IDs without a single-region counter. Which ID plan should you prioritize?",
+      "best": "Issue time-ordered unique IDs with a node shard so inserts stay local and sortable.",
+      "good": "Keep opaque public IDs and add an internal sortable created_at key.",
+      "weak": "Switch back to one region's autoincrement.",
+      "bad": "Use the invoice amount as the ID.",
+      "expl": "Sharded time-ordered IDs or a sortable secondary key beat a single counter or amount-as-ID."
+    },
+    "rank": {
+      "prompt": "Order a retake ID change for invoices.",
+      "steps": [
+        "Write uniqueness, sort, and opacity needs",
+        "Pick a time-ordered generator that works across writers",
+        "Backfill or dual-read old UUID invoices",
+        "Range-query a day of invoices and check insert locality"
+      ],
+      "expl": "Requirements, generator, compatible rollout, then range and locality checks."
+    }
+  },
+  "load-balancing.consistent-hashing": {
+    "context": "Session affinity hashes client IP with modulo N; removing one app node logged out most users whose sessions lived on other nodes.",
+    "single": {
+      "prompt": "Why did removing one node log out unrelated users?",
+      "correct": "Modulo-N remapped most IPs, so sessions were looked up on the wrong node.",
+      "wrongs": [
+        "Removing a node never changes a modulo hash.",
+        "Session logout only happens when N stays the same.",
+        "Consistent hashing always logs everyone out on any membership change."
+      ],
+      "expl": "Modulo N remaps most keys when N changes; consistent hashing limits that remap."
+    },
+    "weighted": {
+      "prompt": "App nodes come and go; sessions must not all remap. Which hashing plan should you prioritize?",
+      "best": "Hash sessions on a ring with virtual nodes so a membership change moves a slice.",
+      "good": "Store sessions off-box so remap does not lose them even if affinity moves.",
+      "weak": "Keep modulo N and freeze the node count forever.",
+      "bad": "Rehash with a new seed on every request.",
+      "expl": "Ring hashing or external session storage survives membership changes; frozen N and per-request seeds do not."
+    },
+    "rank": {
+      "prompt": "Order a retake hashing change for session affinity.",
+      "steps": [
+        "Measure how many sessions move when one node leaves",
+        "Move affinity to a consistent-hash ring",
+        "Remove one node and confirm only a slice remaps",
+        "Optionally store sessions off-box so remap is harmless"
+      ],
+      "expl": "Measure remap, introduce the ring, remove a node, then consider external sessions."
+    }
+  },
+  "scalability.hot-keys": {
+    "context": "A flash-sale SKU counter is one Redis key; every checkout increments it and that shard pins 100% CPU.",
+    "single": {
+      "prompt": "What hot-key pattern is this SKU counter?",
+      "correct": "One key absorbs almost all increments, so one shard saturates.",
+      "wrongs": [
+        "Hot keys only exist when traffic is spread evenly.",
+        "A single counter cannot be hot if Redis is clustered.",
+        "CPU pin on one shard means the other shards are also hot."
+      ],
+      "expl": "A popular SKU counter is a classic hot key on one shard."
+    },
+    "weighted": {
+      "prompt": "Checkout increments one flash-sale counter and that shard pins CPU. Which mitigation should you prioritize?",
+      "best": "Shard or stripe the counter and combine reads, so increments are not one key.",
+      "good": "Buffer increments and flush a combined count on a short interval.",
+      "weak": "Add Redis replicas of the same single key and keep writing that key.",
+      "bad": "Move the counter onto the busiest checkout pod's memory.",
+      "expl": "Split or buffer the hot counter; replicas of one write key do not spread increments."
+    },
+    "rank": {
+      "prompt": "Order a retake hot-key repair for the flash-sale counter.",
+      "steps": [
+        "Confirm one key and one shard take the increments",
+        "Stripe or buffer that counter",
+        "Combine stripes on read",
+        "Replay checkout and confirm shard CPU spreads"
+      ],
+      "expl": "Confirm the hot key, split it, combine reads, replay checkout."
+    }
+  },
+  "consistency.locks": {
+    "context": "A nightly job takes a lock named 'payout'; the job paused in GC for 30s, the 10s lease expired, and a second runner started payouts.",
+    "single": {
+      "prompt": "Why did two payout runners overlap?",
+      "correct": "The lease expired during a pause, so a second runner acquired the same lock.",
+      "wrongs": [
+        "Locks cannot expire if the job name is 'payout'.",
+        "GC pauses freeze Redis TTLs as well.",
+        "Two runners are required for nightly payouts."
+      ],
+      "expl": "A paused holder can outlive its lease; the next runner then enters."
+    },
+    "weighted": {
+      "prompt": "Payouts overlapped after a GC pause. Which lock fix should you prioritize?",
+      "best": "Fence payouts with a token or run ID so a stale runner cannot pay after losing the lease.",
+      "good": "Renew the lease during the job and keep payouts idempotent per payout ID.",
+      "weak": "Set the TTL to 10s and hope GC never pauses.",
+      "bad": "Remove the lock so both runners finish faster.",
+      "expl": "Fencing and idempotency stop stale runners; hoping pauses never happen does not."
+    },
+    "rank": {
+      "prompt": "Order a retake lock repair for overlapping payouts.",
+      "steps": [
+        "Confirm the first runner paused past the lease",
+        "Make each payout idempotent on payout ID",
+        "Reject writes from a stale fencing token",
+        "Pause a runner in a test and confirm one payout"
+      ],
+      "expl": "Prove the pause, idempotent payouts, fence stale tokens, retest."
+    }
+  },
+  "consistency.cap": {
+    "context": "A partition splits two inventory regions; both keep decrementing stock and oversell the last units.",
+    "single": {
+      "prompt": "Which CAP choice should inventory decrement make during the split?",
+      "correct": "Prefer consistency: refuse or queue decrements that cannot be coordinated.",
+      "wrongs": [
+        "Prefer availability in both regions and oversell until the partition heals.",
+        "CAP does not apply to inventory because stock is an integer.",
+        "Both regions should stay writable with no reconciliation plan."
+      ],
+      "expl": "Stock decrements during a partition should not stay available on both sides."
+    },
+    "weighted": {
+      "prompt": "A partition lets both regions sell the last units. Which inventory response should you prioritize?",
+      "best": "Stop or queue decrements that cannot reach a single owner; keep catalog reads available.",
+      "good": "Allow sales only in the region that still owns the stock lease.",
+      "weak": "Keep both regions selling so availability dashboards stay green.",
+      "bad": "Delete inventory rows so neither region can oversell.",
+      "expl": "Fail closed on decrements; dual writes oversell, and deleting stock is not a CAP plan."
+    },
+    "rank": {
+      "prompt": "Order a retake CAP repair for partitioned inventory.",
+      "steps": [
+        "Count oversells that landed on both sides",
+        "Make decrements fail closed without coordination",
+        "Keep catalog reads available with bounded staleness",
+        "Game-day the partition and confirm no new oversell"
+      ],
+      "expl": "Count oversells, fail closed on decrements, keep reads, then game-day."
+    }
+  },
+  "messaging.streams": {
+    "context": "Analytics wants to rebuild last week's click features; the click queue deletes events after the ads consumer acks them.",
+    "single": {
+      "prompt": "Why can analytics not rebuild last week's clicks?",
+      "correct": "The queue discarded events after the first consumer acked them.",
+      "wrongs": [
+        "Queues always retain a week of events after ack.",
+        "Analytics can replay from consumer logs that were never stored.",
+        "At-least-once delivery automatically keeps events for rebuilds."
+      ],
+      "expl": "Ack-and-delete removes the history analytics needs to replay."
+    },
+    "weighted": {
+      "prompt": "Ads must consume clicks once; analytics must rebuild 7 days. Which messaging plan should you prioritize?",
+      "best": "Publish clicks to a retained stream; ads and analytics keep separate offsets.",
+      "good": "Copy clicks into a 7-day archive analytics can scan.",
+      "weak": "Ask analytics to read the ads queue before ads acks.",
+      "bad": "Disable acks so the queue grows without bound.",
+      "expl": "Retention plus independent offsets, or an archive, beats sharing a destructive queue."
+    },
+    "rank": {
+      "prompt": "Order a retake stream change for click events.",
+      "steps": [
+        "Write ads vs analytics consume and replay needs",
+        "Retain clicks for the rebuild window",
+        "Give ads and analytics independent offsets",
+        "Rebuild last week in analytics without replaying ads charges"
+      ],
+      "expl": "Needs, retention, independent offsets, then a safe rebuild."
+    }
+  },
+  "apis.requirements": {
+    "context": "A team starts building 'notifications' with no delivery SLO, fan-out size, or opt-out rules, then argues about Kafka vs email.",
+    "single": {
+      "prompt": "What should be written before the Kafka vs email debate?",
+      "correct": "Who is notified, how fast, how large the fan-out is, and which opt-outs are required.",
+      "wrongs": [
+        "The broker logo, because tools decide requirements.",
+        "Nothing, because notification systems never need NFRs.",
+        "Only the hex color of the toast component."
+      ],
+      "expl": "Delivery, fan-out, and opt-out requirements come before the broker choice."
+    },
+    "weighted": {
+      "prompt": "Stakeholders want email, push, and in-app toasts, but the first release is small. Which scoping move should you prioritize?",
+      "best": "Pick one channel with a delivery SLO; park the other channels as explicit later scope.",
+      "good": "Keep in-app toasts if they share the same event and SLO.",
+      "weak": "Build all three channels with no delivery target.",
+      "bad": "Skip opt-out rules so the first release ships faster.",
+      "expl": "Bound channel scope and write the SLO; unbounded channels without opt-out fail the design."
+    },
+    "rank": {
+      "prompt": "Order a retake scoping pass for notifications.",
+      "steps": [
+        "Name the user jobs and channels in scope",
+        "Set delivery latency, fan-out, and opt-out requirements",
+        "Mark channels that wait for a later release",
+        "Only then choose email, push, or a broker"
+      ],
+      "expl": "Jobs, NFRs, later scope, then tools."
+    }
+  },
+  "cost-capacity.estimation": {
+    "context": "A chat app expects 2 million daily users sending 40 messages; the design still sizes only the login API.",
+    "single": {
+      "prompt": "Which estimate most clearly changes the chat design?",
+      "correct": "Daily messages are about 80 million, so fan-out, storage, and peak send QPS must be sized.",
+      "wrongs": [
+        "Two million users fit on one thread, so message volume can be ignored.",
+        "Chat estimates only need the login QPS.",
+        "Message bytes never affect storage if the text is short."
+      ],
+      "expl": "2e6 × 40 is 80 million messages/day; that volume changes storage and fan-out."
+    },
+    "weighted": {
+      "prompt": "Login is sized, but chat send volume is not. Which estimation step should you prioritize?",
+      "best": "Estimate peak send QPS, fan-out reads, and retained message storage before picking stores.",
+      "good": "Separate read QPS from write QPS; inbox reads often dwarf sends.",
+      "weak": "Reuse the login QPS number for every chat path.",
+      "bad": "Skip estimates and add servers after the first outage.",
+      "expl": "Send, fan-out, and retention numbers change the design; login QPS does not cover chat."
+    },
+    "rank": {
+      "prompt": "Order a retake estimation pass for chat.",
+      "steps": [
+        "Write daily users, messages per user, and fan-out",
+        "Convert those into peak send QPS and read QPS",
+        "Estimate retained storage for the retention window",
+        "Change the design where one node cannot hold the peak"
+      ],
+      "expl": "Inputs, QPS, storage, then design changes."
+    }
+  }
+}

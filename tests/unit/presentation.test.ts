@@ -15,7 +15,7 @@ describe('question presentation', () => {
 
   it('starts ranking off the stored option order', () => {
     const ranking = publicBank.questions.filter((q) => q.type === 'ranking')
-    expect(ranking.length).toBe(84)
+    expect(ranking.length).toBe(159)
     for (const q of ranking) {
       const stored = q.options.map((o) => o.id)
       const start = rankingStartOrder(stored, 'attempt-rank', q.id, q.rankStart)

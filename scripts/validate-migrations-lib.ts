@@ -120,7 +120,7 @@ export function validateMigrations(root: string): MigrationValidationResult {
   const groups = (seed.match(/,\s*null,\s*'group'/g) ?? []).length
   const subconcepts = (seed.match(/,\s*'subconcept'/g) ?? []).length
   if (groups < 14) errors.push(`seed.sql expected >= 14 groups, found ${groups}`)
-  if (subconcepts < 42) errors.push(`seed.sql expected >= 42 subconcepts, found ${subconcepts}`)
+  if (subconcepts < 53) errors.push(`seed.sql expected >= 53 subconcepts, found ${subconcepts}`)
 
   return { files, groups, subconcepts, errors }
 }

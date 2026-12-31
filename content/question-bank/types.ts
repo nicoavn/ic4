@@ -6,7 +6,7 @@ export const BankOptionSchema = z.object({
 })
 
 export const BankQuestionSchema = z.object({
-  id: z.string().regex(/^q-[a-z0-9.-]+-l[123]-[ab]$/),
+  id: z.string().regex(/^q-[a-z0-9.-]+-l[123]-[a-z]$/),
   conceptGroupId: z.string().min(1),
   subconceptId: z.string().min(1),
   level: z.union([z.literal(1), z.literal(2), z.literal(3)]),
@@ -34,7 +34,8 @@ export const BankQuestionSchema = z.object({
 
 export type BankQuestion = z.infer<typeof BankQuestionSchema>
 
-export const BANK_VERSION = '1.2.0'
-export const EXPECTED_QUESTION_COUNT = 252
+export const BANK_VERSION = '1.3.0'
+export const EXPECTED_QUESTION_COUNT = 477
 export const EXPECTED_GROUPS = 14
-export const EXPECTED_SUBCONCEPTS = 42
+export const EXPECTED_SUBCONCEPTS = 53
+export const EXPECTED_PER_LEVEL = 3

@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.2.0",
+  "bankVersion": "1.3.0",
   "notes": {
     "networking.latency-throughput": {
       "what": "Latency is how long one request takes. Throughput is how much work finishes per second. They can move independently.",
@@ -1172,6 +1172,318 @@
           "questionId": "q-cost-capacity-rightsizing-l1-b",
           "prompt": "Which assumption about instance size is incorrect?",
           "scenario": "Fleet average CPU is 8% on oversized instances that run 24/7 “just in case.”"
+        }
+      ]
+    },
+    "networking.realtime": {
+      "what": "Realtime transports push or poll live updates. WebSockets are duplex; SSE is server-to-client; polling trades freshness for simplicity.",
+      "why": "Inbox and blotter products fail when every tab polls too hard, or when a dropped socket never resumes missed events.",
+      "good": {
+        "l1": "Match push vs poll to the freshness target.",
+        "l2": "Add heartbeat, resume cursor, and reconnect backoff.",
+        "l3": "Order the work: freshness target, transport, resume, then idle-socket and reconnect-storm tests."
+      },
+      "wrongTurns": [
+        "Poll every client at 50ms because push looks hard.",
+        "Treat a dropped socket as 'the client will refresh later' with no cursor."
+      ],
+      "dependsOn": [
+        "networking.protocols",
+        "networking.connection-management"
+      ],
+      "practice": [
+        {
+          "questionId": "q-networking-realtime-l1-a",
+          "prompt": "Which default transport fits live inbox updates for always-open agent tabs?",
+          "scenario": "A support inbox must show new messages within a second; most agents keep the tab open for hours, and mobile clients drop networks often."
+        },
+        {
+          "questionId": "q-networking-realtime-l1-b",
+          "prompt": "Which claim about live updates is incorrect?",
+          "scenario": "A support inbox must show new messages within a second; most agents keep the tab open for hours, and mobile clients drop networks often."
+        }
+      ]
+    },
+    "databases.modeling": {
+      "what": "Data modeling picks entities, keys, and read shapes. SQL vs document is secondary to which reads must be cheap and which writes must stay consistent.",
+      "why": "Hot feeds and badges fail when nested blobs are scanned on every request, or when ratings are copied and never updated.",
+      "good": {
+        "l1": "Name entities and the hot read that is currently joined ad hoc.",
+        "l2": "Denormalize or project the hot path while keeping a system of record.",
+        "l3": "Order a modeling pass: entities, hot fields, projection, then measure p95."
+      },
+      "wrongTurns": [
+        "Assume a document store removes the need to model access.",
+        "Duplicate fields onto every row and never update them."
+      ],
+      "dependsOn": [
+        "databases.indexing"
+      ],
+      "practice": [
+        {
+          "questionId": "q-databases-modeling-l1-a",
+          "prompt": "What modeling change most directly helps this hot feed?",
+          "scenario": "A marketplace stores listings as nested JSON blobs; the home feed now joins seller rating, price, and inventory on every request and p95 is climbing."
+        },
+        {
+          "questionId": "q-databases-modeling-l1-b",
+          "prompt": "Which modeling assumption is incorrect?",
+          "scenario": "A marketplace stores listings as nested JSON blobs; the home feed now joins seller rating, price, and inventory on every request and p95 is climbing."
+        }
+      ]
+    },
+    "databases.search": {
+      "what": "Search uses an inverted index from tokens to documents, plus ranking and filters. It is usually not the system of record.",
+      "why": "Leading-wildcard SQL scans time out, and recency-only ranking hides better matches.",
+      "good": {
+        "l1": "Pick an inverted index for partial text, not LIKE '%term%'.",
+        "l2": "Bound index lag and mix ranking signals beyond newest-first.",
+        "l3": "Roll out search: queries and lag SLO, index, ranking, then measure timeouts and quality."
+      },
+      "wrongTurns": [
+        "Block every catalog write on search indexing.",
+        "Delete the catalog after the first index build."
+      ],
+      "dependsOn": [
+        "databases.indexing",
+        "databases.modeling"
+      ],
+      "practice": [
+        {
+          "questionId": "q-databases-search-l1-a",
+          "prompt": "Which structure is the usual fit for this text query?",
+          "scenario": "Shoppers type partial product names; a SQL LIKE '%term%' scan on 40 million rows now times out, and ranking by newest listing hides better matches."
+        },
+        {
+          "questionId": "q-databases-search-l1-b",
+          "prompt": "Which search assumption is incorrect?",
+          "scenario": "Shoppers type partial product names; a SQL LIKE '%term%' scan on 40 million rows now times out, and ranking by newest listing hides better matches."
+        }
+      ]
+    },
+    "databases.unique-ids": {
+      "what": "Unique IDs must stay unique across writers. Sequential IDs leak volume; random UUIDs scatter inserts; time-ordered IDs help range scans.",
+      "why": "A second write region plus sequential URLs is both a collision risk and an enumeration leak.",
+      "good": {
+        "l1": "Reject a single-region autoincrement once two writers exist.",
+        "l2": "Trade locality, sort order, and opacity on purpose.",
+        "l3": "Migrate IDs: requirements, generator, compatible URLs, then collision tests."
+      },
+      "wrongTurns": [
+        "Let each host do max(id)+1 with no coordination.",
+        "Use email or amount as the primary key."
+      ],
+      "dependsOn": [
+        "databases.transactions"
+      ],
+      "practice": [
+        {
+          "questionId": "q-databases-unique-ids-l1-a",
+          "prompt": "Which ID plan fits multi-region writes without a single counter?",
+          "scenario": "Order IDs are autoincrement integers on one primary; a second write region is coming, and support already leaks order volume from sequential IDs in URLs."
+        },
+        {
+          "questionId": "q-databases-unique-ids-l1-b",
+          "prompt": "Which ID assumption is incorrect?",
+          "scenario": "Order IDs are autoincrement integers on one primary; a second write region is coming, and support already leaks order volume from sequential IDs in URLs."
+        }
+      ]
+    },
+    "load-balancing.consistent-hashing": {
+      "what": "Consistent hashing maps keys onto a ring so membership changes move a slice of keys, not almost all of them. Virtual nodes spread load.",
+      "why": "Modulo-N cache clusters stampede the origin when a node is added, because nearly every key remaps.",
+      "good": {
+        "l1": "Explain why modulo N remaps most keys when N changes.",
+        "l2": "Use virtual nodes and control refill after a remap.",
+        "l3": "Resize a ring: measure remap, add a node, confirm only a slice moves, watch origin load."
+      },
+      "wrongTurns": [
+        "Flush the whole cache when a node joins.",
+        "Assume a ring equalizes load with one token per node."
+      ],
+      "dependsOn": [
+        "load-balancing.algorithms"
+      ],
+      "practice": [
+        {
+          "questionId": "q-load-balancing-consistent-hashing-l1-a",
+          "prompt": "Why does modulo-N hashing hurt this resize?",
+          "scenario": "A cache cluster hashes keys with modulo N; adding one node remaps almost every key and the origin melts during the refill."
+        },
+        {
+          "questionId": "q-load-balancing-consistent-hashing-l1-b",
+          "prompt": "Which hashing assumption is incorrect?",
+          "scenario": "A cache cluster hashes keys with modulo N; adding one node remaps almost every key and the origin melts during the refill."
+        }
+      ]
+    },
+    "scalability.hot-keys": {
+      "what": "Hot keys concentrate traffic on one shard or cache entry. Fan-out on write copies a post to followers; fan-out on read builds the feed at open. Celebrities often need a hybrid.",
+      "why": "One celebrity post can pin a shard while other shards sit idle, or write tens of millions of inbox rows.",
+      "good": {
+        "l1": "Spot a hot key from one saturated shard beside idle ones.",
+        "l2": "Split celebrity reads and avoid huge write fan-out.",
+        "l3": "Design feeds: measure follower mix, pick hybrid fan-out, isolate celebrities, storm-test."
+      },
+      "wrongTurns": [
+        "Fan-out celebrity posts on write to every follower.",
+        "Pin every timeline to the celebrity shard."
+      ],
+      "dependsOn": [
+        "databases.sharding",
+        "caching.placement"
+      ],
+      "practice": [
+        {
+          "questionId": "q-scalability-hot-keys-l1-a",
+          "prompt": "What is the core problem in this incident?",
+          "scenario": "A celebrity posts once and 20 million followers load the home feed; one cache key and one timeline shard pin CPU while other shards sit idle."
+        },
+        {
+          "questionId": "q-scalability-hot-keys-l1-b",
+          "prompt": "Which fan-out assumption is incorrect?",
+          "scenario": "A celebrity posts once and 20 million followers load the home feed; one cache key and one timeline shard pin CPU while other shards sit idle."
+        }
+      ]
+    },
+    "consistency.locks": {
+      "what": "Distributed locks are leases. TTL expiry, pauses, and missing fencing tokens let two workers enter the same critical section.",
+      "why": "Billing and payout jobs double-charge when a lock expires while the first worker is still in a downstream call.",
+      "good": {
+        "l1": "Explain how TTL expiry plus a slow holder creates overlap.",
+        "l2": "Combine idempotency, honest TTLs, and fencing tokens.",
+        "l3": "Repair a lock path: measure latency vs TTL, fence stale holders, pause-test two workers."
+      },
+      "wrongTurns": [
+        "Trust the lock alone with no idempotency.",
+        "Set a 2-second TTL on an 8-second payment call."
+      ],
+      "dependsOn": [
+        "consistency.consensus"
+      ],
+      "practice": [
+        {
+          "questionId": "q-consistency-locks-l1-a",
+          "prompt": "Why can both workers still charge after taking the lock?",
+          "scenario": "Two billing workers sometimes charge the same invoice; a Redis lock with a 2-second TTL expires while the first worker is still calling the card processor."
+        },
+        {
+          "questionId": "q-consistency-locks-l1-b",
+          "prompt": "Which lock assumption is incorrect?",
+          "scenario": "Two billing workers sometimes charge the same invoice; a Redis lock with a 2-second TTL expires while the first worker is still calling the card processor."
+        }
+      ]
+    },
+    "consistency.cap": {
+      "what": "During a partition, a design chooses consistency or availability for each operation. Different APIs in one product can choose differently.",
+      "why": "Checkout that stays writable in two regions double-charges; catalog pages can often stay available with stale prices.",
+      "good": {
+        "l1": "Name the partition choice for a charge vs a catalog read.",
+        "l2": "Fail closed on money movement; allow bounded-stale reads.",
+        "l3": "Classify APIs, write partition behavior, game-day the split, check for double charges."
+      },
+      "wrongTurns": [
+        "Keep both regions charging to protect availability metrics.",
+        "Claim a system is fully consistent and fully available during a split."
+      ],
+      "dependsOn": [
+        "consistency.models"
+      ],
+      "practice": [
+        {
+          "questionId": "q-consistency-cap-l1-a",
+          "prompt": "Which CAP choice fits checkout during that partition?",
+          "scenario": "During a network partition between two regions, checkout must not charge twice, but the product page can show a slightly stale price."
+        },
+        {
+          "questionId": "q-consistency-cap-l1-b",
+          "prompt": "Which CAP assumption is incorrect?",
+          "scenario": "During a network partition between two regions, checkout must not charge twice, but the product page can show a slightly stale price."
+        }
+      ]
+    },
+    "messaging.streams": {
+      "what": "Queues usually hide or delete a message after ack. Streams retain an ordered log so several consumer groups can read and replay with their own offsets.",
+      "why": "Fraud and analytics cannot rebuild yesterday if billing already acked a destructive queue.",
+      "good": {
+        "l1": "Contrast replayable retention with ack-and-delete.",
+        "l2": "Give each consumer group its own offset and a retention window.",
+        "l3": "Change the bus: consumers and replay window, retained log, independent offsets, safe replay."
+      },
+      "wrongTurns": [
+        "Let a second team read the first team's queue.",
+        "Disable acks so messages linger for everyone."
+      ],
+      "dependsOn": [
+        "messaging.queues",
+        "messaging.ordering"
+      ],
+      "practice": [
+        {
+          "questionId": "q-messaging-streams-l1-a",
+          "prompt": "Which messaging shape fits replay for fraud review?",
+          "scenario": "Fraud review needs to re-read yesterday's payment events; the current queue deletes a message as soon as the billing consumer acks it."
+        },
+        {
+          "questionId": "q-messaging-streams-l1-b",
+          "prompt": "Which streams-vs-queues assumption is incorrect?",
+          "scenario": "Fraud review needs to re-read yesterday's payment events; the current queue deletes a message as soon as the billing consumer acks it."
+        }
+      ]
+    },
+    "apis.requirements": {
+      "what": "Requirements turn a prompt into functional jobs and measurable NFRs: QPS, latency, durability, and abuse limits. Out-of-scope items are named.",
+      "why": "Teams pick databases before they know redirect QPS or durability, then every later trade-off is guesswork.",
+      "good": {
+        "l1": "Split functional paths from NFRs before choosing storage.",
+        "l2": "Cut scope against the SLO and timeline.",
+        "l3": "Order scoping: jobs, numbers, out-of-scope, then storage."
+      },
+      "wrongTurns": [
+        "Pick the store first and write requirements to match it.",
+        "Leave latency and durability unstated while promising every feature."
+      ],
+      "dependsOn": [
+        "apis.design"
+      ],
+      "practice": [
+        {
+          "questionId": "q-apis-requirements-l1-a",
+          "prompt": "What should happen before the database choice?",
+          "scenario": "Leadership asks for 'a URL shortener' with no traffic, latency, durability, or abuse numbers; engineering already started picking a database."
+        },
+        {
+          "questionId": "q-apis-requirements-l1-b",
+          "prompt": "Which requirements assumption is incorrect?",
+          "scenario": "Leadership asks for 'a URL shortener' with no traffic, latency, durability, or abuse numbers; engineering already started picking a database."
+        }
+      ]
+    },
+    "cost-capacity.estimation": {
+      "what": "Capacity estimation turns users, object size, and read/write mix into peak QPS, storage, and bandwidth. Those numbers decide whether one disk or origin can work.",
+      "why": "FinOps rightsizing is not the same as discovering that uploads are 10 TB/day and views multiply egress.",
+      "good": {
+        "l1": "Convert daily users and object size into ingest volume.",
+        "l2": "Separate write ingest from read egress; apply a burst factor to peak QPS.",
+        "l3": "Estimate, then change the design where a single disk or NIC cannot hold the peak."
+      },
+      "wrongTurns": [
+        "Use daily average QPS as peak.",
+        "Size only login or compute and ignore stored bytes and egress."
+      ],
+      "dependsOn": [
+        "scalability.bottlenecks"
+      ],
+      "practice": [
+        {
+          "questionId": "q-cost-capacity-estimation-l1-a",
+          "prompt": "Which estimate most clearly changes this design?",
+          "scenario": "A photo app expects 5 million daily users uploading one 2 MB image; the design still assumes a single disk and no egress budget."
+        },
+        {
+          "questionId": "q-cost-capacity-estimation-l1-b",
+          "prompt": "Which estimation assumption is incorrect?",
+          "scenario": "A photo app expects 5 million daily users uploading one 2 MB image; the design still assumes a single disk and no egress budget."
         }
       ]
     }

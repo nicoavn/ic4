@@ -21,6 +21,7 @@ export const CURRICULUM: GroupSpec[] = [
       { id: 'networking.latency-throughput', title: 'Latency vs throughput', focus: 'delay versus capacity' },
       { id: 'networking.protocols', title: 'Transport protocols', focus: 'TCP UDP and app protocols' },
       { id: 'networking.connection-management', title: 'Connection management', focus: 'pooling keep-alives lifecycle' },
+      { id: 'networking.realtime', title: 'Realtime transports', focus: 'websockets SSE polling' },
     ],
   },
   {
@@ -48,6 +49,9 @@ export const CURRICULUM: GroupSpec[] = [
       { id: 'databases.indexing', title: 'Indexing', focus: 'primary secondary query plans' },
       { id: 'databases.transactions', title: 'Transactions', focus: 'ACID isolation boundaries' },
       { id: 'databases.sharding', title: 'Sharding', focus: 'partition keys hotspots' },
+      { id: 'databases.modeling', title: 'Data modeling', focus: 'entities SQL vs document denormalize' },
+      { id: 'databases.search', title: 'Search indexes', focus: 'inverted index ranking' },
+      { id: 'databases.unique-ids', title: 'Unique IDs', focus: 'snowflake uuid sequences' },
     ],
   },
   {
@@ -57,6 +61,7 @@ export const CURRICULUM: GroupSpec[] = [
       { id: 'load-balancing.algorithms', title: 'Balancing algorithms', focus: 'round-robin least-conn hashing' },
       { id: 'load-balancing.l4-l7', title: 'L4 vs L7', focus: 'packet vs request routing TLS' },
       { id: 'load-balancing.health-checks', title: 'Health checks', focus: 'active passive drain' },
+      { id: 'load-balancing.consistent-hashing', title: 'Consistent hashing', focus: 'ring virtual nodes remaps' },
     ],
   },
   {
@@ -66,6 +71,7 @@ export const CURRICULUM: GroupSpec[] = [
       { id: 'scalability.horizontal', title: 'Horizontal scaling', focus: 'stateless shared-nothing' },
       { id: 'scalability.bottlenecks', title: 'Bottleneck analysis', focus: 'limiting resource under load' },
       { id: 'scalability.backpressure', title: 'Backpressure', focus: 'shedding queue bounds' },
+      { id: 'scalability.hot-keys', title: 'Hot keys & fan-out', focus: 'celebrity keys read vs write fan-out' },
     ],
   },
   {
@@ -84,6 +90,8 @@ export const CURRICULUM: GroupSpec[] = [
       { id: 'consistency.models', title: 'Consistency models', focus: 'strong eventual causal' },
       { id: 'consistency.consensus', title: 'Consensus', focus: 'leader election quorum' },
       { id: 'consistency.conflicts', title: 'Conflict resolution', focus: 'LWW CRDT merges' },
+      { id: 'consistency.locks', title: 'Distributed locks', focus: 'leases fencing tokens' },
+      { id: 'consistency.cap', title: 'CAP trade-offs', focus: 'partition consistency availability' },
     ],
   },
   {
@@ -93,6 +101,7 @@ export const CURRICULUM: GroupSpec[] = [
       { id: 'messaging.queues', title: 'Queues', focus: 'at-least-once consumer groups' },
       { id: 'messaging.pubsub', title: 'Pub/sub', focus: 'fan-out subscriptions' },
       { id: 'messaging.ordering', title: 'Ordering guarantees', focus: 'partition keys reorder' },
+      { id: 'messaging.streams', title: 'Streams vs queues', focus: 'replay consumer offsets' },
     ],
   },
   {
@@ -102,6 +111,7 @@ export const CURRICULUM: GroupSpec[] = [
       { id: 'apis.design', title: 'API design', focus: 'resources error contracts' },
       { id: 'apis.versioning', title: 'Versioning', focus: 'compatible evolution deprecation' },
       { id: 'apis.pagination', title: 'Pagination & filtering', focus: 'cursor offset pushdown' },
+      { id: 'apis.requirements', title: 'Requirements & NFRs', focus: 'functional scope latency durability' },
     ],
   },
   {
@@ -138,6 +148,7 @@ export const CURRICULUM: GroupSpec[] = [
       { id: 'cost-capacity.unit-economics', title: 'Unit economics', focus: 'cost per request waste' },
       { id: 'cost-capacity.quotas', title: 'Quotas & limits', focus: 'rate limits fairness' },
       { id: 'cost-capacity.rightsizing', title: 'Rightsizing', focus: 'provisioned on-demand idle' },
+      { id: 'cost-capacity.estimation', title: 'Capacity estimation', focus: 'QPS storage bandwidth numbers' },
     ],
   },
 ]

@@ -5,7 +5,9 @@
 | Path | Role |
 | --- | --- |
 | `content/question-bank/packs.json` | Hand-authored interview-style packs (scenario + stems/options per topic) |
-| `content/question-bank/generate.mjs` | Builds 252 questions, curriculum seed, frontend concepts, and public notes |
+| `content/question-bank/packs-expansion.json` | Phase 5 original packs for new subconcepts |
+| `content/question-bank/retakes.json` | Extra L1/L2/L3 item pool per subconcept for retakes |
+| `content/question-bank/generate.mjs` | Builds 477 questions, curriculum seed, frontend concepts, and public notes |
 | `content/question-bank/bank.json` | Generated payload including evaluation (validator / seed source) |
 | `content/question-bank/public-bank.json` | Public-only copy (no evaluation) |
 | `src/data/public-bank.json` | Browser-safe mirror of public-bank (no answer keys) |
@@ -17,8 +19,9 @@
 
 ## Counts
 
-- 14 groups × 3 subconcepts × 6 questions = **252**
-- Per subconcept: L1×2, L2×2, L3×2
+- 14 groups, **53** subconcepts, **9** questions each = **477**
+- Per subconcept: L1×3, L2×3, L3×3 (core six plus a retake item at each level)
+- Attempt cap stays **6**; `itemSeed` rotates unused items; Staff prefers the deeper `-c` pool
 - All six types present (`single`, `incorrect_assumption`, `multi_select`, `trade_off`, `consequence`, `ranking`)
 
 ## Commands

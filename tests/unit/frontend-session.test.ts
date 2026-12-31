@@ -10,7 +10,7 @@ import { demoScore, parseRecordedAnswerResult } from '@/features/assessment/orch
 
 describe('frontend session helpers', () => {
   it('loads public bank without evaluation keys', () => {
-    expect(PUBLIC_QUESTIONS.length).toBe(252)
+    expect(PUBLIC_QUESTIONS.length).toBe(477)
     const sample = JSON.stringify(PUBLIC_QUESTIONS[0])
     expect(sample).not.toMatch(/correctOptionIds|rankingIdeal|explanation/)
   })

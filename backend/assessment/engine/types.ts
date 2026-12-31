@@ -71,6 +71,8 @@ export type ProgressionState = {
   currentQuestionId: string | null
   queue: string[]
   completed: boolean
+  /** Per-attempt salt so extra item pools rotate on retakes. */
+  itemSeed?: string
 }
 
 export type RecBucket = 'study' | 'thin' | 'unassessed' | 'solid'

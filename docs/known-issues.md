@@ -1,6 +1,6 @@
 # Known issues
 
-Last updated **2026-12-30** (America/Santo Domingo) — study-guide and seeded-content pass.
+Last updated **2026-12-30** (America/Santo Domingo) — Phase 5 curriculum expansion.
 
 ## Blockers for cloud deploy
 
