@@ -5,6 +5,7 @@ import { getAssessmentAttempt } from '@backend/assessment/api'
 import { conceptTitle } from '@/data/concepts'
 import { getStudyNote } from '@/data/studyNotes'
 import { Button } from '@/components/ui/button'
+import { MetaLabel } from '@/components/MetaLabel'
 import { backend, hasBackendEnv } from '@/lib/backend'
 import {
   findHistoryEntry,
@@ -38,20 +39,23 @@ function Section({
   setDone: (next: Record<string, boolean>) => void
 }) {
   return (
-    <section className="space-y-3">
-      <h2 className="text-lg font-semibold">{title}</h2>
+    <section className="flex flex-col gap-gutter-md">
+      <h2 className="font-title text-title-md">{title}</h2>
       {rows.length === 0 ? (
-        <p className="text-sm text-[var(--muted)]">None for this attempt.</p>
+        <p className="font-body text-body-md text-on-surface-variant">None for this attempt.</p>
       ) : (
-        <ol className="space-y-3">
+        <ol className="flex flex-col gap-gutter-md">
           {rows.map((r) => {
             const expanded = openId === r.subconceptId
             const checked = Boolean(done[`${attemptId}::${r.subconceptId}`])
             const note = getStudyNote(r.subconceptId)
             return (
-              <li key={r.subconceptId} className="border-b border-[var(--border)]/80 pb-3">
-                <div className="flex flex-wrap items-start gap-3">
-                  <label className="mt-1 flex items-center gap-2 text-sm print:hidden">
+              <li
+                key={r.subconceptId}
+                className="rounded-sm border border-outline-variant bg-surface-container-lowest p-gutter-md"
+              >
+                <div className="flex flex-wrap items-start gap-gutter-md">
+                  <label className="mt-1 flex items-center gap-gutter-sm font-body text-body-md print:hidden">
                     <input
                       type="checkbox"
                       checked={checked}
@@ -64,18 +68,22 @@ function Section({
                     className="flex-1 text-left"
                     onClick={() => setOpenId(expanded ? null : r.subconceptId)}
                   >
-                    <div className="font-semibold">
+                    <div className="font-title text-title-md">
                       {r.title}{' '}
-                      <span className="text-sm font-normal text-[var(--muted)]">urgency {r.priority}</span>
+                      <span className="font-body text-body-md font-normal text-on-surface-variant">
+                        urgency {r.priority}
+                      </span>
                     </div>
-                    <div className="text-sm text-[var(--muted)]">{r.reason}</div>
+                    <div className="font-body text-body-md text-on-surface-variant">{r.reason}</div>
                     {conceptDescription(r.subconceptId) ? (
-                      <div className="mt-1 text-sm text-[var(--muted)]">{conceptDescription(r.subconceptId)}</div>
+                      <div className="mt-gutter-xs font-body text-body-md text-on-surface-variant">
+                        {conceptDescription(r.subconceptId)}
+                      </div>
                     ) : null}
                   </button>
                 </div>
                 {expanded ? (
-                  <div className="mt-3 space-y-2 pl-8 text-sm text-[var(--muted)]">
+                  <div className="mt-gutter-md flex flex-col gap-gutter-sm pl-8 font-body text-body-md text-on-surface-variant">
                     <p>
                       Mastery {r.mastery.toFixed(1)} / 45 · confidence {r.confidence.toFixed(2)} · ceiling{' '}
                       {r.ceiling ?? '—'} · asked {r.asked ?? '—'}
@@ -86,7 +94,7 @@ function Section({
                       <p>No listed dependencies.</p>
                     )}
                     {note ? (
-                      <div className="space-y-2 text-[var(--foreground)]">
+                      <div className="flex flex-col gap-gutter-sm text-on-surface">
                         <p>
                           <strong>What it is.</strong> {note.what}
                         </p>
@@ -108,10 +116,12 @@ function Section({
                         {note.practice.length ? (
                           <div>
                             <strong>Public practice prompts</strong>
-                            <ul className="mt-1 list-disc pl-5">
+                            <ul className="mt-gutter-xs list-disc pl-5">
                               {note.practice.map((p) => (
                                 <li key={p.questionId}>
-                                  {p.scenario ? <span className="text-[var(--muted)]">{p.scenario} </span> : null}
+                                  {p.scenario ? (
+                                    <span className="text-on-surface-variant">{p.scenario} </span>
+                                  ) : null}
                                   {p.prompt}
                                 </li>
                               ))}
@@ -122,7 +132,7 @@ function Section({
                     ) : null}
                   </div>
                 ) : (
-                  <div className="hidden print:block mt-2 pl-8 text-sm">
+                  <div className="mt-gutter-sm hidden pl-8 font-body text-body-md print:block">
                     {note ? (
                       <>
                         <p>{note.what}</p>
@@ -223,19 +233,21 @@ export function StudyGuidePage() {
 
   if (status === 'loading') {
     return (
-      <section className="pt-10">
-        <h1 className="text-2xl font-semibold">Study guide</h1>
-        <p className="mt-2 text-[var(--muted)]">Loading this attempt…</p>
+      <section className="pt-gutter-md">
+        <h1 className="font-display text-headline-lg-mobile text-primary md:text-headline-lg">Study guide</h1>
+        <p className="mt-gutter-sm font-body text-body-md text-on-surface-variant">Loading this attempt…</p>
       </section>
     )
   }
 
   if (status === 'empty') {
     return (
-      <section className="pt-10">
-        <h1 className="text-2xl font-semibold">Study guide</h1>
-        <p className="mt-2 text-[var(--muted)]">Complete an assessment to derive recommendations.</p>
-        <Link className="mt-6 inline-block underline" to="/assessment">
+      <section className="pt-gutter-md">
+        <h1 className="font-display text-headline-lg-mobile text-primary md:text-headline-lg">Study guide</h1>
+        <p className="mt-gutter-sm font-body text-body-md text-on-surface-variant">
+          Complete an assessment to derive recommendations.
+        </p>
+        <Link className="mt-gutter-lg inline-block font-label text-label-lg text-primary underline" to="/assessment">
           Start assessment
         </Link>
       </section>
@@ -244,13 +256,15 @@ export function StudyGuidePage() {
 
   if (status === 'missing' || !summary || !meta || !sections) {
     return (
-      <section className="pt-10">
-        <h1 className="text-2xl font-semibold">Study guide unavailable</h1>
-        <p className="mt-2 text-[var(--muted)]">
+      <section className="pt-gutter-md">
+        <h1 className="font-display text-headline-lg-mobile text-primary md:text-headline-lg">
+          Study guide unavailable
+        </h1>
+        <p className="mt-gutter-sm font-body text-body-md text-on-surface-variant">
           This attempt is not in this browser’s history. Open it from History on the same device, or sign
           in if the attempt was saved to your account.
         </p>
-        <Link className="mt-6 inline-block underline" to="/history">
+        <Link className="mt-gutter-lg inline-block font-label text-label-lg text-primary underline" to="/history">
           Open history
         </Link>
       </section>
@@ -261,11 +275,12 @@ export function StudyGuidePage() {
     sections.study.length === 0 && sections.thin.length === 0 && sections.unassessed.length === 0
 
   return (
-    <section className="space-y-8 pt-6 print:pt-0">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-semibold tracking-tight">Study guide</h1>
-          <p className="mt-2 max-w-2xl text-[var(--muted)]">
+    <section className="flex flex-col gap-section print:pt-0">
+      <header className="flex flex-wrap items-end justify-between gap-gutter-md">
+        <div className="flex flex-col gap-gutter-sm">
+          <MetaLabel className="text-primary">[Study guide]</MetaLabel>
+          <h1 className="font-display text-headline-lg-mobile text-primary md:text-headline-lg">Study guide</h1>
+          <p className="max-w-2xl font-body text-body-md text-on-surface-variant">
             Bound to attempt {meta.attemptId}
             {meta.completedAt ? ` · ${new Date(meta.completedAt).toLocaleString()}` : ''}
             {meta.mode ? ` · ${meta.mode}` : ''}
@@ -275,14 +290,14 @@ export function StudyGuidePage() {
               : ''}
             .
           </p>
-          <p className="mt-2 max-w-2xl text-sm text-[var(--muted)]">
+          <p className="max-w-2xl font-body text-body-md text-on-surface-variant">
             Overall mastery {summary.overallMastery.toFixed(3)} on a 0–1 normalized scale. Overall
             confidence {summary.overallConfidence.toFixed(2)} (consistency, not a grade). Urgency is
             higher when a topic should be studied sooner; weaker mastery sorts first. Lower curriculum
             study-priority numbers are more foundational.
           </p>
         </div>
-        <div className="flex flex-wrap gap-2 print:hidden">
+        <div className="flex flex-wrap gap-gutter-sm print:hidden">
           <Button variant="outline" onClick={exportMarkdown}>
             Export Markdown
           </Button>
@@ -293,7 +308,7 @@ export function StudyGuidePage() {
       </header>
 
       {noGaps ? (
-        <p className="text-[var(--muted)]">
+        <p className="font-body text-body-md text-on-surface-variant">
           No study gaps flagged for this attempt. Solid topics are listed below if you want to review
           them.
         </p>

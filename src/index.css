@@ -1,54 +1,174 @@
 @import 'tailwindcss';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-primary: #004444;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #0b5d5d;
+  --color-on-primary-container: #f1fffe;
+  --color-secondary: #4a6362;
+  --color-on-secondary: #ffffff;
+  --color-secondary-container: #dbf6f5;
+  --color-on-secondary-container: #1c3434;
+  --color-background: #fcfcfc;
+  --color-on-background: #141b2b;
+  --color-surface: #fcfcfc;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #f3f6f6;
+  --color-surface-container: #e9eeee;
+  --color-surface-container-high: #dce4e4;
+  --color-on-surface: #141b2b;
+  --color-on-surface-variant: #3f4948;
+  --color-outline: #6f7978;
+  --color-outline-variant: #bec8c8;
+  --color-success: #15803d;
+  --color-on-success: #ffffff;
+  --color-success-container: #dcfce7;
+  --color-on-success-container: #14532d;
+  --color-warning: #b45309;
+  --color-on-warning: #ffffff;
+  --color-warning-container: #fef3c7;
+  --color-on-warning-container: #78350f;
+  --color-error: #ba1a1a;
+  --color-on-error: #ffffff;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #93000a;
+
+  --font-sans: 'Commissioner', ui-sans-serif, sans-serif;
+  --font-display: 'EB Garamond', ui-serif, Georgia, serif;
+  --font-headline: 'EB Garamond', ui-serif, Georgia, serif;
+  --font-title: 'Commissioner', ui-sans-serif, sans-serif;
+  --font-body: 'Commissioner', ui-sans-serif, sans-serif;
+  --font-label: 'Commissioner', ui-sans-serif, sans-serif;
+  --font-mono: 'Space Mono', ui-monospace, monospace;
+
+  --text-display-lg: 44px;
+  --text-display-lg--line-height: 48px;
+  --text-display-lg--letter-spacing: -0.5px;
+  --text-display-lg--font-weight: 500;
+  --text-display-lg-mobile: 32px;
+  --text-display-lg-mobile--line-height: 36px;
+  --text-display-lg-mobile--letter-spacing: -0.25px;
+  --text-display-lg-mobile--font-weight: 500;
+  --text-headline-lg: 34px;
+  --text-headline-lg--line-height: 40px;
+  --text-headline-lg--letter-spacing: -0.25px;
+  --text-headline-lg--font-weight: 500;
+  --text-headline-lg-mobile: 26px;
+  --text-headline-lg-mobile--line-height: 32px;
+  --text-headline-lg-mobile--letter-spacing: 0px;
+  --text-headline-lg-mobile--font-weight: 500;
+  --text-headline-sm: 20px;
+  --text-headline-sm--line-height: 28px;
+  --text-headline-sm--letter-spacing: -0.1px;
+  --text-headline-sm--font-weight: 600;
+  --text-title-md: 16px;
+  --text-title-md--line-height: 24px;
+  --text-title-md--letter-spacing: 0px;
+  --text-title-md--font-weight: 600;
+  --text-body-lg: 17px;
+  --text-body-lg--line-height: 26px;
+  --text-body-lg--letter-spacing: 0px;
+  --text-body-lg--font-weight: 400;
+  --text-body-md: 15px;
+  --text-body-md--line-height: 22px;
+  --text-body-md--letter-spacing: 0px;
+  --text-body-md--font-weight: 400;
+  --text-label-lg: 14px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--letter-spacing: 0.1px;
+  --text-label-lg--font-weight: 600;
+  --text-mono-sm: 12px;
+  --text-mono-sm--line-height: 16px;
+  --text-mono-sm--letter-spacing: 0.6px;
+  --text-mono-sm--font-weight: 400;
+
+  --radius-none: 0px;
+  --radius-sm: 2px;
+  --radius-DEFAULT: 2px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-full: 9999px;
+
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-section: 48px;
+  --spacing-page-margin: 24px;
+
+  --default-transition-duration: 100ms;
+  --default-transition-timing-function: ease-out;
+  --ease-state-change: ease-out;
+  --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
+}
+
 :root {
   color-scheme: light;
-  --background: #f7f4ef;
-  --foreground: #1c1917;
-  --muted: #78716c;
-  --accent: #0f766e;
-  --accent-foreground: #f0fdfa;
-  --border: #d6d3d1;
-  --card: #ffffff;
-  --ring: #0f766e;
-  --surface: rgb(255 255 255 / 0.62);
-  --surface-strong: rgb(255 255 255 / 0.82);
-  --hover: rgb(28 25 23 / 0.05);
-  --track: rgb(28 25 23 / 0.1);
-  --shell-glow: #d1fae5;
-  --shell-mid: #f7f4ef;
-  --shell-edge: #ebe4d8;
-  --hero-glow: rgb(15 118 110 / 0.22);
-  --font-sans: 'Source Sans 3', 'Segoe UI', sans-serif;
-  --font-display: 'Fraunces', 'Times New Roman', serif;
-  font-family: var(--font-sans);
+  --background: var(--color-background);
+  --foreground: var(--color-on-background);
+  --muted: var(--color-on-surface-variant);
+  --accent: var(--color-primary);
+  --accent-foreground: var(--color-on-primary);
+  --border: var(--color-outline-variant);
+  --card: var(--color-surface-container-lowest);
+  --ring: var(--color-primary);
+  --surface: var(--color-surface);
+  --surface-strong: var(--color-surface-container-lowest);
+  --hover: var(--color-surface-container-low);
+  --track: var(--color-surface-container);
+  font-family: var(--font-body);
   line-height: 1.5;
   font-weight: 400;
-  color: var(--foreground);
-  background-color: var(--background);
+  color: var(--color-on-surface);
+  background-color: var(--color-background);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
+/*
+  Dark theme remaps the same Drafting Desk token names.
+  The Stitch export lists light surface values only (its dark block
+  repeats the light palette), so these overrides reuse defined hexes
+  instead of introducing new colors.
+*/
 html.dark {
   color-scheme: dark;
-  --background: #141210;
-  --foreground: #f5f0e8;
-  --muted: #a8a29e;
-  --accent: #2dd4bf;
-  --accent-foreground: #042f2e;
-  --border: #44403c;
-  --card: #1c1917;
-  --ring: #2dd4bf;
-  --surface: rgb(28 25 23 / 0.72);
-  --surface-strong: rgb(41 37 36 / 0.9);
-  --hover: rgb(245 240 232 / 0.08);
-  --track: rgb(245 240 232 / 0.14);
-  --shell-glow: #134e4a;
-  --shell-mid: #141210;
-  --shell-edge: #1c1917;
-  --hero-glow: rgb(45 212 191 / 0.18);
+  --color-primary: #dbf6f5;
+  --color-on-primary: #004444;
+  --color-primary-container: #0b5d5d;
+  --color-on-primary-container: #f1fffe;
+  --color-secondary: #bec8c8;
+  --color-on-secondary: #141b2b;
+  --color-secondary-container: #1c3434;
+  --color-on-secondary-container: #dbf6f5;
+  --color-background: #141b2b;
+  --color-on-background: #fcfcfc;
+  --color-surface: #141b2b;
+  --color-surface-container-lowest: #1c3434;
+  --color-surface-container-low: #1c3434;
+  --color-surface-container: #4a6362;
+  --color-surface-container-high: #4a6362;
+  --color-on-surface: #fcfcfc;
+  --color-on-surface-variant: #bec8c8;
+  --color-outline: #6f7978;
+  --color-outline-variant: #4a6362;
+  --color-success: #dcfce7;
+  --color-on-success: #14532d;
+  --color-success-container: #14532d;
+  --color-on-success-container: #dcfce7;
+  --color-warning: #fef3c7;
+  --color-on-warning: #78350f;
+  --color-warning-container: #78350f;
+  --color-on-warning-container: #fef3c7;
+  --color-error: #ffdad6;
+  --color-on-error: #93000a;
+  --color-error-container: #93000a;
+  --color-on-error-container: #ffdad6;
 }
 
 * {
@@ -59,28 +179,31 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background-color: var(--background);
-  color: var(--foreground);
+  background-color: var(--color-background);
+  color: var(--color-on-surface);
 }
 
 #root {
   min-height: 100vh;
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
+@layer base {
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
 }
 
-.font-display {
+.font-display,
+.font-headline {
   font-family: var(--font-display);
 }
 
 input,
 textarea,
 select {
-  background-color: var(--card);
-  color: var(--foreground);
+  background-color: var(--color-surface-container-lowest);
+  color: var(--color-on-surface);
 }
 
 @media print {

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Button — Drafting Desk — System Design Assessment</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface p-gutter-xl max-w-5xl mx-auto font-body">
+
+  <header class="mb-section pb-gutter-lg border-b border-outline-variant">
+    <h1 class="font-headline text-headline-lg text-primary mb-gutter-sm">Button</h1>
+    <p class="font-body text-body-md text-on-surface-variant">
+      Sharp-cornered drafting-desk action triggers for starting topic drills, checking answers, and navigating quiz flows.
+    </p>
+  </header>
+
+  <section class="mb-section">
+    <h2 class="font-headline text-headline-sm text-on-surface mb-gutter-xs">primary</h2>
+    <p class="font-body text-body-md text-on-surface-variant mb-gutter-lg">
+      Use for the single dominant action on a view, such as starting a topic drill or checking the selected answer.
+    </p>
+    <div class="flex flex-wrap items-center gap-gutter-md">
+      <div class="flex flex-col items-start gap-gutter-xs">
+        <span class="font-mono text-mono-sm text-on-surface-variant uppercase">Default</span>
+        <!-- COMPONENT: button-primary -->
+        <button
+          data-component-id="button-primary"
+          data-component-type="button"
+          data-component-variant="primary"
+          type="button"
+          class="inline-flex items-center justify-center px-gutter-lg py-gutter-sm bg-primary text-on-primary border border-primary rounded-sm font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          <span data-design-text-token="label-lg">Check Answer</span>
+        </button>
+      </div>
+
+      <div class="flex flex-col items-start gap-gutter-xs">
+        <span class="font-mono text-mono-sm text-on-surface-variant uppercase">Disabled</span>
+        <!-- COMPONENT: button-primary-disabled -->
+        <button
+          data-component-id="button-primary-disabled"
+          data-component-type="button"
+          data-component-variant="primary"
+          type="button"
+          disabled
+          class="inline-flex items-center justify-center px-gutter-lg py-gutter-sm bg-surface-container text-on-surface-variant border border-outline-variant rounded-sm font-label text-label-lg opacity-60 cursor-not-allowed"
+        >
+          <span data-design-text-token="label-lg">Check Answer</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="mb-section">
+    <h2 class="font-headline text-headline-sm text-on-surface mb-gutter-xs">secondary</h2>
+    <p class="font-body text-body-md text-on-surface-variant mb-gutter-lg">
+      Use for supporting actions alongside a primary button, such as toggling study mode or revealing explanations.
+    </p>
+    <div class="flex flex-wrap items-center gap-gutter-md">
+      <!-- COMPONENT: button-secondary -->
+      <button
+        data-component-id="button-secondary"
+        data-component-type="button"
+        data-component-variant="secondary"
+        type="button"
+        class="inline-flex items-center justify-center px-gutter-md py-gutter-sm bg-surface-container-lowest text-primary border border-outline-variant rounded-sm font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-surface-container-low hover:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      >
+        <span data-design-text-token="label-lg">Show Answer</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="mb-section">
+    <h2 class="font-headline text-headline-sm text-on-surface mb-gutter-xs">icon</h2>
+    <p class="font-body text-body-md text-on-surface-variant mb-gutter-lg">
+      Use for compact toolbar triggers such as bookmarking a question or opening the navigation rail.
+    </p>
+    <div class="flex flex-wrap items-center gap-gutter-md">
+      <!-- COMPONENT: button-icon -->
+      <button
+        data-component-id="button-icon"
+        data-component-type="button"
+        data-component-variant="icon"
+        type="button"
+        aria-label="Bookmark question"
+        class="inline-flex items-center justify-center w-9 h-9 bg-surface-container-lowest text-on-surface border border-outline-variant rounded-sm transition-colors duration-state-change ease-state-change hover:bg-surface-container-low hover:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      >
+        <span class="material-symbols-outlined text-title-md">bookmark</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="mb-section">
+    <h2 class="font-headline text-headline-sm text-on-surface mb-gutter-xs">with-icon</h2>
+    <p class="font-body text-body-md text-on-surface-variant mb-gutter-lg">
+      Use when a directional or tool icon clarifies the action, such as advancing to the next question or launching a drill.
+    </p>
+    <div class="flex flex-wrap items-center gap-gutter-md">
+      <!-- COMPONENT: button-with-icon -->
+      <button
+        data-component-id="button-with-icon"
+        data-component-type="button"
+        data-component-variant="with-icon"
+        type="button"
+        class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm bg-primary text-on-primary border border-primary rounded-sm font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      >
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>
+        <span data-design-text-token="label-lg">Start Topic Drill</span>
+      </button>
+    </div>
+  </section>
+
+</body>
+</html>
